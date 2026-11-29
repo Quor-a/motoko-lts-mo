@@ -2,9 +2,13 @@
 # motoko LTS 安卓部署（aarch64 用户空间）
 #   用法:
 #     bash deploy-android.sh tar     # 生成 Termux 传输包（无 adb 时的路径）
+#     bash deploy-android.sh full    # 生成完整 GNU rootfs 传输包（proot/chroot 用的路径）
 #     bash deploy-android.sh adb     # 有 adb（USB 调试）时直接推装
-# 产物特性: 全静态 freestanding ELF，不依赖 bionic/glibc —— 无需 root，
-#   放 /data/local/tmp（adb）或 ~/motoko（Termux）即可运行。
+# ABI 说明（两套路线，别混）:
+#   tar/adb   = bionic 宿主内直接跑 Mo 静态 ELF（freestanding，无 libc 依赖）
+#   full      = GNU/glibc rootfs（PT_INTERP=/lib/ld-linux-aarch64.so.1），
+#               配合 Termux proot 或 root chroot 运行——不要直接 push 单个
+#               glibc 二进制到 Android，动态链接器路径不存在必报 not found
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DIST="$HERE/dist-aarch64"
@@ -16,6 +20,20 @@ if [ ! -x "$DIST/mosh" ]; then
 fi
 
 case "$MODE" in
+full)
+  OUT="$HERE/motoko-lts-android-fullrootfs.tar.gz"
+  [ -d "$HERE/rootfs-aarch64" ] || { echo "先 bash mkrootfs-aarch64.sh 生成 rootfs-aarch64" >&2; exit 1; }
+  # 完整 GNU rootfs：Ubuntu 24.04 命令集 + Alpine busybox(init/sh) + Mo 组件(/opt)
+  # 含 /init 体系：sbin/init(busybox) inittab rcS fstab os-release
+  # 设备节点由 rcS 挂 devtmpfs 时自动补齐（容器内 mknod 无权限不影响真机）
+  tar -C "$HERE" -czf "$OUT" \
+      --exclude='rootfs-aarch64/root/.ash_history' \
+      rootfs-aarch64
+  echo "== 完整 rootfs 包完成: $OUT ($(stat -c%s "$OUT")B) =="
+  echo "   Termux proot:  pkg install proot-distro && proot-distro 安装路径见 README"
+  echo "   或 root chroot: tar xzf 到分区后 boot cmdline init=/sbin/init"
+  echo "   PT_INTERP=/lib/ld-linux-aarch64.so.1 —— 链接器和 libc 已随包自带"
+  ;;
 tar)
   OUT="$HERE/motoko-android.tar.gz"
   # 打包：bin/ + install.sh（Termux 内解开即用）

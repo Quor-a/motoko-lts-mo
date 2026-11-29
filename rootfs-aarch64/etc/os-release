@@ -1,0 +1,4 @@
+NAME="motoko LTS"
+VERSION="1.0 (mo)"
+ID=motoko
+PRETTY_NAME="motoko LTS 1.0 (Mo 原生 + 多发行版 shell)"
