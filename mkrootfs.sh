@@ -26,7 +26,7 @@ echo "coreutils: $ok 个编译完成"
 
 # 2) mpkg 包管理器 + mosh（Mo 原生 shell，root 默认 shell）
 echo "== 编译 mpkg / mosh =="
-B="$HERE/motoko/build"
+B="$HERE/src"
 "$CC" "$B/mpkg.mo" "$TARGET/usr/bin/mpkg" > /dev/null
 "$CC" "$HERE/src/mosh.mo" "$TARGET/usr/bin/mosh" > /dev/null
 echo "mpkg/mosh: 编译完成"
