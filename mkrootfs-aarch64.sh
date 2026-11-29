@@ -17,7 +17,7 @@ CC=aarch64-linux-gnu-gcc
 rm -rf "$TARGET"
 mkdir -p "$TARGET"/{usr/bin,etc,tmp,var/lib/mpkg,proc,sys,dev,root,home}
 ln -sf usr/bin "$TARGET/bin"
-ln -sf mosh "$TARGET/usr/bin/sh"    # POSIX 惯例入口：/bin/sh -> mosh
+ln -sf busybox.static "$TARGET/usr/bin/sh"    # POSIX 入口：sh -> busybox(Alpine)，mosh 在 PATH 备选
 ln -sf ../usr/bin "$TARGET/usr/bin" 2>/dev/null || true
 
 echo "== 交叉编译 coreutils → $TARGET/usr/bin =="
@@ -39,8 +39,40 @@ echo "== mpkg + mosh =="
 find "$TARGET/usr/bin" -name '*.c' -delete
 
 echo "motoko-aarch64 (dev snapshot)" > "$TARGET/etc/hostname"
-cat > "$TARGET/etc/passwd" <<'EOF'
-root:x:0:0:root:/root:/usr/bin/mosh
+
+# ---- 多发行版 shell 层 ----
+#   a) Ubuntu bash 5.2 完整版（deb 解包 bash + 依赖库）
+#   b) Alpine busybox-static（官方 apk，经 mpkg 真装进 rootfs）
+#   c) Mo 组件保留在 /usr/bin（mpkg/mosh/Mo coreutils）
+DEBDIR="${DEBDIR:-/tmp/arm64debs}"
+mkdir -p "$TARGET/tmp"
+for d in "$DEBDIR"/bash_*.deb "$DEBDIR"/libtinfo6_*.deb "$DEBDIR"/libc6_*.deb "$DEBDIR"/gcc-14-base_*.deb; do
+  [ -f "$d" ] || continue
+  if ar t "$d" | grep -q '^data\.tar\.zst$'; then
+    ar p "$d" data.tar.zst | tar --zstd -xf - -C "$TARGET"
+  else
+    ar p "$d" data.tar.xz | tar -xJf - -C "$TARGET"
+  fi
+done
+# /bin -> usr/bin 布局（必须在 busybox apk 安装前就位，否则装进 /bin 的文件会被重建删掉）
+rm -rf "$TARGET/bin" "$TARGET/lib" "$TARGET/lib64" "$TARGET/sbin"
+ln -sf usr/bin "$TARGET/bin"
+ln -sf usr/lib "$TARGET/lib"
+ln -sf usr/lib64 "$TARGET/lib64" 2>/dev/null || true
+ln -sf usr/sbin "$TARGET/sbin"
+BBAPK="${BBAPK:-/tmp/busybox-static-1.36.1-r31.apk}"
+if [ -f "$BBAPK" ]; then
+  cp "$BBAPK" "$TARGET/tmp/bb.apk"
+  chroot "$TARGET" /usr/bin/mpkg install /tmp/bb.apk --root=/ 2>&1 | head -1
+fi
+BB="$(ls "$TARGET"/usr/bin/busybox "$TARGET"/usr/bin/busybox.static "$TARGET"/bin/busybox 2>/dev/null | head -1)"
+[ -n "$BB" ] && ln -sf busybox "$TARGET/usr/bin/sh"
+# shell 三选一：bash(Ubuntu) / sh(busybox Alpine) / mosh(Mo)
+if [ -x "$TARGET/usr/bin/bash" ]; then ROOTSH=/bin/bash; else ROOTSH=/usr/bin/mosh; fi
+[ -n "$BB" ] && [ -x "$TARGET/usr/bin/bash" ] && echo "shell 层: bash(Ubuntu) + sh(busybox/Alpine) + mosh(Mo) 就位"
+
+cat > "$TARGET/etc/passwd" <<EOF
+root:x:0:0:root:/root:$ROOTSH
 EOF
 cat > "$TARGET/etc/group" <<'EOF'
 root:x:0:
