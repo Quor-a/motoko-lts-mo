@@ -95,7 +95,7 @@ fn main() -> i64 {
     } else {
         while fi < argc() {
             let k: i64 = slurp(argv(fi), &buf + n, 1048570 - n);
-            if k < 0 { emit("sort: cannot open\\n"); return 1; }
+            if k < 0 { emit("sort: cannot open\n"); return 1; }
             n = n + k;
             fi = fi + 1;
         }
@@ -165,9 +165,14 @@ fn linecmp(b: i64, s1: i64, s2: i64, num: i64) -> i64 {
     if num == 1 {
         let v1: i64 = 0;
         let v2: i64 = 0;
+        # GNU -n：跳过前导空白再取数字
         let q: i64 = s1;
+        while load8(b + q) == 32 || load8(b + q) == 9 { q = q + 1; }
+        if load8(b + q) == 45 { q = q + 1; }
         while load8(b + q) >= 48 && load8(b + q) <= 57 { v1 = v1 * 10 + (load8(b + q) - 48); q = q + 1; }
         q = s2;
+        while load8(b + q) == 32 || load8(b + q) == 9 { q = q + 1; }
+        if load8(b + q) == 45 { q = q + 1; }
         while load8(b + q) >= 48 && load8(b + q) <= 57 { v2 = v2 * 10 + (load8(b + q) - 48); q = q + 1; }
         if v1 < v2 { return 0 - 1; }
         if v1 > v2 { return 1; }

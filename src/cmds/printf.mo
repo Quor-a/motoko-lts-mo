@@ -69,10 +69,15 @@ fn slurp(path: i64, buf: i64, cap: i64) -> i64 {
     return off;
 }
 # printf FORMAT [args...] —— %s %d %% 与 \\n \\t
+var PF_AI: i64 = 0;
+var PF_ND: i64 = 0;
 fn main() -> i64 {
     if argc() < 2 { return 1; }
     let fmt: i64 = argv(1);
-    let ai: i64 = 2;
+    PF_AI = 2;
+    # GNU 语义：格式串有转换符且参数未耗尽时，重复使用格式串（ai/nd 用全局：局部在含 emitc 栈数组调用中会被破坏）
+    while 1 == 1 {
+        PF_ND = 0;
     let m: i64 = strlen(fmt);
     let i: i64 = 0;
     while i < m {
@@ -87,13 +92,13 @@ fn main() -> i64 {
         if c == 37 && i + 1 < m {
             let d: i64 = load8(fmt + i + 1);
             if d == 115 {
-                if ai < argc() { emit(argv(ai)); ai = ai + 1; }
+                if PF_AI < argc() { emit(argv(PF_AI)); PF_AI = PF_AI + 1; PF_ND = PF_ND + 1; }
                 i = i + 2; continue;
             }
             if d == 100 {
                 let nb: [24] byte;
                 let v: i64 = 0;
-                if ai < argc() { v = stoi(argv(ai)); ai = ai + 1; }
+                if PF_AI < argc() { v = stoi(argv(PF_AI)); PF_AI = PF_AI + 1; PF_ND = PF_ND + 1; }
                 ntoa(v, &nb);
                 emit(&nb);
                 i = i + 2; continue;
@@ -102,6 +107,9 @@ fn main() -> i64 {
         }
         emitc(c);
         i = i + 1;
+    }
+        if PF_ND == 0 { return 0; }   # 无转换符：只输出一次
+        if PF_AI >= argc() { return 0; }
     }
     return 0;
 }

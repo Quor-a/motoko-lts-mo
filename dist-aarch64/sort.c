@@ -236,7 +236,7 @@ n = slurp((long long)(0),(long long)((unsigned char*)&buf),(long long)(1048570))
 while (fi < argc()) {
 long long k = ((long long)slurp((long long)(argv(fi)),(long long)((unsigned char*)&buf + n),(long long)(1048570 - n)));
 if (k < 0) {
-emit((long long)((unsigned char*)"sort: cannot open\\n"));
+emit((long long)((unsigned char*)"sort: cannot open\n"));
 return ((long long)(1));
 }
 n = n + k;
@@ -314,11 +314,23 @@ if (num == 1) {
 long long v1 = ((long long)0);
 long long v2 = ((long long)0);
 long long q = ((long long)s1);
+while (load8(b + q) == 32 || load8(b + q) == 9) {
+q = q + 1;
+}
+if (load8(b + q) == 45) {
+q = q + 1;
+}
 while (load8(b + q) >= 48 && load8(b + q) <= 57) {
 v1 = v1 * 10 + (load8(b + q) - 48);
 q = q + 1;
 }
 q = s2;
+while (load8(b + q) == 32 || load8(b + q) == 9) {
+q = q + 1;
+}
+if (load8(b + q) == 45) {
+q = q + 1;
+}
 while (load8(b + q) >= 48 && load8(b + q) <= 57) {
 v2 = v2 * 10 + (load8(b + q) - 48);
 q = q + 1;

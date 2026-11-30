@@ -153,7 +153,7 @@ static long long mo_main() {
 long long i = ((long long)1);
 long long rc = ((long long)0);
 while (i < argc()) {
-if (mo_syscall((long)35,(long)-100,(long)argv(i),(long)0,(long)0,(long)0,(long)0) < 0) {
+if (mo_syscall((long)35,(long)-100,(long)argv(i),(long)512,(long)0,(long)0,(long)0) < 0) {
 emit((long long)((unsigned char*)"rmdir: failed\n"));
 rc = 1;
 }

@@ -88,6 +88,8 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+long long PF_AI = ((long long)0);
+long long PF_ND = ((long long)0);
 static long long emit(long long s);
 static long long emitc(long long c);
 static long long streq(long long a, long long b);
@@ -207,7 +209,9 @@ if (argc() < 2) {
 return ((long long)(1));
 }
 long long fmt = ((long long)argv(1));
-long long ai = ((long long)2);
+PF_AI = 2;
+while (1 == 1) {
+PF_ND = 0;
 long long m = ((long long)strlen(fmt));
 long long i = ((long long)0);
 while (i < m) {
@@ -236,9 +240,10 @@ continue;
 if (c == 37 && i + 1 < m) {
 long long d = ((long long)load8(fmt + i + 1));
 if (d == 115) {
-if (ai < argc()) {
-emit((long long)(argv(ai)));
-ai = ai + 1;
+if (PF_AI < argc()) {
+emit((long long)(argv(PF_AI)));
+PF_AI = PF_AI + 1;
+PF_ND = PF_ND + 1;
 }
 i = i + 2;
 continue;
@@ -246,9 +251,10 @@ continue;
 if (d == 100) {
 unsigned char nb[24];
 long long v = ((long long)0);
-if (ai < argc()) {
-v = stoi((long long)(argv(ai)));
-ai = ai + 1;
+if (PF_AI < argc()) {
+v = stoi((long long)(argv(PF_AI)));
+PF_AI = PF_AI + 1;
+PF_ND = PF_ND + 1;
 }
 ntoa((long long)(v),(long long)((unsigned char*)&nb));
 emit((long long)((unsigned char*)&nb));
@@ -263,6 +269,13 @@ continue;
 }
 emitc((long long)(c));
 i = i + 1;
+}
+if (PF_ND == 0) {
+return ((long long)(0));
+}
+if (PF_AI >= argc()) {
+return ((long long)(0));
+}
 }
 return ((long long)(0));
 }

@@ -35,7 +35,7 @@ fn main() -> i64 {
     let i: i64 = 1;
     let rc: i64 = 0;
     while i < argc() {
-        if syscall(84, argv(i), 0, 0) < 0 { emit("rmdir: failed\n"); rc = 1; }
+        if syscall(84, argv(i), 512, 0, 0, 0, 0) < 0 { emit("rmdir: failed\n"); rc = 1; }   # 第二实参=AT_REMOVEDIR（跨架构语义，见 mo2x 84 映射）
         i = i + 1;
     }
     return rc;

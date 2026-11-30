@@ -9,10 +9,13 @@
 # 全部能力来自 fork/execve/wait/pipe/dup2 五个系统调用，没有 libc。
 import "sh.mo";
 import "io.mo";
+import "fs.mo";
 import "str.mo";
 import "dir.mo";
 
 var LAST: i64 = 0;
+var PP: [16] i64 = 0;      # 管道符 token 下标（多级管道）
+var TFN: [8] i64 = 0;      # 级间临时文件路径（堆）
 var LINE: [1024] byte = 0;
 var TOKS: [64] i64 = 0;
 var OUT: [262144] byte = 0;
@@ -29,8 +32,12 @@ fn show_status() -> i64 {
 fn builtin(n: i64) -> i64 {
     let a0: i64 = TOKS[0];
     if streq(a0, "exit") == 1 {
-        if n > 1 { print("bye\n"); }
-        sh_exit(0);
+        if n > 1 {
+            let code: i64 = dec_num(TOKS[1]);
+            print("bye\n");
+            sh_exit(code);
+        }
+        sh_exit(LAST);
         return 1;
     }
     if streq(a0, "help") == 1 {
@@ -93,6 +100,8 @@ fn builtin(n: i64) -> i64 {
 fn try_glob(n: i64) -> i64 {
     let pat: i64 = TOKS[n - 1];
     if n < 1 { return n; }
+    # 带引号的参数不做通配展开（GNU 语义）
+    if sh_quot(n - 1) == 1 { return n; }
     let has: i64 = 0;
     let i: i64 = 0;
     while load8(pat + i) != 0 {
@@ -180,7 +189,8 @@ fn vget(name: i64) -> i64 {
         if streq(&VN + k * 64, name) == 1 { return &VV + k * 256; }
         k = k + 1;
     }
-    return 0;
+    # shell 变量表没有 → 回退环境变量（PATH 等继承自 sh_setenv 表）
+    return sh_getenv(name);
 }
 
 fn num2s(v: i64, dst: i64) -> i64 {
@@ -202,6 +212,93 @@ fn num2s(v: i64, dst: i64) -> i64 {
     return j + n;
 }
 
+# ---- $(( )) 算术展开（递归下降：expr=+- term=*/% primary=数字/变量/括号/负号）----
+var AE_S: [512] byte = 0;
+var AE_P: i64 = 0;
+var INTER: i64 = 0;
+var SBUF: [262144] byte = 0;
+
+fn ae_number() -> i64 {
+    let n: i64 = 0;
+    while load8(&AE_S + AE_P) >= 48 {
+        if load8(&AE_S + AE_P) > 57 { break; }
+        n = n * 10 + load8(&AE_S + AE_P) - 48;
+        AE_P = AE_P + 1;
+    }
+    return n;
+}
+fn ae_var(name: ptr) -> i64 {
+    let vp: i64 = vget(name);
+    if vp == 0 { vp = sh_getenv(name); }
+    if vp == 0 { return 0; }
+    return dec_num(vp);
+}
+fn dec_num(p: i64) -> i64 {
+    let n: i64 = 0;
+    let neg: i64 = 1;
+    let i: i64 = 0;
+    while load8(p + i) == 32 { i = i + 1; }
+    if load8(p + i) == 45 { neg = 0 - 1; i = i + 1; }
+    while load8(p + i) >= 48 {
+        if load8(p + i) > 57 { break; }
+        n = n * 10 + load8(p + i) - 48;
+        i = i + 1;
+    }
+    return n * neg;
+}
+fn ae_skipsp() -> i64 {
+    while load8(&AE_S + AE_P) == 32 { AE_P = AE_P + 1; }
+    return 0;
+}
+fn ae_primary() -> i64 {
+    ae_skipsp();
+    let c: i64 = load8(&AE_S + AE_P);
+    if c == 40 {
+        AE_P = AE_P + 1;
+        let v: i64 = ae_expr();
+        ae_skipsp();
+        if load8(&AE_S + AE_P) == 41 { AE_P = AE_P + 1; }
+        return v;
+    }
+    if c == 45 { AE_P = AE_P + 1; return 0 - ae_primary(); }
+    if c >= 48 {
+        if c <= 57 { return ae_number(); }
+    }
+    let name: [64] byte = 0;
+    let k: i64 = 0;
+    while isname(load8(&AE_S + AE_P)) == 1 {
+        store8(&name + k, load8(&AE_S + AE_P));
+        k = k + 1;
+        AE_P = AE_P + 1;
+    }
+    store8(&name + k, 0);
+    if k == 0 { return 0; }
+    return ae_var(&name);
+}
+fn ae_term() -> i64 {
+    let v: i64 = ae_primary();
+    while 1 {
+        ae_skipsp();
+        let c: i64 = load8(&AE_S + AE_P);
+        if c == 42 { AE_P = AE_P + 1; v = v * ae_primary(); continue; }
+        if c == 47 { AE_P = AE_P + 1; let d: i64 = ae_primary(); if d != 0 { v = v / d; } continue; }
+        if c == 37 { AE_P = AE_P + 1; let d: i64 = ae_primary(); if d != 0 { v = v - v / d * d; } continue; }
+        break;
+    }
+    return v;
+}
+fn ae_expr() -> i64 {
+    let v: i64 = ae_term();
+    while 1 {
+        ae_skipsp();
+        let c: i64 = load8(&AE_S + AE_P);
+        if c == 43 { AE_P = AE_P + 1; v = v + ae_term(); continue; }
+        if c == 45 { AE_P = AE_P + 1; v = v - ae_term(); continue; }
+        break;
+    }
+    return v;
+}
+
 fn expand_tok(t: i64) -> i64 {
     let o: i64 = &CTMP;
     let i: i64 = 0;
@@ -215,6 +312,30 @@ fn expand_tok(t: i64) -> i64 {
                 j = j + num2s(LAST, o + j);
                 i = i + 1;
             } else {
+                if c2 == 40 {
+                    # $(()) 算术展开
+                    if load8(t + i + 1) == 40 {
+                        i = i + 2;
+                        let k: i64 = 0;
+                        while load8(t + i) != 0 {
+                            if load8(t + i) == 41 {
+                                if load8(t + i + 1) == 41 { break; }
+                            }
+                            store8(&AE_S + k, load8(t + i));
+                            k = k + 1;
+                            i = i + 1;
+                        }
+                        store8(&AE_S + k, 0);
+                        if load8(t + i) == 41 { i = i + 2; }
+                        AE_P = 0;
+                        let v: i64 = ae_expr();
+                        j = j + num2s(v, o + j);
+                    } else {
+                        store8(o + j, 40);
+                        j = j + 1;
+                        i = i + 1;
+                    }
+                } else {
                 if c2 == 123 { i = i + 1; }   # ${VAR}
                 let ni: i64 = 0;
                 while isname(load8(t + i)) == 1 {
@@ -228,6 +349,7 @@ fn expand_tok(t: i64) -> i64 {
                 if vp != 0 {
                     let q: i64 = 0;
                     while load8(vp + q) != 0 { store8(o + j, load8(vp + q)); j = j + 1; q = q + 1; }
+                }
                 }
             }
         } else {
@@ -565,19 +687,59 @@ fn run_line(seg: i64) -> i64 {
         i = i + 1;
     }
 
-        # 管道：只看一层 a | b
+        # 管道：支持任意级（两级走 pipe，多级走级间临时文件）
+        let np: i64 = 0;
         let p: i64 = 0 - 1;
         i = 0;
         while i < n {
-            if streq(TOKS[i], "|") == 1 { p = i; }
+            if streq(TOKS[i], "|") == 1 {
+                if np < 8 { PP[np] = i; }
+                np = np + 1;
+                p = i;
+            }
             i = i + 1;
         }
         if p > 0 {
-            store64(&TOKS + p * 8, 0);
-            let b: i64 = &TOKS;
-            let a2: i64 = &TOKS + (p + 1) * 8;
-            LAST = sh_pipe_exec(b, a2);
-            print(SH_OUT);
+            if np == 1 {
+                store64(&TOKS + p * 8, 0);
+                let b: i64 = &TOKS;
+                let a2: i64 = &TOKS + (p + 1) * 8;
+                LAST = sh_pipe_exec(b, a2);
+                print(SH_OUT);
+                return 0;
+            }
+            # 多级管道：级间用 /tmp/.mp<pid>_<k> 临时文件接力
+            let m: i64 = np + 1;
+            let pid: i64 = syscall(39, 0, 0, 0, 0, 0, 0);
+            let k2: i64 = 0;
+            while k2 < m {
+                let nb: [32] byte = 0;
+                store8(&nb, 47); store8(&nb + 1, 116); store8(&nb + 2, 109); store8(&nb + 3, 112);
+                store8(&nb + 4, 47); store8(&nb + 5, 46); store8(&nb + 6, 109); store8(&nb + 7, 112);   # /tmp/.mp
+                num2s(pid, &nb + 8);
+                let nl: i64 = strlen(&nb);
+                store8(&nb + nl, 95); store8(&nb + nl + 1, 48 + k2); store8(&nb + nl + 2, 0);          # _k
+                TFN[k2] = str_dup(&nb);
+                k2 = k2 + 1;
+            }
+            k2 = 0;
+            while k2 < m {
+                let start: i64 = 0;
+                if k2 > 0 { start = PP[k2 - 1] + 1; }
+                let end: i64 = n;
+                if k2 < m - 1 { end = PP[k2]; }
+                store64(&TOKS + end * 8, 0);
+                let infd: i64 = 0 - 1;
+                let outfd: i64 = 0 - 1;
+                if k2 > 0 { infd = syscall(2, TFN[k2 - 1], 0, 0, 0, 0, 0); }
+                if k2 < m - 1 { outfd = syscall(2, TFN[k2], 577, 438, 0, 0, 0); }
+                LAST = sh_run_fds(&TOKS + start * 8, infd, outfd);
+                if infd >= 0 { syscall(3, infd, 0, 0, 0, 0, 0); }
+                if outfd >= 0 { syscall(3, outfd, 0, 0, 0, 0, 0); }
+                k2 = k2 + 1;
+            }
+            k2 = 0;
+            while k2 < m - 1 { syscall(87, TFN[k2], 0, 0, 0, 0, 0); k2 = k2 + 1; }
             return 0;
         }
 
@@ -601,9 +763,72 @@ fn run_line(seg: i64) -> i64 {
 
         n = try_glob(n);
         LAST = sh_run(&TOKS);
-        if LAST == 127 { print("mosh: command not found\n"); }
-        else { if LAST == 126 { print("mosh: cannot exec\n"); } }
     return 0;
+}
+
+# 单行分发：复合语句（if/for/while）优先；否则 ; 切段逐段执行
+fn dispatch_line(lp: i64) -> i64 {
+    # 拷入 LINE（TOKS/exec_compound 等全局机制以 &LINE 为工作区）
+    let k: i64 = 0;
+    while load8(lp + k) != 0 {
+        store8(&LINE + k, load8(lp + k));
+        k = k + 1;
+    }
+    store8(&LINE + k, 0);
+    if (first_is(&LINE, "if") == 1) || (first_is(&LINE, "for") == 1) || (first_is(&LINE, "while") == 1) {
+        exec_compound(&LINE);
+        return LAST;
+    }
+    let seg: i64 = &LINE;
+    let si: i64 = 0;
+    let inq: i64 = 0;
+    while 1 == 1 {
+        let ch: i64 = load8(&LINE + si);
+        if ch == 34 { if inq == 0 { inq = 1; } else { inq = 0; } }
+        if ch == 39 { if inq == 0 { inq = 2; } else { inq = 0; } }
+        if (ch == 59) && (inq == 0) {
+            store8(&LINE + si, 0);
+            if load8(seg) != 0 { run_andor(seg); }
+            seg = &LINE + si + 1;
+        }
+        if ch == 0 {
+            if load8(seg) != 0 { run_andor(seg); }
+            break;
+        }
+        si = si + 1;
+    }
+    return LAST;
+}
+
+# 脚本模式：逐行执行文件，退出码 = 最后一条命令状态
+fn run_script(path: i64) -> i64 {
+    let n: i64 = read_file(path, SBUF, 262144);
+    if n < 0 {
+        print("mosh: cannot open ");
+        print(path);
+        print_nl();
+        sh_exit(127);
+        return 127;
+    }
+    let i: i64 = 0;
+    while i < n {
+        let e: i64 = i;
+        while e < n {
+            if load8(SBUF + e) == 10 { break; }
+            e = e + 1;
+        }
+        if e > i {
+            let k: i64 = 0;
+            while k < e - i {
+                store8(&LINE + k, load8(SBUF + i + k));
+                k = k + 1;
+            }
+            store8(&LINE + (e - i), 0);
+            dispatch_line(&LINE);
+        }
+        i = e + 1;
+    }
+    return LAST;
 }
 
 fn main() -> i64 {
@@ -616,18 +841,32 @@ fn main() -> i64 {
     sh_setenv("HOME=/root");
     sh_setenv("SHELL=mosh");
 
-    print("mosh -- Mo shell. 'help' for commands, 'exit' to quit.\n");
+    # 脚本模式：mosh script.sh —— 逐行执行，退出码 = 最后一条命令状态
+    if argc() > 1 {
+        if streq(argv(1), "-c") == 1 {
+            if argc() > 2 { dispatch_line(argv(2)); }
+            sh_exit(LAST);
+        }
+        run_script(argv(1));
+        sh_exit(LAST);
+    }
+
+    # 交互检测：stdin 是 tty（ioctl TCGETS=0x5401 成功）才打横幅/提示符
+    let tt: [64] byte = 0;
+    let tio: i64 = syscall(16, 0, 5401, &tt, 0, 0, 0);
+    if tio == 0 { INTER = 1; }
+    if INTER == 1 { print("mosh -- Mo shell. 'help' for commands, 'exit' to quit.\n"); }
 
     while 1 {
-        print("mo$ ");
+        if INTER == 1 { print("mo$ "); }
         # 读一行
         let i: i64 = 0;
         while 1 {
             let one: [1] byte = 0;
             let r: i64 = syscall(0, 0, &one, 1, 0, 0, 0);
             if r <= 0 {
-                print("\n");
-                sh_exit(0);
+                if INTER == 1 { print("\n"); }
+                sh_exit(LAST);
             }
             let c: i64 = load8(&one);
             if c == 10 { break; }
@@ -637,30 +876,7 @@ fn main() -> i64 {
             }
         }
         store8(&LINE + i, 0);
-
-        # 复合语句（if/for/while）优先；否则 ; 切段逐段执行
-        if (first_is(&LINE, "if") == 1) || (first_is(&LINE, "for") == 1) || (first_is(&LINE, "while") == 1) {
-            exec_compound(&LINE);
-        } else {
-            let seg: i64 = &LINE;
-            let si: i64 = 0;
-            let inq: i64 = 0;
-            while 1 == 1 {
-                let ch: i64 = load8(&LINE + si);
-                if ch == 34 { if inq == 0 { inq = 1; } else { inq = 0; } }
-                if ch == 39 { if inq == 0 { inq = 2; } else { inq = 0; } }
-                if (ch == 59) && (inq == 0) {
-                    store8(&LINE + si, 0);
-                    if load8(seg) != 0 { run_andor(seg); }
-                    seg = &LINE + si + 1;
-                }
-                if ch == 0 {
-                    if load8(seg) != 0 { run_andor(seg); }
-                    break;
-                }
-                si = si + 1;
-            }
-        }
+        dispatch_line(&LINE);
     }
     return 0;
 }
