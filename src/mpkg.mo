@@ -1,15 +1,21 @@
 # mpkg —— motoko LTS 统一包管理器（墨语言原生）
-# 支持：.deb（Ubuntu 24.04 LTS 生态）/.apk（Alpine 生态）/墨语言源码包（lib/mopkg.mo）
-#   mpkg install <file.deb|file.apk>   安装到 --root（默认 /tmp/motoko-root）
+# 支持：.deb（Ubuntu 24.04 LTS 生态）/.apk（Alpine 生态）/.mo（墨语言原生包）三合一
+#   mpkg install <file.deb|file.apk|file.mo|NAME|http://...> [--root DIR]
+#   mpkg update                        从 /etc/mpkg/sources 拉取并合并源索引
+#   mpkg available                     列出源索引中的可用包
 #   mpkg list                          列出已装包（dpkg 风格数据库）
 #   mpkg remove <name>                 按数据库卸载（按记录删文件）
 #   mpkg show <name>                   显示包信息
-#   mpkg mo-init / mo-fetch ...        墨语言源码包（透传 lib/mopkg 能力见 mopkglib）
-# 数据库：$ROOT/var/lib/mpkg/status（dpkg 兼容格式：Package/Version/Architecture/Files）
+# .mo 包格式：tar(.gz)，根相对路径文件 + ./control（Package/Version/Architecture）
+# 源索引格式：TSV Packages（name\tversion\tsize\tsha256\tfilename），update 时
+#   Filename 字段改写为完整 URL，多源合并按包名去重（先到先得）
+# 数据库：$ROOT/var/lib/mpkg/status（dpkg 兼容）；索引：$ROOT/var/lib/mpkg/Packages
+# 源列表：/etc/mpkg/sources（每行一个 base URL，# 注释）
 # 已知限制（如实）：data.tar.xz / data.tar.zst 暂不支持（当前支持 gzip 与未压缩成员）；
-#   依赖解析不做（装 .deb 不检查 Depends）；不执行维护脚本。
+#   依赖解析不做（装 .deb 不检查 Depends）；不执行维护脚本；网络仅 HTTP 明文。
 import "archive.mo";
 import "mpknet.mo";   # 软件源网络能力（纯墨 HTTP GET + DNS）
+import "sha256.mo";   # 原生源安装校验
 import "io.mo";
 import "fs.mo";
 import "dir.mo";
@@ -63,6 +69,18 @@ var DBN: i64 = 0;
 var TMPA: [512] byte;
 var DL_PATH: [256] byte;
 var TMPB: [512] byte;
+var MO_TAR: [512] byte;
+var CTRLB: [65536] byte;
+var FILES2: [65536] byte;
+var IDX: [1048576] byte;
+var IDXS: [16384] byte;
+var IDX_N: i64 = 0;
+var URLB: [1024] byte;
+var HEXB: [130] byte;
+var F_URL: [512] byte;
+var F_SHA: [80] byte;
+var F_SIZE: i64 = 0;
+var SPB: [2] byte = 32;
 
 # ---------------------------------------------------------------- ar 归档
 # .deb = "!<arch>\n" + 60 字节头（name[16] ... size[10]）+ 数据（2 字节对齐）
@@ -348,6 +366,8 @@ fn mkdir_p_parent(path: ptr) -> i64 {
 fn db_record() -> i64 {
     DBN = db_load();
     if DBN < 0 { DBN = 0; }
+    # 升级/重装：先删同名旧记录，避免数据库出现两条
+    db_drop(&PKG);
     scat2("Package: ");
     scat2(&PKG);
     scat2("\nVersion: ");
@@ -368,6 +388,35 @@ fn scat2(s: ptr) -> i64 {
     let l: i64 = strlen(s);
     scpy(DBB + DBN, s, l);
     DBN = DBN + l;
+    return 0;
+}
+# 从数据库删除 name 的旧记录（升级/重装前调用；调用前 DBB/DBN 已 load）
+fn db_drop(name: ptr) -> i64 {
+    let n: i64 = DBN;
+    let key: [128] byte;
+    scpy(&key, "Package: ", 9);
+    scat(&key, name);
+    let i: i64 = 0;
+    let found: i64 = 0 - 1;
+    while i < n {
+        if seq(DBB + i, &key) == 1 { found = i; break; }
+        i = i + 1;
+    }
+    if found < 0 { return 0; }
+    let e: i64 = found;
+    while e < n {
+        if load8(DBB + e) == 10 {
+            if e + 1 < n {
+                if load8(DBB + e + 1) == 10 { e = e + 1; break; }
+            }
+        }
+        e = e + 1;
+    }
+    scpy(FILES2, DBB, found);
+    scpy(FILES2 + found, DBB + e + 1, n - e - 1);
+    let n2: i64 = found + (n - e - 1);
+    scpy(DBB, FILES2, n2);
+    DBN = n2;
     return 0;
 }
 
@@ -575,49 +624,345 @@ fn cmd_remove(name: ptr) -> i64 {
     return db_save();
 }
 
+# ---------------------------------------------------------------- Mo 原生源
+fn idx_path(out: ptr) -> i64 { return root_sub(out, "/var/lib/mpkg/Packages"); }
+fn idx_load() -> i64 {
+    let p: [512] byte;
+    idx_path(&p);
+    IDX_N = read_file(&p, IDX, 1048576);
+    if IDX_N < 0 { IDX_N = 0; }
+    store8(IDX + IDX_N, 0);
+    return IDX_N;
+}
+fn idx_save() -> i64 {
+    let p: [512] byte;
+    idx_path(&p);
+    mkdir_p_parent(&p);
+    let fd: i64 = fopen(&p, 577, 420);
+    if fd < 0 { eputs("mpkg: cannot write index\n"); return 1; }
+    fwrite(fd, IDX, IDX_N);
+    fclose(fd);
+    return 0;
+}
+fn idx_count() -> i64 {
+    let c: i64 = 0;
+    let i: i64 = 0;
+    while i < IDX_N {
+        if load8(IDX + i) == 10 { c = c + 1; }
+        i = i + 1;
+    }
+    return c;
+}
+fn idx_has(np: ptr, nl: i64) -> i64 {
+    let i: i64 = 0;
+    while i < IDX_N {
+        let t: i64 = i;
+        while t < IDX_N {
+            if load8(IDX + t) == 9 || load8(IDX + t) == 10 { break; }
+            t = t + 1;
+        }
+        if t - i == nl {
+            let same: i64 = 1;
+            let k: i64 = 0;
+            while k < nl {
+                if load8(IDX + i + k) != load8(np + k) { same = 0; }
+                k = k + 1;
+            }
+            if same == 1 { return 1; }
+        }
+        while i < IDX_N {
+            let c: i64 = load8(IDX + i);
+            i = i + 1;
+            if c == 10 { break; }
+        }
+    }
+    return 0;
+}
+# 把一个源的 Packages（TSV）合并进 IDX：名字去重（先到先得），Filename 改写为完整 URL
+fn idx_merge(buf: ptr, n: i64, base: ptr) -> i64 {
+    let i: i64 = 0;
+    while i < n {
+        let e: i64 = i;
+        while e < n {
+            if load8(buf + e) == 10 { break; }
+            e = e + 1;
+        }
+        if e > i {
+            let t1: i64 = i;
+            while t1 < e {
+                if load8(buf + t1) == 9 { break; }
+                t1 = t1 + 1;
+            }
+            if t1 < e {
+                let j: i64 = i;
+                let tabs: i64 = 0;
+                let t4: i64 = 0 - 1;
+                while j < e {
+                    if load8(buf + j) == 9 {
+                        tabs = tabs + 1;
+                        if tabs == 4 { t4 = j + 1; }
+                    }
+                    j = j + 1;
+                }
+                if t4 > 0 {
+                    if idx_has(buf + i, t1 - i) == 0 {
+                        let k: i64 = i;
+                        while k < t4 {
+                            store8(IDX + IDX_N, load8(buf + k));
+                            IDX_N = IDX_N + 1;
+                            k = k + 1;
+                        }
+                        scpy(IDX + IDX_N, base, strlen(base));
+                        IDX_N = IDX_N + strlen(base);
+                        store8(IDX + IDX_N, 47);
+                        IDX_N = IDX_N + 1;
+                        let k2: i64 = t4;
+                        while k2 < e {
+                            store8(IDX + IDX_N, load8(buf + k2));
+                            IDX_N = IDX_N + 1;
+                            k2 = k2 + 1;
+                        }
+                        store8(IDX + IDX_N, 10);
+                        IDX_N = IDX_N + 1;
+                    }
+                }
+            }
+        }
+        i = e + 1;
+    }
+    store8(IDX + IDX_N, 0);
+    return IDX_N;
+}
+fn cmd_update() -> i64 {
+    let sp: [512] byte;
+    root_sub(&sp, "/etc/mpkg/sources");
+    let n: i64 = read_file(&sp, IDXS, 16384);
+    if n <= 0 { eputs("mpkg: no sources configured (ROOT/etc/mpkg/sources)\n"); return 1; }
+    IDX_N = 0;
+    let i: i64 = 0;
+    let got: i64 = 0;
+    while i < n {
+        let e: i64 = i;
+        while e < n {
+            if load8(IDXS + e) == 10 { break; }
+            e = e + 1;
+        }
+        if e > i {
+            if load8(IDXS + e - 1) == 13 { store8(IDXS + e - 1, 0); }
+            store8(IDXS + e, 0);
+            let base: ptr = IDXS + i;
+            if load8(base) != 35 {
+                scpy(&URLB, base, strlen(base));
+                scat(&URLB, "/Packages");
+                scpy(TMPA, "/tmp/mpkg_idx.tmp", 18);
+                let nb: i64 = net_fetch(&URLB, TMPA);
+                if nb < 0 {
+                    eputs("mpkg: source unreachable: "); eputs(base); eputs("\n");
+                } else {
+                    eputs("Get:"); eputs(&URLB); eputs("\n");
+                    let tn: i64 = read_file(TMPA, RAW, 8388608);
+                    if tn > 0 { IDX_N = idx_merge(RAW, tn, base); got = 1; }
+                }
+            }
+        }
+        i = e + 1;
+    }
+    if got == 0 { eputs("mpkg: no usable source\n"); return 1; }
+    idx_save();
+    eputs("Index: "); eputs(itoa(idx_count())); eputs(" packages\n");
+    return 0;
+}
+fn cmd_available() -> i64 {
+    idx_load();
+    if IDX_N == 0 { eputs("mpkg: index empty — run 'mpkg update' first\n"); return 1; }
+    let i: i64 = 0;
+    while i < IDX_N {
+        let c: i64 = load8(IDX + i);
+        if c == 9 { syscall(1, 1, &SPB, 1, 0, 0, 0); } else { syscall(1, 1, IDX + i, 1, 0, 0, 0); }
+        i = i + 1;
+    }
+    return 0;
+}
+fn index_find(name: ptr) -> i64 {
+    let nl: i64 = strlen(name);
+    let i: i64 = 0;
+    while i < IDX_N {
+        let e: i64 = i;
+        while e < IDX_N {
+            if load8(IDX + e) == 10 { break; }
+            e = e + 1;
+        }
+        let t: i64 = i;
+        while t < e {
+            if load8(IDX + t) == 9 { break; }
+            t = t + 1;
+        }
+        if t - i == nl {
+            if seql(IDX + i, name, nl) == 1 { return index_parse(i, e, t); }
+        }
+        i = e + 1;
+    }
+    return 0;
+}
+fn index_parse(ls: i64, le: i64, t1: i64) -> i64 {
+    let t2: i64 = t1 + 1;
+    while t2 < le {
+        if load8(IDX + t2) == 9 { break; }
+        t2 = t2 + 1;
+    }
+    let t3: i64 = t2 + 1;
+    while t3 < le {
+        if load8(IDX + t3) == 9 { break; }
+        t3 = t3 + 1;
+    }
+    let t4: i64 = t3 + 1;
+    while t4 < le {
+        if load8(IDX + t4) == 9 { break; }
+        t4 = t4 + 1;
+    }
+    F_SIZE = dec_read(IDX + t2 + 1, t3 - t2 - 1);
+    scpy(&F_SHA, IDX + t3 + 1, t4 - t3 - 1);
+    scpy(&F_URL, IDX + t4 + 1, le - t4 - 1);
+    return 1;
+}
+fn file_sha256(path: ptr, out: ptr) -> i64 {
+    let n: i64 = read_file(path, RAW, 8388608);
+    if n < 0 { return 0 - 1; }
+    sha256_hex(RAW, n, out);
+    return n;
+}
+fn sha_ok(dl: ptr) -> i64 {
+    if load8(&F_SHA) == 0 { return 1; }
+    let r: i64 = file_sha256(dl, &HEXB);
+    if r < 0 { eputs("mpkg: cannot hash download\n"); return 0; }
+    if seql(&HEXB, &F_SHA, 64) == 1 { return 1; }
+    eputs("mpkg: SHA256 mismatch (expect "); eputs(&F_SHA); eputs(" got "); eputs(&HEXB); eputs(")\n");
+    return 0;
+}
+fn files_drop(name: ptr) -> i64 {
+    let i: i64 = 0;
+    let n2: i64 = 0;
+    while i < FILES_N {
+        let f: ptr = &FILES + i;
+        if seq(f, name) == 0 {
+            scpy(FILES2 + n2, f, strlen(f));
+            n2 = n2 + strlen(f) + 1;
+        }
+        i = i + strlen(f) + 1;
+    }
+    scpy(&FILES, FILES2, n2);
+    FILES_N = n2;
+    return 0;
+}
+# .mo 原生包：tar(.gz) = ./control + 根相对文件
+fn install_mo(pkg: ptr) -> i64 {
+    FILES_N = 0;
+    store8(&FILES, 0);
+    let fd: i64 = fopen(pkg, 0, 0);
+    if fd < 0 { eputs("mpkg: cannot open "); eputs(pkg); eputs("\n"); return 1; }
+    let m: [2] byte;
+    fread(fd, &m, 2);
+    fclose(fd);
+    scpy(&MO_TAR, pkg, strlen(pkg));
+    if load8(&m) == 31 {
+        if gunzip_file(pkg, "/tmp/mpkg_mo.tar") != 0 { eputs("mpkg: gunzip failed\n"); return 1; }
+        scpy(&MO_TAR, "/tmp/mpkg_mo.tar", 16);
+    }
+    syscall(83, "/tmp/mpkg_mx", 493, 0, 0, 0, 0);
+    # tar_unpack 不建父目录：先扫 tar 名单，按名单建好目录树再解包
+    tar_list_files(&MO_TAR);
+    let di: i64 = 0;
+    while di < FILES_N {
+        let df: ptr = &FILES + di;
+        scpy(TMPB, "/tmp/mpkg_mx/", 13);
+        scat(TMPB, df);
+        mkdir_p_parent(TMPB);
+        di = di + strlen(df) + 1;
+    }
+    syscall(80, "/tmp/mpkg_mx", 0, 0, 0, 0, 0);
+    tar_unpack(&MO_TAR);
+    syscall(80, "/", 0, 0, 0, 0, 0);
+    read_file("/tmp/mpkg_mx/control", CTRLB, 65536);
+    if load8(CTRLB) == 0 { read_file("/tmp/mpkg_mx/./control", CTRLB, 65536); }
+    ctrl_get(CTRLB, "Package", &PKG);
+    ctrl_get(CTRLB, "Version", &VER);
+    ctrl_get(CTRLB, "Architecture", &ARCH);
+    if load8(&PKG) == 0 { eputs("mpkg: no Package field\n"); return 1; }
+    eputs("Installing "); eputs(&PKG); eputs(" "); eputs(&VER); eputs(" ("); eputs(&ARCH); eputs(")\n");
+    files_drop("control");
+    scpy(&MOVE_SRC, "/tmp/mpkg_mx/", 13);
+    move_into_root();
+    return db_record();
+}
+
 # ---------------------------------------------------------------- main
 fn main() -> i64 {
-    if argc() < 2 { eputs("mpkg (motoko LTS) — deb/apk/mo package manager (multi-source)\nusage: mpkg install <file.deb|file.apk|http://...pkg.(deb|apk)> [--root DIR]\n       mpkg list | show NAME | remove NAME\n"); return 2; }
-    # 全局扫描 --root=（install/list/show/remove 都支持）
+    if argc() < 2 { eputs("mpkg (motoko LTS) — deb/apk/mo package manager (multi-source)\nusage: mpkg install <file.deb|file.apk|file.mo|NAME|http://...>\n       mpkg update | available | list | show NAME | remove NAME\n       (install 支持 --root DIR，默认 /tmp/motoko-root)\n"); return 2; }
+    # 全局扫描 --root=（install/list/show/remove/update/available 都支持）
     let ai: i64 = 1;
     while ai < argc() {
         if seq(argv(ai), "--root=") == 1 { scpy(&ROOT, argv(ai) + 7, strlen(argv(ai)) - 7); }
         ai = ai + 1;
     }
     let cmd: ptr = argv(1);
+    if seq(cmd, "update") == 1 { net_heapinit(); return cmd_update(); }
+    if seq(cmd, "available") == 1 { return cmd_available(); }
     if seq(cmd, "install") == 1 {
-        if argc() < 3 { eputs("mpkg: install needs a file\n"); return 2; }
+        if argc() < 3 { eputs("mpkg: install needs a file or package name\n"); return 2; }
         let i: i64 = 2;
         let f: ptr = argv(2);
         while i < argc() {
             if seq(argv(i), "--root=") == 0 { f = argv(i); }
             i = i + 1;
         }
-        # 软件源 URL 直装：mpkg install http://host[:port]/path/to/pkg.(deb|apk)
+        # 软件源 URL 直装：mpkg install http://host[:port]/path/to/pkg.(deb|apk|mo)
         if seql(f, "http://", 7) == 1 {
             net_heapinit();
-            # 按远端后缀决定本地文件名
+            # 按远端后缀决定本地文件名与分发
             let ul: i64 = strlen(f);
-            let ext: i64 = 0;   # 0=deb 1=apk
+            let ext: i64 = 0;   # 0=deb 1=apk 2=mo
             if ul > 4 {
                 if seql(f + ul - 4, ".apk", 4) == 1 { ext = 1; }
+                if seql(f + ul - 4, ".mo", 3) == 1 { ext = 2; }
             }
             let dl: i64 = &DL_PATH;
             scpy(dl, "/tmp/mpkg_dl.deb", 17);
             if ext == 1 { scpy(dl, "/tmp/mpkg_dl.apk", 17); }
+            if ext == 2 { scpy(dl, "/tmp/mpkg_dl.mo", 16); }
             eputs("Fetching "); eputs(f); eputs("\n");
             let nb: i64 = net_fetch(f, dl);
             if nb < 0 { eputs("mpkg: download failed\n"); return 1; }
             eputs("Downloaded "); eputs(itoa(nb)); eputs(" bytes\n");
             if ext == 1 { return install_apk(dl); }
+            if ext == 2 { return install_mo(dl); }
             return install_deb(dl);
         }
         let t: [8] byte;
         scpy(&t, f + strlen(f) - 4, 4);
+        let isf: i64 = 0;
         if seql(&t, ".deb", 4) == 1 { return install_deb(f); }
         if seql(&t, ".apk", 4) == 1 { return install_apk(f); }
-        eputs("mpkg: unsupported format (need .deb/.apk)\n");
-        return 2;
+        if seql(f + strlen(f) - 3, ".mo", 3) == 1 { return install_mo(f); }
+        # 原生源按名安装：mpkg install NAME（查索引 → 下载 → 校验 → 安装）
+        net_heapinit();
+        idx_load();
+        if IDX_N == 0 { eputs("mpkg: no index — run 'mpkg update' first\n"); return 1; }
+        if index_find(f) != 1 { eputs("mpkg: not found in index: "); eputs(f); eputs("\n"); return 1; }
+        eputs("Fetching "); eputs(&F_URL); eputs("\n");
+        scpy(&DL_PATH, "/tmp/mpkg_dl.mo", 16);
+        let ul2: i64 = strlen(&F_URL);
+        let ext2: i64 = 2;
+        if ul2 > 4 {
+            if seql(&F_URL + ul2 - 4, ".apk", 4) == 1 { ext2 = 1; scpy(&DL_PATH, "/tmp/mpkg_dl.apk", 17); }
+            if seql(&F_URL + ul2 - 4, ".deb", 4) == 1 { ext2 = 0; scpy(&DL_PATH, "/tmp/mpkg_dl.deb", 17); }
+        }
+        let nb2: i64 = net_fetch(&F_URL, &DL_PATH);
+        if nb2 < 0 { eputs("mpkg: download failed\n"); return 1; }
+        eputs("Downloaded "); eputs(itoa(nb2)); eputs(" bytes\n");
+        if sha_ok(&DL_PATH) != 1 { return 1; }
+        if ext2 == 1 { return install_apk(&DL_PATH); }
+        if ext2 == 0 { return install_deb(&DL_PATH); }
+        return install_mo(&DL_PATH);
     }
     if seq(cmd, "list") == 1 { return cmd_list(); }
     if seq(cmd, "show") == 1 {

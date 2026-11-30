@@ -1,5 +1,35 @@
 # 变更记录
 
+## Mo 原生源板块（mpkg 软件源 + .mo 包 + SHA256 修复）
+
+motoko LTS 原生源全链路：源构建工具 → 索引 → update → 按名安装 → 校验 → 升级/卸载。
+
+- **.mo 原生包格式**：tar(.gz)，根相对路径文件 + ./control（Package/Version/
+  Architecture/Description）；mpkg 新增 install_mo（解包/字段解析/搬入 root/入库）
+- **源索引 Packages**：TSV（name\tversion\tsize\tsha256\tfilename），update 时
+  Filename 改写为完整 URL，多源合并按包名去重（先到先得）
+- **mpkg 新命令**：update（读 $ROOT/etc/mpkg/sources 逐源拉索引合并，坏源跳过
+  容错）、available（列出可用包）；install 支持按名安装（查索引→下载→SHA256
+  校验→按后缀分发 .mo/.deb/.apk）
+- **SHA256 校验**：索引含 sha256，安装前比对，篡改即拒（实测）；SHA256 校验
+  失败不落盘
+- **工具 tools/mkrepo.sh**：宿主机侧源构建（扫 .mo/.deb/.apk，提取 name/version，
+  计算 size+sha256，生成 Packages）
+- **修复 lib/sha256.mo 超界崩溃**：原实现 buf[256] 只支持 ≤246 字节输入，超长
+  直接 index out of bounds（此前只测过小文件未暴露）→ 重写为流式分块：完整
+  64 字节块原地压缩（源任意大），尾部 padding 在 128B 缓冲处理；压缩状态 H 与
+  消息表 W 移全局（栈大数组+嵌套调用 codegen 坑）。sha256sum 命令用独立实现
+  不受影响（100KB 随机文件对照 sha256sum 复测一致）
+- **修复 db_record 只追加不去旧记录**：升级/重装后数据库出现两条同名记录 →
+  新增 db_drop 先删旧记录（升级后 show 显示新版本实测）
+- **修复 tar_unpack 不建父目录**（.mo 包 usr/bin/xxx 解不出来）→ install_mo 先
+  扫 tar 名单建目录树再解包
+- 实测矩阵：update/available/install NAME（经索引+校验）/install URL .mo/install
+  本地 .mo/本地 .deb 回归/show/remove/升级 hello 1.0→1.1/重装单记录/多源容错
+  （坏源跳过备用源接管）/篡改拒绝/索引不存在报错指引——全绿
+- 已知限制（如实）：网络仅 HTTP 明文、Content-Length 非 chunked、不跟随重定向
+  （沿袭 mpknet）；依赖解析不做
+
 ## 第二轮真实使用级 bug 猎捕：与 GNU 逐项对照修复（ls/cut/od/cmp 等）
 
 第二轮"跑起来看 bug"——把发行版放进 chroot 按项目开发流逐命令与 GNU 对照，
