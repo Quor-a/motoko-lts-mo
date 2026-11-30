@@ -9,6 +9,7 @@
 # 已知限制（如实）：data.tar.xz / data.tar.zst 暂不支持（当前支持 gzip 与未压缩成员）；
 #   依赖解析不做（装 .deb 不检查 Depends）；不执行维护脚本。
 import "archive.mo";
+import "mpknet.mo";   # 软件源网络能力（纯墨 HTTP GET + DNS）
 import "io.mo";
 import "fs.mo";
 import "dir.mo";
@@ -60,6 +61,7 @@ var DBB: [262144] byte;
 var RAW: [8388608] byte;
 var DBN: i64 = 0;
 var TMPA: [512] byte;
+var DL_PATH: [256] byte;
 var TMPB: [512] byte;
 
 # ---------------------------------------------------------------- ar 归档
@@ -575,7 +577,7 @@ fn cmd_remove(name: ptr) -> i64 {
 
 # ---------------------------------------------------------------- main
 fn main() -> i64 {
-    if argc() < 2 { eputs("mpkg (motoko LTS) — deb/apk/mo package manager\nusage: mpkg install <file.deb|file.apk> [--root DIR] | list | show NAME | remove NAME\n"); return 2; }
+    if argc() < 2 { eputs("mpkg (motoko LTS) — deb/apk/mo package manager (multi-source)\nusage: mpkg install <file.deb|file.apk|http://...pkg.(deb|apk)> [--root DIR]\n       mpkg list | show NAME | remove NAME\n"); return 2; }
     # 全局扫描 --root=（install/list/show/remove 都支持）
     let ai: i64 = 1;
     while ai < argc() {
@@ -590,6 +592,25 @@ fn main() -> i64 {
         while i < argc() {
             if seq(argv(i), "--root=") == 0 { f = argv(i); }
             i = i + 1;
+        }
+        # 软件源 URL 直装：mpkg install http://host[:port]/path/to/pkg.(deb|apk)
+        if seql(f, "http://", 7) == 1 {
+            net_heapinit();
+            # 按远端后缀决定本地文件名
+            let ul: i64 = strlen(f);
+            let ext: i64 = 0;   # 0=deb 1=apk
+            if ul > 4 {
+                if seql(f + ul - 4, ".apk", 4) == 1 { ext = 1; }
+            }
+            let dl: i64 = &DL_PATH;
+            scpy(dl, "/tmp/mpkg_dl.deb", 17);
+            if ext == 1 { scpy(dl, "/tmp/mpkg_dl.apk", 17); }
+            eputs("Fetching "); eputs(f); eputs("\n");
+            let nb: i64 = net_fetch(f, dl);
+            if nb < 0 { eputs("mpkg: download failed\n"); return 1; }
+            eputs("Downloaded "); eputs(itoa(nb)); eputs(" bytes\n");
+            if ext == 1 { return install_apk(dl); }
+            return install_deb(dl);
         }
         let t: [8] byte;
         scpy(&t, f + strlen(f) - 4, 4);

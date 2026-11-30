@@ -11558,3 +11558,20 @@ mo2x uic component DSL 展开 + 版本号规范：
 - bin/seed（src/asm/*.s 汇编 Stage0）现可编译完整 compiler.mo：seed→moc1(2,296,182B)→moc2(2,300,559B)，moc2 与宿主 bin/moc 构建逐字节一致（自举不动点）。
 - 关键修复：let 处理器一律 declare_local（no-pop 符号表下复用 GT==3 会撞参数槽）；符号表 [512]→[1024]；数组步长 esz==1 不缩放（字节/i64 统一）；tok_is 后补 testq。
 - 调试探针全部移除；回归 21+ 项与 moc 行为一致（t1 前向全局引用与 moc 同样拒绝）。
+
+## 软件源板块：多兼容源网络化（65 工具）
+
+- 新增 httpget（纯墨 HTTP/1.1 GET 客户端，src/cmds）与 lib/mpknet.mo 网络库：
+  UDP DNS A 查询（/etc/resolv.conf nameserver，逐字节组包解析）、TCP connect/send/recv、
+  Content-Length 响应、brk 堆 32MB 接收缓冲。
+- mpkg install 支持 URL 直装：mpkg install http://host[:port]/pkg.(deb|apk) —— 下载即装。
+- 实测（双架构）：
+  * httpget 从 Alpine 官方 CDN 下载 busybox-static-1.36.1-r31.apk → 与 curl 逐字节一致 → mpkg install 装入（dpkg 风格数据库记录）
+  * httpget 从 archive.ubuntu.com 下载 sl_5.02-1_amd64.deb → 与 curl 逐字节一致
+  * aarch64 (qemu-user-static) 同样全通
+  * 域名解析（archive.ubuntu.com/dl-cdn.alpinelinux.org）与 IP 直连均验证
+- 如实限制：仅 HTTP 明文（TLS 未实现，https 站点需走 http 镜像或自建源）；
+  响应仅支持 Content-Length（chunked 不支持）；不跟随重定向；UDP DNS 无重试/超时（无响应则挂起）；
+  Ubuntu 新版 .deb 的 data.tar.zst 压缩 mpkg 暂不支持（gzip deb 与 apk 全支持）。
+- 调试中修的坑：load8 符号扩展（0xC0/0x81 状态字节判负）→ DNS rcode/压缩指针/rdlen 全部归一；
+  "nameserver" 是 10 字符（空格 @10，IP 从 @11）；recvfrom addrlen 是指针；栈数组+函数调用寻址冲突（全改 brk 堆）。
