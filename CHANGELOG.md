@@ -1,5 +1,23 @@
 # 变更记录
 
+## Ubuntu 命令集对齐③：+8 个纯墨 coreutils（55 个/双架构）
+
+- 新增 src/cmds：sort(-u 去重/-n 数值/-r 倒序)、env(打印环境+可带命令执行)、
+  nl(行号)、paste(默认 TAB/-d 自定义分隔)、df(statfs 容量 MiB)、
+  od(-x 双字节组 hex dump)、xargs(stdin 分词 + execve，execvp 语义：不含 /
+  时依次尝试 /usr/bin、/bin)、du(递归目录树，4KB 块向上取整，输出与 GNU du
+  完全一致)
+- x86 chroot 实测 8/8 全部行为正确；aarch64 qemu：53 编译/53 冒烟通过，
+  sort/du/od/nl/base64/env/xargs qemu 实测正确
+- du 跨架构修复：struct stat 的 st_mode 偏移 x86-64(24) 与 aarch64(16) 不同，
+  目录判定改用 O_DIRECTORY open 探测（mo2x 对 aarch64 openat 自动把 65536
+  改写为 16384），st_size(+48) 两架构一致
+- df：statfs 的 blocks/bavail 单位是 bsize 字节，先乘 bsize 再换 MiB
+
+已知如实限制：xargs 无 fork（exec 替换本进程）、不支持 -I/-n/-0；du 用
+st_size 估算（非 st_blocks，稀疏文件偏大）；df 仅 statfs 单位换算；od 仅 -x
+双字节组；sort 整段载入内存。
+
 ## Ubuntu 命令集对齐②：+16 个纯墨 coreutils（47 个/双架构）
 
 - 新增 src/cmds：wc tr cut tee echo printf readlink realpath mktemp
