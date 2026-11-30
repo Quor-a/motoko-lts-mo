@@ -88,13 +88,21 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+long long HSCR = ((long long)0);
+long long HQUEUE = ((long long)0);
+long long HBUMP = ((long long)0);
+long long FIRST = ((long long)1);
+long long MAXW = ((long long)0);
+long long TOTB = ((long long)0);
 long long HEAP0 = ((long long)0);
 long long HBUF = ((long long)0);
 long long HSB = ((long long)0);
 long long HFULL = ((long long)0);
+long long HLNK = ((long long)0);
 long long opt_l = ((long long)0);
 long long opt_a = ((long long)0);
 long long opt_d = ((long long)0);
+long long opt_R = ((long long)0);
 long long opt_1 = ((long long)0);
 static long long load16(long long p);
 static long long emit(long long s);
@@ -108,7 +116,9 @@ static long long monthname(long long m);
 static long long emitmtime(long long epoch);
 static long long heapinit();
 static long long nameprint(long long np, long long nname, long long slash);
+static long long mo_strcmp(long long a, long long b);
 static long long lsdir(long long path, long long header);
+static long long d_type_at(long long buf, long long off);
 static long long lspath(long long path, long long header);
 static long long mo_main();
 
@@ -121,7 +131,7 @@ mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long emitn(long long n) {
-unsigned char b[24];
+long long b = ((long long)HSCR);
 long long i = ((long long)23);
 long long neg = ((long long)0);
 if (n < 0) {
@@ -130,25 +140,24 @@ n = 0 - n;
 }
 if (n == 0) {
 i = i - 1;
-store8((unsigned char*)&b + i,48);
+store8(b + i,48);
 }
 while (n > 0) {
 i = i - 1;
-store8((unsigned char*)&b + i,48 + n - (n / 10) * 10);
+store8(b + i,48 + n - (n / 10) * 10);
 n = n / 10;
 }
 if (neg == 1) {
 i = i - 1;
-store8((unsigned char*)&b + i,45);
+store8(b + i,45);
 }
-mo_syscall((long)64,(long)1,(long)(unsigned char*)&b + i,(long)23 - i,(long)0,(long)0,(long)0);
+mo_syscall((long)64,(long)1,(long)b + i,(long)23 - i,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long emitc(long long c) {
-unsigned char b[2];
-store8((unsigned char*)&b,c);
-store8((unsigned char*)&b + 1,0);
-mo_syscall((long)64,(long)1,(long)(unsigned char*)&b,(long)1,(long)0,(long)0,(long)0);
+store8(HSCR + 24,c);
+store8(HSCR + 25,0);
+mo_syscall((long)64,(long)1,(long)HSCR + 24,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long streq(long long a, long long b) {
@@ -278,6 +287,20 @@ emit((long long)((unsigned char*)"Dec"));
 return ((long long)(0));
 }
 static long long emitmtime(long long epoch) {
+unsigned char tv[16];
+mo_syscall((long)169,(long)tv,(long)0,(long)0,(long)0,(long)0,(long)0);
+long long now = ((long long)load64(tv));
+long long delta = ((long long)now - epoch);
+long long recent = ((long long)0);
+if (delta >= 0) {
+if (delta < 15778476) {
+recent = 1;
+}
+} else {
+if (delta > 3600) {
+recent = 1;
+}
+}
 long long days = ((long long)epoch / 86400);
 long long rem = ((long long)epoch - days * 86400);
 if (rem < 0) {
@@ -303,10 +326,12 @@ y = y + 1;
 }
 monthname((long long)(mth - 1));
 emit((long long)((unsigned char*)" "));
+if (d < 10) {
+emitc((long long)(32));
+}
 emitn((long long)(d));
 emit((long long)((unsigned char*)" "));
-emitn((long long)(y));
-emit((long long)((unsigned char*)" "));
+if (recent == 1) {
 if (hh < 10) {
 emit((long long)((unsigned char*)"0"));
 }
@@ -316,15 +341,22 @@ if (mm < 10) {
 emit((long long)((unsigned char*)"0"));
 }
 emitn((long long)(mm));
+} else {
+emit((long long)((unsigned char*)" "));
+emitn((long long)(y));
+}
 return ((long long)(0));
 }
 static long long heapinit() {
 long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
-mo_syscall((long)214,(long)cur + 65536,(long)0,(long)0,(long)0,(long)0,(long)0);
+mo_syscall((long)214,(long)cur + 16777216,(long)0,(long)0,(long)0,(long)0,(long)0);
 HEAP0 = cur;
 HBUF = cur;
 HSB = cur + 32768;
 HFULL = cur + 33792;
+HBUMP = cur + 65536;
+HLNK = cur + 36864;
+HSCR = cur + 37888;
 return ((long long)(0));
 }
 static long long nameprint(long long np, long long nname, long long slash) {
@@ -334,13 +366,47 @@ emitc((long long)(47));
 }
 return ((long long)(0));
 }
+static long long mo_strcmp(long long a, long long b) {
+long long i = ((long long)0);
+while (1 == 1) {
+long long x = ((long long)load8(a + i));
+long long y = ((long long)load8(b + i));
+if (x != y) {
+if (x < 0) {
+x = x + 256;
+}
+if (y < 0) {
+y = y + 256;
+}
+if (x < y) {
+return ((long long)(-1));
+}
+return ((long long)(1));
+}
+if (x == 0) {
+return ((long long)(0));
+}
+i = i + 1;
+}
+return ((long long)(0));
+}
 static long long lsdir(long long path, long long header) {
 long long rc = ((long long)0);
+long long Q = ((long long)HBUMP);
+long long qlen = ((long long)0);
+long long ARR = ((long long)Q + 4096);
+long long DTA = ((long long)ARR + 8192);
+long long NBASE = ((long long)DTA + 1024);
+HBUMP = NBASE + 65536;
+store8(Q,0);
+long long nent = ((long long)0);
+long long no = ((long long)0);
 long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)path,(long)0,(long)0,(long)0,(long)0));
 if (fd < 0) {
-emit((long long)((unsigned char*)"ls: cannot access "));
+emit((long long)((unsigned char*)"ls: cannot access '"));
 emit((long long)(path));
-emitc((long long)(10));
+emit((long long)((unsigned char*)"': No such file or directory\n"));
+HBUMP = Q;
 return ((long long)(2));
 }
 if (header == 1) {
@@ -348,8 +414,6 @@ emit((long long)(path));
 emit((long long)((unsigned char*)":\n"));
 }
 long long buf = ((long long)HBUF);
-long long full = ((long long)HFULL);
-long long sb = ((long long)HSB);
 while (1 == 1) {
 long long n = ((long long)mo_syscall((long)61,(long)fd,(long)buf,(long)32768,(long)0,(long)0,(long)0));
 if (n <= 0) {
@@ -360,9 +424,119 @@ while (off < n) {
 long long dlen = ((long long)load16(buf + off + 16));
 long long nname = ((long long)strlen(buf + off + 19));
 long long np = ((long long)buf + off + 19);
+if (nent < 1024) {
+long long dst = ((long long)NBASE + no);
+long long k = ((long long)0);
+while (k < nname) {
+store8(dst + k,load8(np + k));
+k = k + 1;
+}
+store8(dst + k,0);
+store64(ARR + nent * 8,dst);
+store8(DTA + nent,d_type_at((long long)(buf),(long long)(off)));
+nent = nent + 1;
+no = no + nname + 1;
+}
+off = off + dlen;
+}
+}
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+long long si = ((long long)0);
+while (si < nent) {
+long long sj = ((long long)si + 1);
+while (sj < nent) {
+if (mo_strcmp((long long)(load64(ARR + sj * 8)),(long long)(load64(ARR + si * 8))) < 0) {
+long long t = ((long long)load64(ARR + si * 8));
+store64(ARR + si * 8,load64(ARR + sj * 8));
+store64(ARR + sj * 8,t);
+long long t2 = ((long long)load8(DTA + si));
+store8(DTA + si,load8(DTA + sj));
+store8(DTA + sj,t2);
+}
+sj = sj + 1;
+}
+si = si + 1;
+}
+long long full = ((long long)HFULL);
+long long sb = ((long long)HSB);
+if (opt_l == 1) {
+TOTB = 0;
+MAXW = 0;
+long long pi = ((long long)0);
+while (pi < nent) {
+long long pnp = ((long long)load64(ARR + pi * 8));
+long long ph = ((long long)0);
+if (load8(pnp) == 46) {
+ph = 1;
+}
+if (opt_a == 1 || ph == 0) {
+long long plen2 = ((long long)strlen(path));
+long long j3 = ((long long)0);
+while (j3 < plen2) {
+store8(full + j3,load8(path + j3));
+j3 = j3 + 1;
+}
+if (plen2 > 0) {
+if (load8(path + plen2 - 1) != 47) {
+store8(full + j3,47);
+j3 = j3 + 1;
+}
+}
+long long k3 = ((long long)0);
+long long nname3 = ((long long)strlen(pnp));
+while (k3 < nname3) {
+store8(full + j3 + k3,load8(pnp + k3));
+k3 = k3 + 1;
+}
+store8(full + j3 + k3,0);
+if (mo_syscall((long)79,(long)-100,(long)full,(long)sb,(long)256,(long)0,(long)0) == 0) {
+TOTB = TOTB + (load64(sb + 64) + 1) / 2;
+long long sz = ((long long)load64(sb + 48));
+long long dg = ((long long)1);
+while (sz >= 10) {
+sz = sz / 10;
+dg = dg + 1;
+}
+if (dg > MAXW) {
+MAXW = dg;
+}
+}
+}
+pi = pi + 1;
+}
+emit((long long)((unsigned char*)"total "));
+emitn((long long)(TOTB));
+emitc((long long)(10));
+}
+long long ei = ((long long)0);
+while (ei < nent) {
+long long np = ((long long)load64(ARR + ei * 8));
+long long nname = ((long long)strlen(np));
 long long hidden = ((long long)0);
 if (load8(np) == 46) {
 hidden = 1;
+}
+if (opt_R == 1) {
+if (load8(np) != 46) {
+if (load8(DTA + ei) == 4) {
+long long ql = ((long long)qlen);
+long long pl = ((long long)strlen(path));
+long long j2 = ((long long)0);
+while (j2 < pl) {
+store8(Q + ql + j2,load8(path + j2));
+j2 = j2 + 1;
+}
+store8(Q + ql + j2,47);
+j2 = j2 + 1;
+long long k2 = ((long long)0);
+while (k2 < nname) {
+store8(Q + ql + j2 + k2,load8(np + k2));
+k2 = k2 + 1;
+}
+store8(Q + ql + j2 + k2,0);
+qlen = ql + j2 + k2 + 1;
+}
+}
 }
 if (opt_a == 1 || hidden == 0) {
 if (opt_l == 1) {
@@ -437,13 +611,36 @@ emitn((long long)(uid));
 emit((long long)((unsigned char*)" "));
 emitn((long long)(gid));
 emit((long long)((unsigned char*)" "));
-emitn((long long)(load64(sb + 48)));
+long long szv = ((long long)load64(sb + 48));
+long long dg2 = ((long long)1);
+long long sz2 = ((long long)szv);
+while (sz2 >= 10) {
+sz2 = sz2 / 10;
+dg2 = dg2 + 1;
+}
+long long pad = ((long long)MAXW - dg2);
+while (pad > 0) {
+emitc((long long)(32));
+pad = pad - 1;
+}
+emitn((long long)(szv));
 emit((long long)((unsigned char*)" "));
 emitmtime((long long)(mtime));
 emit((long long)((unsigned char*)" "));
 mo_syscall((long)64,(long)1,(long)np,(long)nname,(long)0,(long)0,(long)0);
-if (f24 == 4 || (ok24 == 0 && f16 == 4)) {
-emitc((long long)(47));
+long long issym = ((long long)0);
+if (f24 == 10) {
+issym = 1;
+}
+if (ok24 == 0 && f16 == 10) {
+issym = 1;
+}
+if (issym == 1) {
+long long rl = ((long long)mo_syscall((long)160,(long)full,(long)HLNK,(long)255,(long)0,(long)0,(long)0));
+if (rl > 0) {
+emit((long long)((unsigned char*)" -> "));
+mo_syscall((long)64,(long)1,(long)HLNK,(long)rl,(long)0,(long)0,(long)0);
+}
 }
 emitc((long long)(10));
 }
@@ -452,11 +649,39 @@ nameprint((long long)(np),(long long)(nname),(long long)(0));
 emitc((long long)(10));
 }
 }
-off = off + dlen;
+ei = ei + 1;
 }
+if (opt_R == 1) {
+long long qi = ((long long)0);
+while (qi < qlen) {
+long long qe = ((long long)qi);
+while (load8(Q + qe) != 0) {
+qe = qe + 1;
 }
-mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+if (FIRST == 1) {
+FIRST = 0;
+} else {
+emitc((long long)(10));
+}
+emit((long long)(Q + qi));
+emit((long long)((unsigned char*)":\n"));
+long long lr = ((long long)lsdir((long long)(Q + qi),(long long)(0)));
+if (lr == 2) {
+rc = 2;
+}
+qi = qe + 1;
+}
+store8(Q,0);
+}
+HBUMP = Q;
 return ((long long)(rc));
+}
+static long long d_type_at(long long buf, long long off) {
+long long t = ((long long)load8(buf + off + 18));
+if (t < 0) {
+t = t + 256;
+}
+return ((long long)(t));
 }
 static long long lspath(long long path, long long header) {
 long long sb = ((long long)HSB);
@@ -464,9 +689,9 @@ if (opt_d == 1) {
 if (opt_l == 1) {
 long long r = ((long long)mo_syscall((long)79,(long)-100,(long)path,(long)sb,(long)256,(long)0,(long)0));
 if (r < 0) {
-emit((long long)((unsigned char*)"ls: cannot access "));
+emit((long long)((unsigned char*)"ls: cannot access '"));
 emit((long long)(path));
-emitc((long long)(10));
+emit((long long)((unsigned char*)"': No such file or directory\n"));
 return ((long long)(1));
 }
 long long m24 = ((long long)load64(sb + 24) - (load64(sb + 24) / 65536) * 65536);
@@ -511,9 +736,6 @@ emit((long long)((unsigned char*)" "));
 emitmtime((long long)(load64(sb + 88)));
 emit((long long)((unsigned char*)" "));
 emit((long long)(path));
-if (mode / 4096 == 4) {
-emitc((long long)(47));
-}
 emitc((long long)(10));
 return ((long long)(0));
 }
@@ -527,9 +749,9 @@ return ((long long)(lsdir((long long)(path),(long long)(header))));
 }
 long long probe = ((long long)mo_syscall((long)79,(long)-100,(long)path,(long)HSB,(long)256,(long)0,(long)0));
 if (probe < 0) {
-emit((long long)((unsigned char*)"ls: cannot access "));
+emit((long long)((unsigned char*)"ls: cannot access '"));
 emit((long long)(path));
-emitc((long long)(10));
+emit((long long)((unsigned char*)"': No such file or directory\n"));
 return ((long long)(2));
 }
 if (opt_l == 1) {
@@ -591,6 +813,7 @@ return ((long long)(0));
 }
 static long long mo_main() {
 heapinit();
+FIRST = 1;
 long long i = ((long long)1);
 long long npath = ((long long)0);
 long long firstpath = ((long long)0);
@@ -615,7 +838,11 @@ opt_d = 1;
 if (c == 49) {
 opt_1 = 1;
 } else {
+if (c == 82) {
+opt_R = 1;
+} else {
 bad = 1;
+}
 }
 }
 }
@@ -661,10 +888,11 @@ if (nd > 1) {
 emit((long long)(a));
 emit((long long)((unsigned char*)":\n"));
 }
-if (lspath((long long)(a),(long long)(0)) == 2) {
+long long lr = ((long long)lspath((long long)(a),(long long)(0)));
+if (lr == 2) {
 rc = 2;
 } else {
-if (lspath((long long)(a),(long long)(0)) != 0) {
+if (lr != 0) {
 rc = 1;
 }
 }
@@ -687,10 +915,23 @@ if (opt_d == 0 && isdir((long long)(a)) == 0) {
 i = i + 1;
 continue;
 }
-if (lspath((long long)(a),(long long)(1)) == 2) {
+if (FIRST == 1) {
+FIRST = 0;
+} else {
+emitc((long long)(10));
+}
+long long hdr = ((long long)0);
+if (nd > 1) {
+hdr = 1;
+}
+if (opt_R == 1) {
+hdr = 1;
+}
+long long lr2 = ((long long)lspath((long long)(a),(long long)(hdr)));
+if (lr2 == 2) {
 rc = 2;
 } else {
-if (lspath((long long)(a),(long long)(1)) != 0) {
+if (lr2 != 0) {
 rc = 1;
 }
 }

@@ -88,23 +88,17 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+long long HBUF = ((long long)0);
+long long HOUT = ((long long)0);
 static long long emit(long long s);
-static long long emitc(long long c);
 static long long streq(long long a, long long b);
-static long long slurp(long long path, long long buf, long long cap);
 static long long inlist(long long list, long long v);
+static long long slurp(long long path, long long buf, long long cap);
 static long long mo_main();
 
 /* ---- /root/motoko-lts/src/cmds/cut.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
-return ((long long)(0));
-}
-static long long emitc(long long c) {
-unsigned char b[2];
-store8((unsigned char*)&b,c);
-store8((unsigned char*)&b + 1,0);
-mo_syscall((long)64,(long)1,(long)(unsigned char*)&b,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long streq(long long a, long long b) {
@@ -116,6 +110,39 @@ if (ca != cb) {
 return ((long long)(0));
 }
 if (ca == 0) {
+return ((long long)(1));
+}
+i = i + 1;
+}
+return ((long long)(0));
+}
+static long long inlist(long long list, long long v) {
+long long i = ((long long)0);
+long long m = ((long long)strlen(list));
+while (i < m) {
+long long a = ((long long)0);
+long long b = ((long long)0);
+while (i < m && load8(list + i) >= 48 && load8(list + i) <= 57) {
+a = a * 10 + (load8(list + i) - 48);
+i = i + 1;
+}
+b = a;
+if (i < m) {
+if (load8(list + i) == 45) {
+i = i + 1;
+b = 2147483647;
+if (i < m) {
+if (load8(list + i) >= 48 && load8(list + i) <= 57) {
+b = 0;
+while (i < m && load8(list + i) >= 48 && load8(list + i) <= 57) {
+b = b * 10 + (load8(list + i) - 48);
+i = i + 1;
+}
+}
+}
+}
+}
+if (v >= a && v <= b) {
 return ((long long)(1));
 }
 i = i + 1;
@@ -141,35 +168,13 @@ off = off + n;
 if (path != 0) {
 mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
 }
-store8(buf + off,0);
 return ((long long)(off));
 }
-static long long inlist(long long list, long long v) {
-long long i = ((long long)0);
-long long m = ((long long)strlen(list));
-while (i < m) {
-long long a = ((long long)0);
-while (i < m && load8(list + i) >= 48 && load8(list + i) <= 57) {
-a = a * 10 + (load8(list + i) - 48);
-i = i + 1;
-}
-long long b = ((long long)a);
-if (load8(list + i) == 45) {
-i = i + 1;
-b = 0;
-while (i < m && load8(list + i) >= 48 && load8(list + i) <= 57) {
-b = b * 10 + (load8(list + i) - 48);
-i = i + 1;
-}
-}
-if (v >= a && v <= b) {
-return ((long long)(1));
-}
-i = i + 1;
-}
-return ((long long)(0));
-}
 static long long mo_main() {
+long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
+mo_syscall((long)214,(long)cur + 8388608,(long)0,(long)0,(long)0,(long)0,(long)0);
+HBUF = cur;
+HOUT = cur + 4194304;
 long long delim = ((long long)9);
 long long list = ((long long)0);
 long long chars = ((long long)0);
@@ -188,43 +193,124 @@ if (streq((long long)(a),(long long)((unsigned char*)"-c")) == 1) {
 first = first + 1;
 list = argv(first);
 chars = 1;
+} else {
+if (load8(a) == 45) {
+if (strlen(a) > 2) {
+long long c0 = ((long long)load8(a + 1));
+if (c0 == 100) {
+delim = load8(a + 2);
+} else {
+if (c0 == 102) {
+list = a + 2;
+} else {
+if (c0 == 99) {
+list = a + 2;
+chars = 1;
+}
+}
+}
+}
+}
 }
 }
 }
 first = first + 1;
 }
 if (list == 0) {
-emit((long long)((unsigned char*)"cut: need -f or -c\\n"));
+emit((long long)((unsigned char*)"cut: you must specify a list of bytes, characters, or fields\n"));
 return ((long long)(1));
 }
-unsigned char buf[262144];
-unsigned char outb[262144];
-long long fi = ((long long)first);
-while (1 == 1) {
-long long path = ((long long)0);
-if (fi < argc()) {
-path = argv(fi);
-}
-long long n = ((long long)slurp((long long)(path),(long long)((unsigned char*)&buf),(long long)(262100)));
-if (n < 0) {
-emit((long long)((unsigned char*)"cut: cannot open\\n"));
-if (fi < argc()) {
+long long fi = ((long long)1);
+while (fi < argc()) {
+long long a = ((long long)argv(fi));
+if (load8(a) == 45) {
 fi = fi + 1;
 continue;
 }
-return ((long long)(1));
+if (strlen(a) == 1) {
+if (load8(a) == 45) {
+}
+}
+fi = fi + 1;
+}
+long long anyfile = ((long long)0);
+fi = 1;
+while (fi < argc()) {
+long long a = ((long long)argv(fi));
+if (load8(a) == 45) {
+if (strlen(a) == 2) {
+fi = fi + 2;
+continue;
+}
+if (strlen(a) > 2) {
+long long c0 = ((long long)load8(a + 1));
+if (c0 == 100 || c0 == 102 || c0 == 99) {
+fi = fi + 1;
+continue;
+}
+}
+fi = fi + 1;
+continue;
+}
+anyfile = 1;
+fi = fi + 1;
+}
+long long rc = ((long long)0);
+fi = 1;
+while (1 == 1) {
+long long path = ((long long)0);
+if (anyfile == 0) {
+if (fi > 1) {
+break;
+}
+} else {
+while (fi < argc()) {
+long long a = ((long long)argv(fi));
+if (load8(a) == 45) {
+if (strlen(a) == 2) {
+fi = fi + 2;
+continue;
+}
+if (strlen(a) > 2) {
+long long c1 = ((long long)load8(a + 1));
+if (c1 == 100 || c1 == 102 || c1 == 99) {
+fi = fi + 1;
+continue;
+}
+}
+fi = fi + 1;
+continue;
+}
+break;
+}
+if (fi >= argc()) {
+break;
+}
+path = argv(fi);
+}
+long long n = ((long long)slurp((long long)(path),(long long)(HBUF),(long long)(4194000)));
+if (n < 0) {
+emit((long long)((unsigned char*)"cut: "));
+emit((long long)(path));
+emit((long long)((unsigned char*)": No such file or directory\n"));
+rc = 1;
+fi = fi + 1;
+if (anyfile == 0) {
+break;
+}
+continue;
 }
 long long w = ((long long)0);
 long long i = ((long long)0);
 long long ls = ((long long)0);
 while (i <= n) {
-if (i == n || load8((unsigned char*)&buf + i) == 10) {
+if (i == n || load8(HBUF + i) == 10) {
 if (chars == 1) {
 long long c0 = ((long long)ls);
 long long col = ((long long)1);
 while (c0 < i) {
 if (inlist((long long)(list),(long long)(col)) == 1) {
-store8((unsigned char*)&outb + w,load8((unsigned char*)&buf + c0));
+store8(HOUT + w,load8(HBUF + c0));
 w = w + 1;
 }
 c0 = c0 + 1;
@@ -236,15 +322,15 @@ long long q = ((long long)ls);
 long long fld = ((long long)1);
 long long emitted = ((long long)0);
 while (q <= i) {
-if (q == i || load8((unsigned char*)&buf + q) == delim) {
+if (q == i || load8(HBUF + q) == delim) {
 if (inlist((long long)(list),(long long)(fld)) == 1) {
 if (emitted == 1) {
-store8((unsigned char*)&outb + w,delim);
+store8(HOUT + w,delim);
 w = w + 1;
 }
 long long k = ((long long)fs);
 while (k < q) {
-store8((unsigned char*)&outb + w,load8((unsigned char*)&buf + k));
+store8(HOUT + w,load8(HBUF + k));
 w = w + 1;
 k = k + 1;
 }
@@ -259,22 +345,19 @@ q = q + 1;
 if (i == n && ls >= n) {
 break;
 }
-store8((unsigned char*)&outb + w,10);
+store8(HOUT + w,10);
 w = w + 1;
 ls = i + 1;
-if (i == n) {
-break;
-}
 }
 i = i + 1;
 }
-mo_syscall((long)64,(long)1,(long)(unsigned char*)&outb,(long)w,(long)0,(long)0,(long)0);
-if (fi >= argc()) {
+mo_syscall((long)64,(long)1,(long)HOUT,(long)w,(long)0,(long)0,(long)0);
+if (anyfile == 0) {
 break;
 }
 fi = fi + 1;
 }
-return ((long long)(0));
+return ((long long)(rc));
 }
 
 static long long mo_main(void);

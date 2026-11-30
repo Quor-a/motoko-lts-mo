@@ -90,12 +90,11 @@ static void eprint_i64(long v){
 }
 static long long emit(long long s);
 static long long emitc(long long c);
-static long long streq(long long a, long long b);
-static long long ntoa(long long n, long long buf);
-static long long stoi(long long s);
-static long long slurp(long long path, long long buf, long long cap);
+static long long ntoa(long long v, long long out);
+static long long slurp_fd(long long fd, long long cur, long long cap);
+static long long count(long long buf, long long n, long long out);
+static long long print_res(long long res, long long wantl, long long wantw, long long wantc, long long name, long long nofile);
 static long long mo_main();
-static long long count(long long b, long long n, long long wantl, long long wantw, long long wantc, long long pl, long long pw, long long pc);
 
 /* ---- /root/motoko-lts/src/cmds/wc.mo ---- */
 static long long emit(long long s) {
@@ -105,103 +104,96 @@ return ((long long)(0));
 static long long emitc(long long c) {
 unsigned char b[2];
 store8((unsigned char*)&b,c);
-store8((unsigned char*)&b + 1,0);
 mo_syscall((long)64,(long)1,(long)(unsigned char*)&b,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
-static long long streq(long long a, long long b) {
-long long i = ((long long)0);
-while (i < 100000) {
-long long ca = ((long long)load8(a + i));
-long long cb = ((long long)load8(b + i));
-if (ca != cb) {
-return ((long long)(0));
-}
-if (ca == 0) {
-return ((long long)(1));
-}
-i = i + 1;
-}
-return ((long long)(0));
-}
-static long long ntoa(long long n, long long buf) {
-long long i = ((long long)0);
+static long long ntoa(long long v, long long out) {
+unsigned char d[24];
+long long i = ((long long)24);
+long long n = ((long long)v);
 if (n == 0) {
-store8(buf,48);
-store8(buf + 1,0);
+i = i - 1;
+store8((unsigned char*)&d + i,48);
+}
+while (n > 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48 + n - (n / 10) * 10);
+n = n / 10;
+}
+long long k = ((long long)0);
+while (i < 24) {
+store8(out + k,load8((unsigned char*)&d + i));
+k = k + 1;
+i = i + 1;
+}
+store8(out + k,0);
 return ((long long)(0));
 }
-long long v = ((long long)n);
-long long neg = ((long long)0);
-if (v < 0) {
-neg = 1;
-v = 0 - v;
-}
-while (v > 0) {
-long long d = ((long long)v - (v / 10) * 10);
-store8(buf + i,48 + d);
-i = i + 1;
-v = v / 10;
-}
-if (neg == 1) {
-store8(buf + i,45);
-i = i + 1;
-}
-long long j = ((long long)0);
-while (j < i / 2) {
-long long t = ((long long)load8(buf + j));
-store8(buf + j,load8(buf + i - 1 - j));
-store8(buf + i - 1 - j,t);
-j = j + 1;
-}
-store8(buf + i,0);
-return ((long long)(0));
-}
-static long long stoi(long long s) {
-long long n = ((long long)0);
-long long i = ((long long)0);
-long long neg = ((long long)0);
-if (load8(s) == 45) {
-neg = 1;
-i = 1;
-}
-while (i < 64) {
-long long c = ((long long)load8(s + i));
-if (c < 48 || c > 57) {
-if (neg == 1) {
-return ((long long)(0 - n));
-}
-return ((long long)(n));
-}
-n = n * 10 + (c - 48);
-i = i + 1;
-}
-if (neg == 1) {
-return ((long long)(0 - n));
-}
-return ((long long)(n));
-}
-static long long slurp(long long path, long long buf, long long cap) {
-long long fd = ((long long)0);
-if (path != 0) {
-fd = mo_syscall((long)56,(long)-100,(long)path,(long)0,(long)0,(long)0,(long)0);
-if (fd < 0) {
-return ((long long)(0 - 1));
-}
-}
-long long off = ((long long)0);
-while (off < cap) {
-long long n = ((long long)mo_syscall((long)63,(long)fd,(long)buf + off,(long)32768,(long)0,(long)0,(long)0));
-if (n <= 0) {
+static long long slurp_fd(long long fd, long long cur, long long cap) {
+long long got = ((long long)0);
+while (1 == 1) {
+long long k = ((long long)mo_syscall((long)63,(long)fd,(long)cur + got,(long)65536,(long)0,(long)0,(long)0));
+if (k <= 0) {
 break;
 }
-off = off + n;
+got = got + k;
+if (got > cap - 131072) {
+break;
 }
-if (path != 0) {
-mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
 }
-store8(buf + off,0);
-return ((long long)(off));
+return ((long long)(got));
+}
+static long long count(long long buf, long long n, long long out) {
+long long i = ((long long)0);
+long long lines = ((long long)0);
+long long words = ((long long)0);
+long long inword = ((long long)0);
+while (i < n) {
+long long ch = ((long long)load8(buf + i));
+if (ch == 10) {
+lines = lines + 1;
+}
+if (ch == 32 || ch == 9 || ch == 10) {
+inword = 0;
+} else {
+if (inword == 0) {
+words = words + 1;
+inword = 1;
+}
+}
+i = i + 1;
+}
+store64(out,lines);
+store64(out + 8,words);
+store64(out + 16,n);
+return ((long long)(0));
+}
+static long long print_res(long long res, long long wantl, long long wantw, long long wantc, long long name, long long nofile) {
+unsigned char nb[48];
+long long need = ((long long)0);
+if (wantl == 1) {
+ntoa((long long)(load64(res)),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+emitc((long long)(32));
+need = 1;
+}
+if (wantw == 1) {
+ntoa((long long)(load64(res + 8)),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+emitc((long long)(32));
+need = 1;
+}
+if (wantc == 1) {
+ntoa((long long)(load64(res + 16)),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+emitc((long long)(32));
+need = 1;
+}
+if (nofile == 0) {
+emit((long long)(name));
+}
+emitc((long long)(10));
+return ((long long)(0));
 }
 static long long mo_main() {
 long long wantl = ((long long)0);
@@ -212,6 +204,7 @@ while (first < argc()) {
 long long a = ((long long)argv(first));
 if (load8(a) == 45) {
 long long j = ((long long)1);
+long long bad = ((long long)0);
 while (j < strlen(a)) {
 long long c = ((long long)load8(a + j));
 if (c == 108) {
@@ -223,6 +216,17 @@ wantw = 1;
 if (c == 99) {
 wantc = 1;
 }
+if (c != 108) {
+if (c != 119) {
+if (c != 99) {
+bad = 1;
+}
+}
+}
+if (bad == 1) {
+emit((long long)((unsigned char*)"wc: invalid option\n"));
+return ((long long)(2));
+}
 j = j + 1;
 }
 } else {
@@ -230,104 +234,63 @@ break;
 }
 first = first + 1;
 }
-if (wantl == 0 && wantw == 0 && wantc == 0) {
+if (wantl == 0) {
+if (wantw == 0) {
+if (wantc == 0) {
 wantl = 1;
 wantw = 1;
 wantc = 1;
 }
-unsigned char buf[1048576];
+}
+}
+long long fi = ((long long)first);
+long long nofile = ((long long)0);
+if (fi >= argc()) {
+nofile = 1;
+}
+long long multi = ((long long)0);
+if (argc() - first > 1) {
+multi = 1;
+}
+long long res[3];
+long long resb = ((long long)(long long)(unsigned char*)&res);
 long long tl = ((long long)0);
 long long tw = ((long long)0);
 long long tc = ((long long)0);
-long long fi = ((long long)first);
-if (fi >= argc()) {
-long long n = ((long long)slurp((long long)(0),(long long)((unsigned char*)&buf),(long long)(1048570)));
-count((long long)((unsigned char*)&buf),(long long)(n),(long long)(wantl),(long long)(wantw),(long long)(wantc),(long long)((unsigned char*)&tl),(long long)((unsigned char*)&tw),(long long)((unsigned char*)&tc));
+if (nofile == 1) {
+long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
+mo_syscall((long)214,(long)cur + 4194304,(long)0,(long)0,(long)0,(long)0,(long)0);
+long long n = ((long long)slurp_fd((long long)(0),(long long)(cur),(long long)(4194304)));
+count((long long)(cur),(long long)(n),(long long)(resb));
+print_res((long long)(resb),(long long)(wantl),(long long)(wantw),(long long)(wantc),(long long)(0),(long long)(1));
+return ((long long)(0));
 }
 while (fi < argc()) {
-long long n = ((long long)slurp((long long)(argv(fi)),(long long)((unsigned char*)&buf),(long long)(1048570)));
-if (n < 0) {
+long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
+mo_syscall((long)214,(long)cur + 4194304,(long)0,(long)0,(long)0,(long)0,(long)0);
+long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)argv(fi),(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
 emit((long long)((unsigned char*)"wc: cannot open "));
 emit((long long)(argv(fi)));
-emit((long long)((unsigned char*)"\n"));
+emitc((long long)(10));
 fi = fi + 1;
 continue;
 }
-long long l = ((long long)0);
-long long w = ((long long)0);
-long long c = ((long long)0);
-count((long long)((unsigned char*)&buf),(long long)(n),(long long)(wantl),(long long)(wantw),(long long)(wantc),(long long)((unsigned char*)&l),(long long)((unsigned char*)&w),(long long)((unsigned char*)&c));
-unsigned char nb[48];
-ntoa((long long)(l),(long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)" "));
-ntoa((long long)(w),(long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)" "));
-ntoa((long long)(c),(long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)" "));
-emit((long long)(argv(fi)));
-emit((long long)((unsigned char*)"\n"));
-tl = tl + l;
-tw = tw + w;
-tc = tc + c;
+long long n = ((long long)slurp_fd((long long)(fd),(long long)(cur),(long long)(4194304)));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+count((long long)(cur),(long long)(n),(long long)(resb));
+print_res((long long)(resb),(long long)(wantl),(long long)(wantw),(long long)(wantc),(long long)(argv(fi)),(long long)(0));
+tl = tl + load64(resb);
+tw = tw + load64(resb + 8);
+tc = tc + load64(resb + 16);
 fi = fi + 1;
 }
-if (first < argc() && argc() - first > 1) {
-unsigned char nb[48];
-ntoa((long long)(tl),(long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)" "));
-ntoa((long long)(tw),(long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)" "));
-ntoa((long long)(tc),(long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)&nb));
-emit((long long)((unsigned char*)" total\n"));
+if (multi == 1) {
+store64(resb,tl);
+store64(resb + 8,tw);
+store64(resb + 16,tc);
+print_res((long long)(resb),(long long)(wantl),(long long)(wantw),(long long)(wantc),(long long)((unsigned char*)"total"),(long long)(0));
 }
-return ((long long)(0));
-}
-static long long count(long long b, long long n, long long wantl, long long wantw, long long wantc, long long pl, long long pw, long long pc) {
-long long l = ((long long)0);
-long long w = ((long long)0);
-long long inw = ((long long)0);
-long long i = ((long long)0);
-while (i < n) {
-long long c = ((long long)load8(b + i));
-if (c == 10) {
-l = l + 1;
-}
-long long ws = ((long long)0);
-if (c == 32) {
-ws = 1;
-}
-if (c == 9) {
-ws = 1;
-}
-if (c == 10) {
-ws = 1;
-}
-if (c == 13) {
-ws = 1;
-}
-if (ws == 1) {
-inw = 0;
-} else {
-if (inw == 0) {
-w = w + 1;
-inw = 1;
-}
-}
-i = i + 1;
-}
-if (wantl == 1) {
-store64(pl,load64(pl) + l);
-}
-if (wantw == 1) {
-store64(pw,load64(pw) + w);
-}
-store64(pc,load64(pc) + n);
 return ((long long)(0));
 }
 

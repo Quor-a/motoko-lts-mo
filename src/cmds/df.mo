@@ -79,10 +79,10 @@ fn emitcap(mp: i64) -> i64 {
 }
 fn mp_div(a: i64, b: i64) -> i64 { return a / b; }
 fn main() -> i64 {
-    emit("Filesystem capacity summary:\\n");
+    emit("Filesystem capacity summary:\n");
     let buf: [262144] byte;
     let n: i64 = slurp("/proc/mounts", &buf, 262100);
-    if n < 0 { emit("df: cannot read /proc/mounts\\n"); return 1; }
+    if n < 0 { emit("df: cannot read /proc/mounts\n"); return 1; }
     # 每行第 2 列是挂载点
     let i: i64 = 0;
     let ls: i64 = 0;

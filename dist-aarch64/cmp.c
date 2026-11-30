@@ -221,22 +221,54 @@ emit((long long)((unsigned char*)"cmp: cannot open\n"));
 return ((long long)(2));
 }
 long long i = ((long long)0);
+long long line = ((long long)1);
+long long ldiff = ((long long)0);
 while (i < n1 && i < n2) {
+if (load8((unsigned char*)&b1 + i) == 10) {
+line = line + 1;
+}
+if (ldiff == 0) {
 if (load8((unsigned char*)&b1 + i) != load8((unsigned char*)&b2 + i)) {
+ldiff = 1;
 unsigned char nb[24];
 emit((long long)(argv(1)));
 emit((long long)((unsigned char*)" "));
 emit((long long)(argv(2)));
-emit((long long)((unsigned char*)" differ: byte "));
+emit((long long)((unsigned char*)" differ: char "));
 ntoa((long long)(i + 1),(long long)((unsigned char*)&nb));
 emit((long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)", line "));
+if (load8((unsigned char*)&b1 + i) == 10) {
+line = line - 1;
+}
+ntoa((long long)(line),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
 emit((long long)((unsigned char*)"\n"));
-return ((long long)(1));
+}
 }
 i = i + 1;
 }
+if (ldiff == 1) {
+return ((long long)(1));
+}
 if (n1 != n2) {
-emit((long long)((unsigned char*)"cmp: EOF on one file\n"));
+unsigned char nb2[24];
+if (n1 < n2) {
+emit((long long)((unsigned char*)"cmp: EOF on "));
+emit((long long)(argv(1)));
+} else {
+emit((long long)((unsigned char*)"cmp: EOF on "));
+emit((long long)(argv(2)));
+}
+long long nshort = ((long long)n1);
+if (n2 < n1) {
+nshort = n2;
+}
+emit((long long)((unsigned char*)" after byte "));
+ntoa((long long)(nshort),(long long)((unsigned char*)&nb2));
+emit((long long)((unsigned char*)", in line "));
+ntoa((long long)(line),(long long)((unsigned char*)&nb2));
+emit((long long)((unsigned char*)"\n"));
 return ((long long)(1));
 }
 return ((long long)(0));

@@ -54,6 +54,9 @@ fn fsize(path: i64) -> i64 {
     if isdir(path) == 1 { return 0 - 2; }
     return load64(&sb + 48);
 }
+var HUMAN: i64 = 0;
+var SUM: i64 = 0;   # -s：仅顶层输出
+var SUP: i64 = 0;   # 递归层输出抑制
 fn walk(path: i64, all: i64, total: i64) -> i64 {
     let sz: i64 = fsize(path);
     if sz == 0 - 1 { emit("du: cannot stat "); emit(path); emitc(10); return 0; }
@@ -62,7 +65,7 @@ fn walk(path: i64, all: i64, total: i64) -> i64 {
     if sz != 0 - 2 {
         # 普通文件 / 符号链接
         if kb == 0 { kb = 0; }
-        if all == 1 { ntoa_and_emit(kb, path); }
+        if all == 1 { if SUP == 0 { ntoa_and_emit(kb, path); } }
         return kb;
     }
     # 目录：自身 inode 计 1 块，再累加子项
@@ -88,17 +91,63 @@ fn walk(path: i64, all: i64, total: i64) -> i64 {
                 let q2: i64 = 0;
                 while load8(name + q2) != 0 { store8(&sub + base + 1 + q2, load8(name + q2)); q2 = q2 + 1; }
                 store8(&sub + base + 1 + q2, 0);
+                let saved_sup: i64 = SUP;
+                if SUM == 1 { SUP = 1; }
                 acc = acc + walk(&sub, all, 0);
+                SUP = saved_sup;
             }
             off = off + reclen;
         }
     }
     syscall(3, fd, 0, 0, 0, 0, 0);
-    if all == 0 { ntoa_and_emit(acc, path); }
+    if all == 0 { if SUP == 0 { ntoa_and_emit(acc, path); } }
     return acc;
+}
+fn emitn(v: i64) -> i64 {
+    let d: [24] byte;
+    let i: i64 = 24;
+    if v == 0 { i = i - 1; store8(&d + i, 48); }
+    while v > 0 { i = i - 1; store8(&d + i, 48 + v - (v / 10) * 10); v = v / 10; }
+    syscall(1, 1, &d + i, 24 - i, 0, 0, 0);
+    return 0;
 }
 fn ntoa_and_emit(kb: i64, path: i64) -> i64 {
     let nb: [24] byte;
+    if HUMAN == 1 {
+        # kb（1024B 块）→ 人类可读（K/M/G 1024 进制，一位小数 <10 时）
+        let bytes: i64 = kb * 1024;
+        if bytes < 10240 {
+            # X.YK
+            let whole: i64 = bytes / 1024;
+            let frac: i64 = (bytes - whole * 1024) * 10 / 1024;
+            ntoa(whole, &nb);
+            emit(&nb);
+            if whole < 10 { emitc(46); emitn(frac); }
+            emitc(75);
+        } else {
+            if bytes < 10485760 {
+                let k10: i64 = bytes * 10 / 1024;
+                let whole: i64 = k10 / 10;
+                let frac: i64 = k10 - whole * 10;
+                ntoa(whole, &nb);
+                emit(&nb);
+                if whole < 10 { emitc(46); emitn(frac); }
+                emitc(77);
+            } else {
+                let m10: i64 = bytes * 10 / 1048576;
+                let whole: i64 = m10 / 10;
+                let frac: i64 = m10 - whole * 10;
+                ntoa(whole, &nb);
+                emit(&nb);
+                if whole < 10 { emitc(46); emitn(frac); }
+                emitc(71);
+            }
+        }
+        emitc(9);
+        emit(path);
+        emitc(10);
+        return 0;
+    }
     ntoa(kb, &nb);
     emit(&nb);
     emitc(9);
@@ -109,17 +158,32 @@ fn ntoa_and_emit(kb: i64, path: i64) -> i64 {
 fn main() -> i64 {
     let all: i64 = 0;
     let summarize: i64 = 0;
+    let human: i64 = 0;
     let target: i64 = 0;
     let i: i64 = 1;
     while i < argc() {
         let a: i64 = argv(i);
-        if streq(a, "-a") == 1 { all = 1; }
-        else { if streq(a, "-s") == 1 { summarize = 1; }
-        else { target = a; } }
+        if load8(a) == 45 {
+            # 合并短选项：-a -s -h
+            let j: i64 = 1;
+            let bad: i64 = 0;
+            while j < strlen(a) {
+                let c: i64 = load8(a + j);
+                if c == 97 { all = 1; }
+                if c == 115 { summarize = 1; }
+                if c == 104 { human = 1; }
+                if c != 97 { if c != 115 { if c != 104 { bad = 1; } } }
+                if bad == 1 { emit("du: invalid option\n"); return 2; }
+                j = j + 1;
+            }
+        } else { target = a; }
         i = i + 1;
     }
     if target == 0 { target = "."; }
     if summarize == 1 { all = 0; }
+    HUMAN = human;
+    SUM = summarize;
+    SUP = 0;
     walk(target, all, 0);
     return 0;
 }

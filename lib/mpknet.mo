@@ -44,7 +44,7 @@ fn net_emitn(v: i64) -> i64 {
     if n < 0 { n = 0 - n; }
     if n == 0 { i = i - 1; store8(&d + i, 48); }
     while n > 0 { i = i - 1; store8(&d + i, 48 + n - (n / 10) * 10); n = n / 10; }
-    syscall(1, 2, &d + i, 24 - i, 0, 0, 0);
+    syscall(1, 1, &d + i, 24 - i, 0, 0, 0);
     return 0;
 }
 # ---------------------------------------------------------------- sockaddr

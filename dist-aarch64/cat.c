@@ -91,8 +91,10 @@ static void eprint_i64(long v){
 static long long emit(long long s);
 static long long streq(long long a, long long b);
 static long long stoi(long long s);
+static long long emitc(long long c);
+static long long emitn(long long v);
+static long long catfd(long long fd, long long numbered);
 static long long mo_main();
-static long long catfd(long long fd);
 
 /* ---- /root/motoko-lts/src/cmds/cat.mo ---- */
 static long long emit(long long s) {
@@ -150,31 +152,97 @@ return ((long long)(0 - n));
 }
 return ((long long)(n));
 }
-static long long mo_main() {
-long long i = ((long long)1);
-while (i < argc()) {
-long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)argv(i),(long)0,(long)0,(long)0,(long)0));
-if (fd < 0) {
-emit((long long)((unsigned char*)"cat: cannot open\n"));
-return ((long long)(1));
-}
-catfd((long long)(fd));
-mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
-i = i + 1;
-}
-if (argc() == 1) {
-catfd((long long)(0));
-}
+static long long emitc(long long c) {
+unsigned char b[2];
+store8((unsigned char*)&b,c);
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&b,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
-static long long catfd(long long fd) {
+static long long emitn(long long v) {
+unsigned char d[24];
+long long i = ((long long)24);
+if (v == 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48);
+}
+while (v > 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48 + v - (v / 10) * 10);
+v = v / 10;
+}
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&d + i,(long)24 - i,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long catfd(long long fd, long long numbered) {
 unsigned char buf[8192];
+unsigned char carry[8192];
+long long cn = ((long long)0);
+long long lineno = ((long long)0);
 while (1 == 1) {
 long long n = ((long long)mo_syscall((long)63,(long)fd,(long)buf,(long)8192,(long)0,(long)0,(long)0));
 if (n <= 0) {
+break;
+}
+if (numbered == 0) {
+mo_syscall((long)64,(long)1,(long)buf,(long)n,(long)0,(long)0,(long)0);
+} else {
+long long i = ((long long)0);
+while (i < n) {
+if (cn == 0) {
+lineno = lineno + 1;
+emitn((long long)(lineno));
+emitc((long long)(9));
+}
+if (load8(buf + i) == 10) {
+mo_syscall((long)64,(long)1,(long)carry,(long)cn,(long)0,(long)0,(long)0);
+mo_syscall((long)64,(long)1,(long)buf + i,(long)1,(long)0,(long)0,(long)0);
+cn = 0;
+} else {
+store8((unsigned char*)&carry + cn,load8(buf + i));
+cn = cn + 1;
+}
+i = i + 1;
+}
+}
+}
+if (numbered == 1) {
+if (cn > 0) {
+mo_syscall((long)64,(long)1,(long)carry,(long)cn,(long)0,(long)0,(long)0);
+}
+}
 return ((long long)(0));
 }
-mo_syscall((long)64,(long)1,(long)buf,(long)n,(long)0,(long)0,(long)0);
+static long long mo_main() {
+long long numbered = ((long long)0);
+long long i = ((long long)1);
+while (i < argc()) {
+long long a = ((long long)argv(i));
+if (load8(a) == 45) {
+if (load8(a + 1) == 110) {
+numbered = 1;
+i = i + 1;
+continue;
+}
+emit((long long)((unsigned char*)"cat: invalid option\n"));
+return ((long long)(2));
+}
+break;
+}
+while (i < argc()) {
+long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)argv(i),(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
+emit((long long)((unsigned char*)"cat: cannot open "));
+emit((long long)(argv(i)));
+emitc((long long)(10));
+i = i + 1;
+continue;
+}
+catfd((long long)(fd),(long long)(numbered));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+i = i + 1;
+}
+if (i == 1) {
+catfd((long long)(0),(long long)(numbered));
 }
 return ((long long)(0));
 }

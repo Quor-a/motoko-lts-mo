@@ -2351,7 +2351,7 @@ i = i - 1;
 store8((unsigned char*)&d + i,48 + n - (n / 10) * 10);
 n = n / 10;
 }
-mo_syscall((long)64,(long)2,(long)(unsigned char*)&d + i,(long)24 - i,(long)0,(long)0,(long)0);
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&d + i,(long)24 - i,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long net_mk_sa(long long ip_be, long long port) {

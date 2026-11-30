@@ -79,15 +79,31 @@ fn main() -> i64 {
     let n2: i64 = slurp(argv(2), &b2, 262100);
     if n1 < 0 || n2 < 0 { emit("cmp: cannot open\n"); return 2; }
     let i: i64 = 0;
+    let line: i64 = 1;
+    let ldiff: i64 = 0;
     while i < n1 && i < n2 {
-        if load8(&b1 + i) != load8(&b2 + i) {
-            let nb: [24] byte;
-            emit(argv(1)); emit(" "); emit(argv(2)); emit(" differ: byte ");
-            ntoa(i + 1, &nb); emit(&nb); emit("\n");
-            return 1;
+        if load8(&b1 + i) == 10 { line = line + 1; }
+        if ldiff == 0 {
+            if load8(&b1 + i) != load8(&b2 + i) {
+                ldiff = 1;
+                let nb: [24] byte;
+                emit(argv(1)); emit(" "); emit(argv(2)); emit(" differ: char ");
+                ntoa(i + 1, &nb); emit(&nb); emit(", line ");
+                if load8(&b1 + i) == 10 { line = line - 1; }
+                ntoa(line, &nb); emit(&nb); emit("\n");
+            }
         }
         i = i + 1;
     }
-    if n1 != n2 { emit("cmp: EOF on one file\n"); return 1; }
+    if ldiff == 1 { return 1; }
+    if n1 != n2 {
+        # GNU: EOF on 较短参数名 after line N（报先结束的那个）
+        let nb2: [24] byte;
+        if n1 < n2 { emit("cmp: EOF on "); emit(argv(1)); } else { emit("cmp: EOF on "); emit(argv(2)); }
+        let nshort: i64 = n1;
+        if n2 < n1 { nshort = n2; }
+        emit(" after byte "); ntoa(nshort, &nb2); emit(", in line "); ntoa(line, &nb2); emit("\n");
+        return 1;
+    }
     return 0;
 }

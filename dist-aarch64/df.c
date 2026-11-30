@@ -208,11 +208,11 @@ static long long mp_div(long long a, long long b) {
 return ((long long)(a / b));
 }
 static long long mo_main() {
-emit((long long)((unsigned char*)"Filesystem capacity summary:\\n"));
+emit((long long)((unsigned char*)"Filesystem capacity summary:\n"));
 unsigned char buf[262144];
 long long n = ((long long)slurp((long long)((unsigned char*)"/proc/mounts"),(long long)((unsigned char*)&buf),(long long)(262100)));
 if (n < 0) {
-emit((long long)((unsigned char*)"df: cannot read /proc/mounts\\n"));
+emit((long long)((unsigned char*)"df: cannot read /proc/mounts\n"));
 return ((long long)(1));
 }
 long long i = ((long long)0);

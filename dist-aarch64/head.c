@@ -151,11 +151,17 @@ return ((long long)(n));
 }
 static long long mo_main() {
 long long nl = ((long long)10);
+long long byt = ((long long)0 - 1);
 long long argi = ((long long)1);
 if (argc() >= 3) {
+if (load8(argv(1) + 1) == 99) {
+byt = stoi((long long)(argv(2)));
+argi = 3;
+} else {
 if (load8(argv(1) + 1) == 110) {
 nl = stoi((long long)(argv(2)));
 argi = 3;
+}
 }
 }
 if (argi == 1) {
@@ -188,6 +194,14 @@ return ((long long)(1));
 }
 unsigned char buf[1048576];
 long long n = ((long long)mo_syscall((long)63,(long)fd,(long)buf,(long)1048576,(long)0,(long)0,(long)0));
+if (byt >= 0) {
+long long m = ((long long)n);
+if (m > byt) {
+m = byt;
+}
+mo_syscall((long)64,(long)1,(long)buf,(long)m,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
 long long ls = ((long long)0);
 long long cnt = ((long long)0);
 long long i = ((long long)0);
@@ -201,6 +215,11 @@ cnt = cnt + 1;
 ls = i + 1;
 }
 i = i + 1;
+}
+if (ls < n) {
+if (cnt < nl) {
+mo_syscall((long)64,(long)1,(long)buf + ls,(long)n - ls,(long)0,(long)0,(long)0);
+}
 }
 return ((long long)(0));
 }

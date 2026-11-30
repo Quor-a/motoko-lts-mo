@@ -88,7 +88,11 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char T2[4] = {0, 0, 0, 0};
 static long long emit(long long s);
+static long long emitc(long long c);
+static long long emitn(long long v);
+static long long monthname(long long m0);
 static long long streq(long long a, long long b);
 static long long stoi(long long s);
 static long long mo_main();
@@ -99,6 +103,72 @@ static long long put4(long long v, long long p);
 /* ---- /root/motoko-lts/src/cmds/date.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long emitc(long long c) {
+unsigned char b[2];
+store8((unsigned char*)&b,c);
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&b,(long)1,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long emitn(long long v) {
+unsigned char d[24];
+long long i = ((long long)24);
+if (v == 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48);
+}
+while (v > 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48 + v - (v / 10) * 10);
+v = v / 10;
+}
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&d + i,(long)24 - i,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long monthname(long long m0) {
+if (m0 == 0) {
+emit((long long)((unsigned char*)"Jan"));
+} else {
+if (m0 == 1) {
+emit((long long)((unsigned char*)"Feb"));
+}
+}
+if (m0 == 2) {
+emit((long long)((unsigned char*)"Mar"));
+} else {
+if (m0 == 3) {
+emit((long long)((unsigned char*)"Apr"));
+}
+}
+if (m0 == 4) {
+emit((long long)((unsigned char*)"May"));
+} else {
+if (m0 == 5) {
+emit((long long)((unsigned char*)"Jun"));
+}
+}
+if (m0 == 6) {
+emit((long long)((unsigned char*)"Jul"));
+} else {
+if (m0 == 7) {
+emit((long long)((unsigned char*)"Aug"));
+}
+}
+if (m0 == 8) {
+emit((long long)((unsigned char*)"Sep"));
+} else {
+if (m0 == 9) {
+emit((long long)((unsigned char*)"Oct"));
+}
+}
+if (m0 == 10) {
+emit((long long)((unsigned char*)"Nov"));
+} else {
+if (m0 == 11) {
+emit((long long)((unsigned char*)"Dec"));
+}
+}
 return ((long long)(0));
 }
 static long long streq(long long a, long long b) {
@@ -255,9 +325,46 @@ break;
 mut_d = mut_d - ml;
 m = m + 1;
 }
-unsigned char buf[48];
-ymd((long long)(y),(long long)(m),(long long)(d),(long long)(hh),(long long)(mi),(long long)(ss),(long long)(buf));
-emit((long long)(buf));
+long long wd = ((long long)(days + 4) - ((days + 4) / 7) * 7);
+if (wd == 0) {
+emit((long long)((unsigned char*)"Sun "));
+}
+if (wd == 1) {
+emit((long long)((unsigned char*)"Mon "));
+}
+if (wd == 2) {
+emit((long long)((unsigned char*)"Tue "));
+}
+if (wd == 3) {
+emit((long long)((unsigned char*)"Wed "));
+}
+if (wd == 4) {
+emit((long long)((unsigned char*)"Thu "));
+}
+if (wd == 5) {
+emit((long long)((unsigned char*)"Fri "));
+}
+if (wd == 6) {
+emit((long long)((unsigned char*)"Sat "));
+}
+monthname((long long)(m - 1));
+emit((long long)((unsigned char*)" "));
+if (d < 10) {
+emitc((long long)(32));
+}
+emitn((long long)(d));
+emit((long long)((unsigned char*)" "));
+put2((long long)(hh),(long long)((unsigned char*)&T2));
+emit((long long)((unsigned char*)&T2));
+emit((long long)((unsigned char*)":"));
+put2((long long)(mi),(long long)((unsigned char*)&T2));
+emit((long long)((unsigned char*)&T2));
+emit((long long)((unsigned char*)":"));
+put2((long long)(ss),(long long)((unsigned char*)&T2));
+emit((long long)((unsigned char*)&T2));
+emit((long long)((unsigned char*)" UTC "));
+emitn((long long)(y));
+emitc((long long)(10));
 return ((long long)(0));
 }
 static long long ymd(long long y, long long m, long long d, long long hh, long long mi, long long ss, long long buf) {

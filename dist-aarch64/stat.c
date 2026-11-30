@@ -197,6 +197,24 @@ return ((long long)(1));
 }
 unsigned char nb[24];
 long long i = ((long long)1);
+long long fmt = ((long long)0);
+while (i < argc()) {
+long long a = ((long long)argv(i));
+if (load8(a) == 45) {
+if (load8(a + 1) == 99) {
+if (i + 1 >= argc()) {
+emit((long long)((unsigned char*)"stat: -c needs format\n"));
+return ((long long)(2));
+}
+fmt = argv(i + 1);
+i = i + 2;
+continue;
+}
+emit((long long)((unsigned char*)"stat: invalid option\n"));
+return ((long long)(2));
+}
+break;
+}
 while (i < argc()) {
 long long p = ((long long)argv(i));
 unsigned char sb[144];
@@ -242,8 +260,65 @@ if (mode / 4096 != 4) {
 mode = m16;
 }
 }
-long long fmt = ((long long)mode / 4096);
+long long sfmt = ((long long)mode / 4096);
 long long perms = ((long long)mode - (mode / 4096) * 4096);
+if (fmt != 0) {
+long long fl = ((long long)strlen(fmt));
+long long k = ((long long)0);
+while (k < fl) {
+long long c = ((long long)load8(fmt + k));
+if (c == 37) {
+if (k + 1 < fl) {
+long long cc = ((long long)load8(fmt + k + 1));
+if (cc == 110) {
+emit((long long)(p));
+}
+if (cc == 97) {
+ntooct((long long)(perms),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+}
+if (cc == 115) {
+ntoa((long long)(load64((unsigned char*)&sb + 48)),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+}
+if (cc == 105) {
+ntoa((long long)(load64((unsigned char*)&sb + 8)),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+}
+if (cc == 104) {
+ntoa((long long)(load64((unsigned char*)&sb + 16)),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+}
+if (cc == 98) {
+ntoa((long long)(load64((unsigned char*)&sb + 48) / 512),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+}
+if (cc == 70) {
+if (sfmt == 4) {
+emit((long long)((unsigned char*)"directory"));
+} else {
+if (sfmt == 8) {
+emit((long long)((unsigned char*)"regular file"));
+} else {
+if (sfmt == 10) {
+emit((long long)((unsigned char*)"symbolic link"));
+} else {
+emit((long long)((unsigned char*)"other"));
+}
+}
+}
+}
+k = k + 1;
+}
+} else {
+emitc((long long)(c));
+}
+k = k + 1;
+}
+emitc((long long)(10));
+i = i + 1;
+continue;
+}
 emit((long long)((unsigned char*)"  File: "));
 emit((long long)(p));
 emitc((long long)(10));

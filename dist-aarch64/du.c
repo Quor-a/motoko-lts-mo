@@ -88,6 +88,9 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+long long HUMAN = ((long long)0);
+long long SUM = ((long long)0);
+long long SUP = ((long long)0);
 static long long emit(long long s);
 static long long emitc(long long c);
 static long long streq(long long a, long long b);
@@ -95,6 +98,7 @@ static long long ntoa(long long n, long long buf);
 static long long isdir(long long path);
 static long long fsize(long long path);
 static long long walk(long long path, long long all, long long total);
+static long long emitn(long long v);
 static long long ntoa_and_emit(long long kb, long long path);
 static long long mo_main();
 
@@ -182,7 +186,9 @@ if (kb == 0) {
 kb = 0;
 }
 if (all == 1) {
+if (SUP == 0) {
 ntoa_and_emit((long long)(kb),(long long)(path));
+}
 }
 return ((long long)(kb));
 }
@@ -220,19 +226,83 @@ store8((unsigned char*)&sub + base + 1 + q2,load8(name + q2));
 q2 = q2 + 1;
 }
 store8((unsigned char*)&sub + base + 1 + q2,0);
+long long saved_sup = ((long long)SUP);
+if (SUM == 1) {
+SUP = 1;
+}
 acc = acc + walk((long long)((unsigned char*)&sub),(long long)(all),(long long)(0));
+SUP = saved_sup;
 }
 off = off + reclen;
 }
 }
 mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
 if (all == 0) {
+if (SUP == 0) {
 ntoa_and_emit((long long)(acc),(long long)(path));
+}
 }
 return ((long long)(acc));
 }
+static long long emitn(long long v) {
+unsigned char d[24];
+long long i = ((long long)24);
+if (v == 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48);
+}
+while (v > 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48 + v - (v / 10) * 10);
+v = v / 10;
+}
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&d + i,(long)24 - i,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
 static long long ntoa_and_emit(long long kb, long long path) {
 unsigned char nb[24];
+if (HUMAN == 1) {
+long long bytes = ((long long)kb * 1024);
+if (bytes < 10240) {
+long long whole = ((long long)bytes / 1024);
+long long frac = ((long long)(bytes - whole * 1024) * 10 / 1024);
+ntoa((long long)(whole),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+if (whole < 10) {
+emitc((long long)(46));
+emitn((long long)(frac));
+}
+emitc((long long)(75));
+} else {
+if (bytes < 10485760) {
+long long k10 = ((long long)bytes * 10 / 1024);
+long long whole = ((long long)k10 / 10);
+long long frac = ((long long)k10 - whole * 10);
+ntoa((long long)(whole),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+if (whole < 10) {
+emitc((long long)(46));
+emitn((long long)(frac));
+}
+emitc((long long)(77));
+} else {
+long long m10 = ((long long)bytes * 10 / 1048576);
+long long whole = ((long long)m10 / 10);
+long long frac = ((long long)m10 - whole * 10);
+ntoa((long long)(whole),(long long)((unsigned char*)&nb));
+emit((long long)((unsigned char*)&nb));
+if (whole < 10) {
+emitc((long long)(46));
+emitn((long long)(frac));
+}
+emitc((long long)(71));
+}
+}
+emitc((long long)(9));
+emit((long long)(path));
+emitc((long long)(10));
+return ((long long)(0));
+}
 ntoa((long long)(kb),(long long)((unsigned char*)&nb));
 emit((long long)((unsigned char*)&nb));
 emitc((long long)(9));
@@ -243,18 +313,40 @@ return ((long long)(0));
 static long long mo_main() {
 long long all = ((long long)0);
 long long summarize = ((long long)0);
+long long human = ((long long)0);
 long long target = ((long long)0);
 long long i = ((long long)1);
 while (i < argc()) {
 long long a = ((long long)argv(i));
-if (streq((long long)(a),(long long)((unsigned char*)"-a")) == 1) {
+if (load8(a) == 45) {
+long long j = ((long long)1);
+long long bad = ((long long)0);
+while (j < strlen(a)) {
+long long c = ((long long)load8(a + j));
+if (c == 97) {
 all = 1;
-} else {
-if (streq((long long)(a),(long long)((unsigned char*)"-s")) == 1) {
+}
+if (c == 115) {
 summarize = 1;
+}
+if (c == 104) {
+human = 1;
+}
+if (c != 97) {
+if (c != 115) {
+if (c != 104) {
+bad = 1;
+}
+}
+}
+if (bad == 1) {
+emit((long long)((unsigned char*)"du: invalid option\n"));
+return ((long long)(2));
+}
+j = j + 1;
+}
 } else {
 target = a;
-}
 }
 i = i + 1;
 }
@@ -264,6 +356,9 @@ target = (unsigned char*)".";
 if (summarize == 1) {
 all = 0;
 }
+HUMAN = human;
+SUM = summarize;
+SUP = 0;
 walk((long long)(target),(long long)(all),(long long)(0));
 return ((long long)(0));
 }

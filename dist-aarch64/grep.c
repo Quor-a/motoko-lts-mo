@@ -88,124 +88,1615 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+long long NET_HEAP = ((long long)0);
+unsigned char NET_SA[16];
+long long NET_CODE = ((long long)0);
+unsigned char NET_HOST[256];
+unsigned char NET_PATH[512];
+unsigned char NET_HOSTHDR[256];
+long long NET_PORT = ((long long)80);
+unsigned char TBUF16[32] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long F2S_D[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long Q2S_V = ((long long)0);
+long long PB_V = ((long long)0);
+long long PB_I = ((long long)0);
+long long PB_C = ((long long)0);
+long long PB_D = ((long long)0);
+long long PB_NEG = ((long long)0);
+unsigned char HEXD[17] = {48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102};
+long long HEX_I = ((long long)0);
+long long HEX_B = ((long long)0);
+long long HEXD2 = ((long long)0);
+long long HEXD2_J = ((long long)0);
+long long HEXD2_HI = ((long long)0);
+long long HEXD2_LO = ((long long)0);
+long long UE_I = ((long long)0);
+long long UE_C = ((long long)0);
+long long UE_O = ((long long)0);
+long long UD_I = ((long long)0);
+long long UD_O = ((long long)0);
+long long UD_C = ((long long)0);
+long long AQQ_I = ((long long)0);
+long long AQQ_O = ((long long)0);
+long long AQQ_K = ((long long)0);
+long long SCMP_I = ((long long)0);
+long long hb = ((long long)0);
+long long hp = ((long long)0);
+long long VEC_ERR = ((long long)0);
+static long long match_ci(long long s, long long slen, long long pat, long long plen, long long ci);
+static long long grep_file(long long fd, long long name, long long pat, long long opt_n, long long opt_c, long long opt_i, long long opt_v, long long opt_q, long long multi);
 static long long emit(long long s);
-static long long streq(long long a, long long b);
-static long long stoi(long long s);
+static long long emitn(long long v);
+static long long emitc(long long c);
 static long long mo_main();
-static long long match_str(long long s, long long pat, long long plen);
+static long long net_heapinit();
+static long long net_strlen(long long p);
+static long long net_scpy(long long d, long long s);
+static long long net_scat(long long d, long long s);
+static long long net_scpy_n(long long d, long long s, long long n);
+static long long net_seql(long long s, long long k, long long n);
+static long long net_emit(long long s);
+static long long net_emiterr(long long s);
+static long long net_emitn(long long v);
+static long long net_mk_sa(long long ip_be, long long port);
+static long long net_ip_from_str(long long s);
+static long long net_read_resolv(long long out_ip);
+static long long net_dns_resolve(long long name, long long server_ip);
+static long long net_http_get(long long host, long long port, long long path, long long hosthdr, long long out);
+static long long net_parse_url(long long u);
+static long long net_fetch(long long u, long long out);
+static long long streq(unsigned char* a, unsigned char* b);
+static long long mo_strcmp(unsigned char* a, unsigned char* b);
+static long long mo_strcpy(unsigned char* dst, unsigned char* src);
+static long long mo_strcat(unsigned char* dst, unsigned char* src);
+static long long strcat_i64(unsigned char* dst, long long v);
+static long long mo_strchr(unsigned char* s, long long c);
+static long long is_digit(long long c);
+static long long mo_memcmp(long long a, long long b, long long n);
+static long long mo_strstr(unsigned char* hay, unsigned char* needle);
+static long long str_find(unsigned char* hay, unsigned char* needle);
+static long long str_dup(unsigned char* s);
+static long long is_space(long long c);
+static long long str_trim(unsigned char* s);
+static long long str_starts_with(unsigned char* s, unsigned char* pre);
+static long long str_ends_with(unsigned char* s, unsigned char* suf);
+static long long str_split(unsigned char* s, unsigned char* sep);
+static long long str_itoa_base(unsigned char* dst, long long v, long long base);
+static long long str_toupper(unsigned char* dst);
+static long long str_tolower(unsigned char* dst);
+static long long str_replace(unsigned char* dst, unsigned char* src, unsigned char* from, unsigned char* to);
+static long long f2sq16(unsigned char* dst, long long q);
+static long long q16f2s(unsigned char* s);
+static long long path_join(unsigned char* dst, unsigned char* a, unsigned char* b);
+static long long parse_base(unsigned char* s, long long base);
+static long long parse_hex(unsigned char* s);
+static long long parse_bin(unsigned char* s);
+static long long parse_oct(unsigned char* s);
+static long long hex_encode(unsigned char* dst, long long src, long long n);
+static long long hex_decode(unsigned char* dst, unsigned char* hex);
+static long long parse_nib(long long c);
+static long long url_encode(unsigned char* dst, unsigned char* s);
+static long long url_decode(unsigned char* dst, unsigned char* s);
+static long long http_build_query(unsigned char* dst, long long keys, long long vals, long long n);
+static long long str_ncmp(unsigned char* a, unsigned char* b, long long n);
+static unsigned char* substr(unsigned char* s, long long start, long long ln);
+static unsigned char* trim(unsigned char* s);
+static long long heap_init();
+static long long heap_ready();
+static long long alloc(long long n);
+static long long alloc8(long long n);
+static long long heap_used();
+static long long heap_reset();
+static long long heap_mark();
+static long long heap_reset_to(long long m);
+static long long vec_new();
+static long long vec_len(long long v);
+static long long vec_cap(long long v);
+static long long vec_grow(long long v);
+static long long vec_push(long long v, long long x);
+static long long vec_err();
+static long long vec_clear_err();
+static long long vec_get(long long v, long long i);
+static long long vec_set(long long v, long long i, long long x);
+static long long vec_getc(long long v, long long i);
+static long long vec_pop(long long v);
+static long long vec_clear(long long v);
 
 /* ---- /root/motoko-lts/src/cmds/grep.mo ---- */
-static long long emit(long long s) {
-mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
-return ((long long)(0));
-}
-static long long streq(long long a, long long b) {
-long long i = ((long long)0);
-while (i < 100000) {
-long long ca = ((long long)load8(a + i));
-long long cb = ((long long)load8(b + i));
-if (ca != cb) {
-return ((long long)(0));
-}
-if (ca == 0) {
+static long long match_ci(long long s, long long slen, long long pat, long long plen, long long ci) {
+if (plen == 0) {
 return ((long long)(1));
-}
-i = i + 1;
-}
-return ((long long)(0));
-}
-static long long stoi(long long s) {
-long long n = ((long long)0);
-long long i = ((long long)0);
-long long neg = ((long long)0);
-if (load8(s) == 45) {
-neg = 1;
-i = 1;
-}
-while (i < 64) {
-long long c = ((long long)load8(s + i));
-if (c < 48) {
-if (c != 0) {
-if (neg == 1) {
-return ((long long)(0 - n));
-}
-return ((long long)(n));
-}
-if (neg == 1) {
-return ((long long)(0 - n));
-}
-return ((long long)(n));
-}
-if (c > 57) {
-if (neg == 1) {
-return ((long long)(0 - n));
-}
-return ((long long)(n));
-}
-n = n * 10 + (c - 48);
-i = i + 1;
-}
-if (neg == 1) {
-return ((long long)(0 - n));
-}
-return ((long long)(n));
-}
-static long long mo_main() {
-if (argc() < 2) {
-emit((long long)((unsigned char*)"usage: grep STR [file]\n"));
-return ((long long)(1));
-}
-long long pat = ((long long)argv(1));
-long long plen = ((long long)strlen(pat));
-unsigned char buf[1048576];
-long long n = ((long long)0);
-if (argc() >= 3) {
-long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)argv(2),(long)0,(long)0,(long)0,(long)0));
-if (fd < 0) {
-emit((long long)((unsigned char*)"grep: cannot open\n"));
-return ((long long)(1));
-}
-n = mo_syscall((long)63,(long)fd,(long)buf,(long)1048576,(long)0,(long)0,(long)0);
-mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
-} else {
-n = mo_syscall((long)63,(long)0,(long)buf,(long)1048576,(long)0,(long)0,(long)0);
-}
-long long ls = ((long long)0);
-long long i = ((long long)0);
-while (i <= n) {
-if (load8(buf + i) == 10) {
-store8(buf + i,0);
-if (match_str((long long)(buf + ls),(long long)(pat),(long long)(plen)) == 1) {
-emit((long long)(buf + ls));
-emit((long long)((unsigned char*)"\n"));
-}
-ls = i + 1;
-}
-i = i + 1;
-}
-return ((long long)(0));
-}
-static long long match_str(long long s, long long pat, long long plen) {
-long long slen = ((long long)strlen(s));
-if (plen > slen) {
-return ((long long)(0));
 }
 long long i = ((long long)0);
 while (i + plen <= slen) {
-long long j = ((long long)0);
+long long k = ((long long)0);
 long long ok = ((long long)1);
-while (j < plen) {
-if (load8(s + i + j) != load8(pat + j)) {
+while (k < plen) {
+long long ca = ((long long)load8(s + i + k));
+long long cb = ((long long)load8(pat + k));
+if (ci == 1) {
+if (ca >= 65) {
+if (ca <= 90) {
+ca = ca + 32;
+}
+}
+if (cb >= 65) {
+if (cb <= 90) {
+cb = cb + 32;
+}
+}
+}
+if (ca != cb) {
 ok = 0;
 break;
 }
-j = j + 1;
+k = k + 1;
 }
 if (ok == 1) {
 return ((long long)(1));
 }
 i = i + 1;
 }
+return ((long long)(0));
+}
+static long long grep_file(long long fd, long long name, long long pat, long long opt_n, long long opt_c, long long opt_i, long long opt_v, long long opt_q, long long multi) {
+long long buf = ((long long)NET_HEAP + 40960);
+long long n = ((long long)0);
+while (1 == 1) {
+long long k = ((long long)mo_syscall((long)63,(long)fd,(long)buf + n,(long)65536,(long)0,(long)0,(long)0));
+if (k <= 0) {
+break;
+}
+n = n + k;
+}
+if (n <= 0) {
+if (opt_c == 1) {
+emitn((long long)(0));
+emitc((long long)(10));
+}
+return ((long long)(0));
+}
+long long cnt = ((long long)0);
+long long lineno = ((long long)0);
+long long ls = ((long long)0);
+long long i = ((long long)0);
+long long tail_no_nl = ((long long)0);
+while (1 == 1) {
+long long e = ((long long)ls);
+while (e < n) {
+if (load8(buf + e) == 10) {
+break;
+}
+e = e + 1;
+}
+long long has_nl = ((long long)1);
+if (e >= n) {
+has_nl = 0;
+}
+long long elen = ((long long)e - ls);
+lineno = lineno + 1;
+long long m = ((long long)match_ci((long long)(buf + ls),(long long)(elen),(long long)(pat),(long long)(strlen(pat)),(long long)(opt_i)));
+if (opt_v == 1) {
+if (m == 1) {
+m = 0;
+} else {
+m = 1;
+}
+}
+if (m == 1) {
+cnt = cnt + 1;
+if (opt_c == 0 && opt_q == 0) {
+if (multi == 1) {
+emit((long long)(name));
+emit((long long)((unsigned char*)":"));
+}
+if (opt_n == 1) {
+emitn((long long)(lineno));
+emit((long long)((unsigned char*)":"));
+}
+mo_syscall((long)64,(long)1,(long)buf + ls,(long)elen,(long)0,(long)0,(long)0);
+if (has_nl == 1) {
+emitc((long long)(10));
+} else {
+emitc((long long)(10));
+tail_no_nl = 0;
+}
+}
+}
+if (has_nl == 0) {
+break;
+}
+ls = e + 1;
+if (ls >= n) {
+break;
+}
+}
+if (opt_c == 1) {
+if (multi == 1) {
+emit((long long)(name));
+emit((long long)((unsigned char*)":"));
+}
+emitn((long long)(cnt));
+emitc((long long)(10));
+}
+if (opt_q == 1) {
+}
+return ((long long)(cnt));
+}
+static long long emit(long long s) {
+net_emit((long long)(s));
+return ((long long)(0));
+}
+static long long emitn(long long v) {
+net_emitn((long long)(v));
+return ((long long)(0));
+}
+static long long emitc(long long c) {
+unsigned char b[2];
+store8((unsigned char*)&b,c);
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&b,(long)1,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long mo_main() {
+net_heapinit();
+long long opt_n = ((long long)0);
+long long opt_c = ((long long)0);
+long long opt_i = ((long long)0);
+long long opt_v = ((long long)0);
+long long opt_q = ((long long)0);
+long long pat = ((long long)0);
+long long first_file = ((long long)0);
+long long i = ((long long)1);
+while (i < argc()) {
+long long a = ((long long)argv(i));
+if (load8(a) == 45 && strlen(a) > 1 && pat == 0) {
+long long j = ((long long)1);
+while (j < strlen(a)) {
+long long c = ((long long)load8(a + j));
+long long ok = ((long long)0);
+if (c == 110) {
+opt_n = 1;
+ok = 1;
+}
+if (ok == 0) {
+if (c == 99) {
+opt_c = 1;
+ok = 1;
+}
+}
+if (ok == 0) {
+if (c == 105) {
+opt_i = 1;
+ok = 1;
+}
+}
+if (ok == 0) {
+if (c == 118) {
+opt_v = 1;
+ok = 1;
+}
+}
+if (ok == 0) {
+if (c == 113) {
+opt_q = 1;
+ok = 1;
+}
+}
+if (ok == 0) {
+emit((long long)((unsigned char*)"grep: invalid option\n"));
+return ((long long)(2));
+}
+j = j + 1;
+}
+i = i + 1;
+continue;
+}
+if (pat == 0) {
+pat = a;
+i = i + 1;
+continue;
+}
+if (first_file == 0) {
+first_file = i;
+}
+break;
+}
+if (pat == 0) {
+emit((long long)((unsigned char*)"usage: grep [-n] [-c] [-i] [-v] [-q] STR [file...]\n"));
+return ((long long)(2));
+}
+long long multi = ((long long)0);
+if (argc() > first_file + 1) {
+multi = 1;
+}
+if (first_file == 0) {
+grep_file((long long)(0),(long long)((unsigned char*)""),(long long)(pat),(long long)(opt_n),(long long)(opt_c),(long long)(opt_i),(long long)(opt_v),(long long)(opt_q),(long long)(0));
+return ((long long)(0));
+}
+long long rc = ((long long)1);
+long long total = ((long long)0);
+i = first_file;
+while (i < argc()) {
+long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)argv(i),(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
+emit((long long)((unsigned char*)"grep: cannot open "));
+emit((long long)(argv(i)));
+emitc((long long)(10));
+i = i + 1;
+continue;
+}
+long long c = ((long long)grep_file((long long)(fd),(long long)(argv(i)),(long long)(pat),(long long)(opt_n),(long long)(opt_c),(long long)(opt_i),(long long)(opt_v),(long long)(opt_q),(long long)(multi)));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+total = total + c;
+i = i + 1;
+}
+if (total > 0) {
+rc = 0;
+}
+if (opt_q == 1) {
+return ((long long)(rc));
+}
+return ((long long)(rc));
+}
+
+/* ---- lib/mpknet.mo ---- */
+static long long net_heapinit() {
+long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
+mo_syscall((long)214,(long)cur + 67108864,(long)0,(long)0,(long)0,(long)0,(long)0);
+NET_HEAP = cur;
+return ((long long)(0));
+}
+static long long net_strlen(long long p) {
+long long n = ((long long)0);
+while (load8(p + n) != 0) {
+n = n + 1;
+}
+return ((long long)(n));
+}
+static long long net_scpy(long long d, long long s) {
+long long n = ((long long)net_strlen((long long)(s)));
+long long i = ((long long)0);
+while (i < n) {
+store8(d + i,load8(s + i));
+i = i + 1;
+}
+store8(d + n,0);
+return ((long long)(0));
+}
+static long long net_scat(long long d, long long s) {
+net_scpy((long long)(d + net_strlen((long long)(d))),(long long)(s));
+return ((long long)(0));
+}
+static long long net_scpy_n(long long d, long long s, long long n) {
+long long i = ((long long)0);
+while (i < n) {
+store8(d + i,load8(s + i));
+i = i + 1;
+}
+store8(d + n,0);
+return ((long long)(0));
+}
+static long long net_seql(long long s, long long k, long long n) {
+long long i = ((long long)0);
+while (i < n) {
+if (load8(s + i) != load8(k + i)) {
+return ((long long)(0));
+}
+i = i + 1;
+}
+return ((long long)(1));
+}
+static long long net_emit(long long s) {
+mo_syscall((long)64,(long)1,(long)s,(long)net_strlen((long long)(s)),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long net_emiterr(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)net_strlen((long long)(s)),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long net_emitn(long long v) {
+if (v < 0) {
+mo_syscall((long)64,(long)2,(long)(unsigned char*)"-",(long)1,(long)0,(long)0,(long)0);
+}
+unsigned char d[24];
+long long i = ((long long)24);
+long long n = ((long long)v);
+if (n < 0) {
+n = 0 - n;
+}
+if (n == 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48);
+}
+while (n > 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48 + n - (n / 10) * 10);
+n = n / 10;
+}
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&d + i,(long)24 - i,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long net_mk_sa(long long ip_be, long long port) {
+store8((unsigned char*)&NET_SA,2);
+store8((unsigned char*)&NET_SA + 1,0);
+store8((unsigned char*)&NET_SA + 2,port / 256);
+store8((unsigned char*)&NET_SA + 3,port - (port / 256) * 256);
+store8((unsigned char*)&NET_SA + 4,ip_be / 16777216);
+store8((unsigned char*)&NET_SA + 5,(ip_be / 65536) - (ip_be / 16777216) * 256);
+store8((unsigned char*)&NET_SA + 6,(ip_be / 256) - (ip_be / 65536) * 256);
+store8((unsigned char*)&NET_SA + 7,ip_be - (ip_be / 256) * 256);
+long long q = ((long long)8);
+while (q < 16) {
+store8((unsigned char*)&NET_SA + q,0);
+q = q + 1;
+}
+return ((long long)(0));
+}
+static long long net_ip_from_str(long long s) {
+long long o[4];
+long long num = ((long long)0);
+long long cnt = ((long long)0);
+long long i = ((long long)0);
+while (i <= net_strlen((long long)(s))) {
+long long c = ((long long)load8(s + i));
+if (c == 46 || c == 0) {
+if (num > 255) {
+return ((long long)(0 - 1));
+}
+if (cnt > 3) {
+return ((long long)(0 - 1));
+}
+store64((unsigned char*)&o + cnt * 8,num);
+cnt = cnt + 1;
+num = 0;
+if (c == 0) {
+break;
+}
+} else {
+if (c < 48 || c > 57) {
+return ((long long)(0 - 1));
+}
+num = num * 10 + (c - 48);
+}
+i = i + 1;
+}
+if (cnt != 4) {
+return ((long long)(0 - 1));
+}
+return ((long long)(load64((unsigned char*)&o) * 16777216 + load64((unsigned char*)&o + 8) * 65536 + load64((unsigned char*)&o + 16) * 256 + load64((unsigned char*)&o + 24)));
+}
+static long long net_read_resolv(long long out_ip) {
+long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)(unsigned char*)"/etc/resolv.conf",(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
+return ((long long)(0 - 1));
+}
+long long buf = ((long long)NET_HEAP + 33554432);
+long long n = ((long long)mo_syscall((long)63,(long)fd,(long)buf,(long)1024,(long)0,(long)0,(long)0));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+if (n <= 0) {
+return ((long long)(0 - 1));
+}
+store8(buf + n,0);
+long long i = ((long long)0);
+while (i + 11 < n) {
+if (load8(buf + i) == 110) {
+if (i == 0 || load8(buf + i - 1) == 10) {
+if (load8(buf + i + 1) == 97) {
+if (load8(buf + i + 2) == 109) {
+if (load8(buf + i + 9) == 114) {
+if (load8(buf + i + 10) == 32) {
+long long s2 = ((long long)i + 11);
+long long e = ((long long)s2);
+while (e < n) {
+long long c = ((long long)load8(buf + e));
+if (c == 10 || c == 32) {
+break;
+}
+e = e + 1;
+}
+net_scpy_n((long long)(out_ip),(long long)(buf + s2),(long long)(e - s2));
+return ((long long)(0));
+}
+}
+}
+}
+}
+}
+i = i + 1;
+}
+return ((long long)(0 - 1));
+}
+static long long net_dns_resolve(long long name, long long server_ip) {
+long long pkt = ((long long)NET_HEAP);
+long long rsp = ((long long)NET_HEAP + 512);
+store8(pkt,18);
+store8(pkt + 1,52);
+store8(pkt + 2,1);
+store8(pkt + 3,0);
+store8(pkt + 4,0);
+store8(pkt + 5,1);
+long long p = ((long long)12);
+long long i = ((long long)0);
+long long lab = ((long long)0);
+while (i <= net_strlen((long long)(name))) {
+long long c = ((long long)load8(name + i));
+if (c == 46 || c == 0) {
+store8(pkt + p,lab);
+p = p + 1;
+long long q = ((long long)0);
+while (q < lab) {
+store8(pkt + p + q,load8(name + i - lab + q));
+q = q + 1;
+}
+p = p + lab;
+lab = 0;
+if (c == 0) {
+break;
+}
+} else {
+lab = lab + 1;
+}
+i = i + 1;
+}
+store8(pkt + p,0);
+p = p + 1;
+store8(pkt + p,0);
+store8(pkt + p + 1,1);
+p = p + 2;
+store8(pkt + p,0);
+store8(pkt + p + 1,1);
+p = p + 2;
+long long fd = ((long long)mo_syscall((long)198,(long)2,(long)2,(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
+return ((long long)(0 - 1));
+}
+net_mk_sa((long long)(server_ip),(long long)(53));
+if (mo_syscall((long)206,(long)fd,(long)pkt,(long)p,(long)0,(long)(unsigned char*)&NET_SA,(long)16) < 0) {
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(0 - 1));
+}
+long long rn = ((long long)mo_syscall((long)207,(long)fd,(long)rsp,(long)1024,(long)0,(long)0,(long)0));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+if (rn < 12) {
+return ((long long)(0 - 1));
+}
+long long rc = ((long long)load8(rsp + 3));
+if (rc < 0) {
+rc = rc + 256;
+}
+long long rcn = ((long long)rc - (rc / 16) * 16);
+if (rcn != 0) {
+return ((long long)(0 - 1));
+}
+long long an = ((long long)load8(rsp + 6) * 256 + load8(rsp + 7));
+if (an == 0) {
+return ((long long)(0 - 1));
+}
+long long q = ((long long)12);
+while (load8(rsp + q) != 0) {
+if (load8(rsp + q) < 0) {
+q = q + 1;
+break;
+}
+q = q + load8(rsp + q) + 1;
+}
+q = q + 5;
+long long k = ((long long)0);
+while (k < an) {
+long long nb = ((long long)load8(rsp + q));
+if (nb < 0) {
+nb = nb + 256;
+}
+if (nb >= 64) {
+q = q + 2;
+} else {
+while (load8(rsp + q) != 0) {
+q = q + load8(rsp + q) + 1;
+}
+q = q + 1;
+}
+long long t1 = ((long long)load8(rsp + q));
+if (t1 < 0) {
+t1 = t1 + 256;
+}
+long long t2 = ((long long)load8(rsp + q + 1));
+if (t2 < 0) {
+t2 = t2 + 256;
+}
+long long typ = ((long long)t1 * 256 + t2);
+long long r1 = ((long long)load8(rsp + q + 8));
+if (r1 < 0) {
+r1 = r1 + 256;
+}
+long long r2 = ((long long)load8(rsp + q + 9));
+if (r2 < 0) {
+r2 = r2 + 256;
+}
+long long rdlen = ((long long)r1 * 256 + r2);
+if (typ == 1 && rdlen == 4) {
+long long a1 = ((long long)load8(rsp + q + 10));
+if (a1 < 0) {
+a1 = a1 + 256;
+}
+long long a2 = ((long long)load8(rsp + q + 11));
+if (a2 < 0) {
+a2 = a2 + 256;
+}
+long long a3 = ((long long)load8(rsp + q + 12));
+if (a3 < 0) {
+a3 = a3 + 256;
+}
+long long a4 = ((long long)load8(rsp + q + 13));
+if (a4 < 0) {
+a4 = a4 + 256;
+}
+return ((long long)(a1 * 16777216 + a2 * 65536 + a3 * 256 + a4));
+}
+q = q + 10 + rdlen;
+k = k + 1;
+}
+return ((long long)(0 - 1));
+}
+static long long net_http_get(long long host, long long port, long long path, long long hosthdr, long long out) {
+long long ip = ((long long)net_ip_from_str((long long)(host)));
+if (ip < 0) {
+long long srv = ((long long)NET_HEAP + 33556480);
+if (net_read_resolv((long long)(srv)) != 0) {
+net_scpy((long long)(srv),(long long)((unsigned char*)"8.8.8.8"));
+}
+ip = net_dns_resolve((long long)(host),(long long)(net_ip_from_str((long long)(srv))));
+if (ip < 0) {
+net_emiterr((long long)((unsigned char*)"net: dns resolve failed\n"));
+return ((long long)(0 - 1));
+}
+}
+long long fd = ((long long)mo_syscall((long)198,(long)2,(long)1,(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
+net_emiterr((long long)((unsigned char*)"net: socket failed\n"));
+return ((long long)(0 - 1));
+}
+net_mk_sa((long long)(ip),(long long)(port));
+if (mo_syscall((long)203,(long)fd,(long)(unsigned char*)&NET_SA,(long)16,(long)0,(long)0,(long)0) < 0) {
+net_emiterr((long long)((unsigned char*)"net: connect failed\n"));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(0 - 1));
+}
+long long req = ((long long)NET_HEAP + 1536);
+net_scpy((long long)(req),(long long)((unsigned char*)"GET "));
+net_scat((long long)(req),(long long)(path));
+net_scat((long long)(req),(long long)((unsigned char*)" HTTP/1.1\r\nHost: "));
+net_scat((long long)(req),(long long)(hosthdr));
+net_scat((long long)(req),(long long)((unsigned char*)"\r\nUser-Agent: mpkg/1.0 (motoko-lts)\r\nAccept: */*\r\nConnection: close\r\n\r\n"));
+long long rl = ((long long)net_strlen((long long)(req)));
+if (mo_syscall((long)206,(long)fd,(long)req,(long)rl,(long)0,(long)0,(long)0) < 0) {
+net_emiterr((long long)((unsigned char*)"net: send failed\n"));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(0 - 1));
+}
+long long buf = ((long long)NET_HEAP + 8192);
+long long got = ((long long)0);
+while (1 == 1) {
+long long k = ((long long)mo_syscall((long)207,(long)fd,(long)buf + got,(long)65536,(long)0,(long)0,(long)0));
+if (k <= 0) {
+break;
+}
+got = got + k;
+if (got > 33554432 - 131072) {
+break;
+}
+}
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+if (got == 0) {
+net_emiterr((long long)((unsigned char*)"net: empty response\n"));
+return ((long long)(0 - 1));
+}
+long long hdr_end = ((long long)0 - 1);
+long long i = ((long long)0);
+while (i + 3 < got) {
+if (load8(buf + i) == 13) {
+if (load8(buf + i + 1) == 10) {
+if (load8(buf + i + 2) == 13) {
+if (load8(buf + i + 3) == 10) {
+hdr_end = i + 4;
+break;
+}
+}
+}
+}
+i = i + 1;
+}
+if (hdr_end < 0) {
+net_emiterr((long long)((unsigned char*)"net: bad response header\n"));
+return ((long long)(0 - 1));
+}
+long long code = ((long long)0);
+long long p = ((long long)9);
+while (p < 13) {
+long long c = ((long long)load8(buf + p));
+if (c < 48 || c > 57) {
+break;
+}
+code = code * 10 + (c - 48);
+p = p + 1;
+}
+NET_CODE = code;
+long long clen = ((long long)0 - 1);
+p = 0;
+while (p < hdr_end) {
+long long c0 = ((long long)load8(buf + p));
+if (c0 == 67 || c0 == 99) {
+if (load8(buf + p + 1) == 111) {
+if (net_seql((long long)(buf + p),(long long)((unsigned char*)"Content-Length: "),(long long)(16)) == 1) {
+clen = 0;
+long long q = ((long long)p + 16);
+while (q < hdr_end) {
+long long c = ((long long)load8(buf + q));
+if (c < 48 || c > 57) {
+break;
+}
+clen = clen * 10 + (c - 48);
+q = q + 1;
+}
+break;
+}
+}
+}
+p = p + 1;
+}
+long long body = ((long long)got - hdr_end);
+if (clen >= 0) {
+if (body > clen) {
+body = clen;
+}
+}
+if (code != 200) {
+net_emiterr((long long)((unsigned char*)"net: HTTP "));
+net_emitn((long long)(code));
+net_emiterr((long long)((unsigned char*)" (not 200)\n"));
+return ((long long)(0 - 1));
+}
+long long ofd = ((long long)mo_syscall((long)56,(long)-100,(long)out,(long)577,(long)420,(long)0,(long)0));
+if (ofd < 0) {
+net_emiterr((long long)((unsigned char*)"net: cannot write output\n"));
+return ((long long)(0 - 1));
+}
+mo_syscall((long)64,(long)ofd,(long)buf + hdr_end,(long)body,(long)0,(long)0,(long)0);
+mo_syscall((long)57,(long)ofd,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(body));
+}
+static long long net_parse_url(long long u) {
+if (load8(u) != 104) {
+return ((long long)(0 - 1));
+}
+if (net_seql((long long)(u),(long long)((unsigned char*)"http://"),(long long)(7)) != 1) {
+return ((long long)(0 - 1));
+}
+long long rest = ((long long)u + 7);
+long long i = ((long long)0);
+long long colon = ((long long)0 - 1);
+long long slash = ((long long)0 - 1);
+while (i < net_strlen((long long)(rest))) {
+long long c = ((long long)load8(rest + i));
+if (c == 58 && colon < 0) {
+colon = i;
+}
+if (c == 47 && slash < 0) {
+slash = i;
+break;
+}
+i = i + 1;
+}
+if (slash < 0) {
+return ((long long)(0 - 1));
+}
+if (colon < 0 || colon > slash) {
+net_scpy_n((long long)((unsigned char*)&NET_HOST),(long long)(rest),(long long)(slash));
+NET_PORT = 80;
+} else {
+net_scpy_n((long long)((unsigned char*)&NET_HOST),(long long)(rest),(long long)(colon));
+NET_PORT = 0;
+long long q = ((long long)colon + 1);
+while (q < slash) {
+long long c = ((long long)load8(rest + q));
+if (c < 48 || c > 57) {
+return ((long long)(0 - 1));
+}
+NET_PORT = NET_PORT * 10 + (c - 48);
+q = q + 1;
+}
+}
+net_scpy((long long)((unsigned char*)&NET_PATH),(long long)(rest + slash));
+net_scpy((long long)((unsigned char*)&NET_HOSTHDR),(long long)((unsigned char*)&NET_HOST));
+if (NET_PORT != 80) {
+net_scat((long long)((unsigned char*)&NET_HOSTHDR),(long long)((unsigned char*)":"));
+unsigned char d[8];
+long long n = ((long long)NET_PORT);
+long long k = ((long long)8);
+while (n > 0) {
+k = k - 1;
+store8((unsigned char*)&d + k,48 + n - (n / 10) * 10);
+n = n / 10;
+}
+while (k < 8) {
+store8((unsigned char*)&NET_HOSTHDR + net_strlen((long long)((unsigned char*)&NET_HOSTHDR)),load8((unsigned char*)&d + k));
+k = k + 1;
+}
+}
+return ((long long)(0));
+}
+static long long net_fetch(long long u, long long out) {
+if (net_parse_url((long long)(u)) < 0) {
+net_emiterr((long long)((unsigned char*)"net: bad URL (need http://host[:port]/path)\n"));
+return ((long long)(0 - 1));
+}
+return ((long long)(net_http_get((long long)((unsigned char*)&NET_HOST),(long long)(NET_PORT),(long long)((unsigned char*)&NET_PATH),(long long)((unsigned char*)&NET_HOSTHDR),(long long)(out))));
+}
+
+/* ---- lib/str.mo ---- */
+static long long streq(unsigned char* a, unsigned char* b) {
+long long i = ((long long)0);
+while (a[i] != 0) {
+if (a[i] != (long long)(b[mo_oob(i,2)])) {
+return ((long long)(0));
+}
+i = i + 1;
+}
+if ((long long)(b[mo_oob(i,2)]) != 0) {
+return ((long long)(0));
+}
+return ((long long)(1));
+}
+static long long mo_strcmp(unsigned char* a, unsigned char* b) {
+long long i = ((long long)0);
+while (1) {
+if (a[i] != (long long)(b[mo_oob(i,2)])) {
+return ((long long)(a[i] - (long long)(long long)(b[mo_oob(i,2)])));
+}
+if (a[i] == 0) {
+return ((long long)(0));
+}
+i = i + 1;
+}
+return ((long long)(0));
+}
+static long long mo_strcpy(unsigned char* dst, unsigned char* src) {
+long long i = ((long long)0);
+while (src[i] != 0) {
+dst[i] = src[i];
+i = i + 1;
+}
+dst[i] = 0;
+return ((long long)(dst));
+}
+static long long mo_strcat(unsigned char* dst, unsigned char* src) {
+long long i = ((long long)strlen(dst));
+long long j = ((long long)0);
+while (src[j] != 0) {
+dst[i] = src[j];
+i = i + 1;
+j = j + 1;
+}
+dst[i] = 0;
+return ((long long)(dst));
+}
+static long long strcat_i64(unsigned char* dst, long long v) {
+unsigned char buf[24] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long neg = ((long long)0);
+long long x = ((long long)v);
+if (x < 0) {
+neg = 1;
+x = 0 - x;
+}
+long long i = ((long long)22);
+if (x == 0) {
+store8((unsigned char*)&buf + i,48);
+i = i - 1;
+} else {
+while (x > 0) {
+store8((unsigned char*)&buf + i,48 + (x - (x / 10) * 10));
+i = i - 1;
+x = x / 10;
+}
+}
+if (neg == 1) {
+store8((unsigned char*)&buf + i,45);
+i = i - 1;
+}
+strcat((unsigned char*)dst,(unsigned char*)(unsigned char*)&buf + i + 1);
+return ((long long)(0));
+}
+static long long mo_strchr(unsigned char* s, long long c) {
+long long i = ((long long)0);
+while (s[i] != 0) {
+if (s[i] == c) {
+return ((long long)(i));
+}
+i = i + 1;
+}
+return ((long long)(-1));
+}
+static long long is_digit(long long c) {
+if (c >= 48) {
+if (c <= 57) {
+return ((long long)(1));
+}
+}
+return ((long long)(0));
+}
+static long long mo_memcmp(long long a, long long b, long long n) {
+long long i = ((long long)0);
+while (i < n) {
+if (load8(a + i) != load8(b + i)) {
+return ((long long)(load8(a + i) - load8(b + i)));
+}
+i = i + 1;
+}
+return ((long long)(0));
+}
+static long long mo_strstr(unsigned char* hay, unsigned char* needle) {
+long long i = ((long long)0);
+long long hn = ((long long)strlen(hay));
+long long nn = ((long long)strlen(needle));
+if (nn == 0) {
+return ((long long)(0));
+}
+while (i + nn <= hn) {
+long long j = ((long long)0);
+while (hay[i + j] == needle[j]) {
+j = j + 1;
+if (j == nn) {
+return ((long long)(i));
+}
+}
+i = i + 1;
+}
+return ((long long)(0 - 1));
+}
+static long long str_find(unsigned char* hay, unsigned char* needle) {
+return ((long long)(mo_strstr((unsigned char*)hay,(unsigned char*)needle)));
+}
+static long long str_dup(unsigned char* s) {
+long long n = ((long long)strlen(s));
+long long p = ((long long)alloc((long long)(n + 1)));
+if (p == 0) {
+return ((long long)(0));
+}
+memcpy(p,s,n + 1);
+return ((long long)(p));
+}
+static long long is_space(long long c) {
+if (c == 32) {
+return ((long long)(1));
+}
+if (c == 9) {
+return ((long long)(1));
+}
+if (c == 10) {
+return ((long long)(1));
+}
+if (c == 13) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long str_trim(unsigned char* s) {
+long long i = ((long long)0);
+while (is_space((long long)(load8(s + i))) == 1) {
+i = i + 1;
+}
+long long p = ((long long)s + i);
+long long n = ((long long)strlen(p));
+while (n > 0) {
+if (is_space((long long)(load8(p + n - 1))) == 0) {
+break;
+}
+n = n - 1;
+}
+store8(p + n,0);
+return ((long long)(p));
+}
+static long long str_starts_with(unsigned char* s, unsigned char* pre) {
+long long n = ((long long)strlen(pre));
+if (strlen(s) < n) {
+return ((long long)(0));
+}
+if (mo_memcmp((long long)(s),(long long)(pre),(long long)(n)) == 0) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long str_ends_with(unsigned char* s, unsigned char* suf) {
+long long n = ((long long)strlen(s));
+long long m = ((long long)strlen(suf));
+if (n < m) {
+return ((long long)(0));
+}
+if (mo_memcmp((long long)(s + n - m),(long long)(suf),(long long)(m)) == 0) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long str_split(unsigned char* s, unsigned char* sep) {
+long long v = ((long long)vec_new());
+long long sl = ((long long)strlen(sep));
+long long i = ((long long)0);
+long long start = ((long long)0);
+unsigned char part[512] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+while (load8(s + i) != 0) {
+if (sl == 1) {
+if (load8(s + i) == load8(sep)) {
+memcpy((unsigned char*)&part,s + start,i - start);
+store8((unsigned char*)&part + (i - start),0);
+vec_push((long long)(v),(long long)(str_dup((unsigned char*)(unsigned char*)&part)));
+start = i + 1;
+}
+} else {
+if (mo_memcmp((long long)(s + i),(long long)(sep),(long long)(sl)) == 0) {
+memcpy((unsigned char*)&part,s + start,i - start);
+store8((unsigned char*)&part + (i - start),0);
+vec_push((long long)(v),(long long)(str_dup((unsigned char*)(unsigned char*)&part)));
+i = i + sl;
+start = i;
+}
+}
+i = i + 1;
+}
+memcpy((unsigned char*)&part,s + start,i - start);
+store8((unsigned char*)&part + (i - start),0);
+vec_push((long long)(v),(long long)(str_dup((unsigned char*)(unsigned char*)&part)));
+return ((long long)(v));
+}
+static long long str_itoa_base(unsigned char* dst, long long v, long long base) {
+if (base < 2) {
+base = 2;
+}
+if (base > 16) {
+base = 16;
+}
+long long neg = ((long long)0);
+if (v < 0) {
+neg = 1;
+v = 0 - v;
+}
+long long i = ((long long)0);
+if (v == 0) {
+store8((unsigned char*)&TBUF16,48);
+i = 1;
+}
+while (v > 0) {
+long long d = ((long long)v % base);
+if (d < 10) {
+store8((unsigned char*)&TBUF16 + i,48 + d);
+} else {
+store8((unsigned char*)&TBUF16 + i,87 + d);
+}
+i = i + 1;
+v = v / base;
+}
+long long o = ((long long)0);
+if (neg == 1) {
+store8(dst,45);
+o = 1;
+}
+while (i > 0) {
+i = i - 1;
+store8(dst + o,load8((unsigned char*)&TBUF16 + i));
+o = o + 1;
+}
+store8(dst + o,0);
+return ((long long)(dst));
+}
+static long long str_toupper(unsigned char* dst) {
+long long i = ((long long)0);
+while (load8(dst + i) != 0) {
+long long c = ((long long)load8(dst + i));
+if (c >= 97 && c <= 122) {
+store8(dst + i,c - 32);
+}
+i = i + 1;
+}
+return ((long long)(dst));
+}
+static long long str_tolower(unsigned char* dst) {
+long long i = ((long long)0);
+while (load8(dst + i) != 0) {
+long long c = ((long long)load8(dst + i));
+if (c >= 65 && c <= 90) {
+store8(dst + i,c + 32);
+}
+i = i + 1;
+}
+return ((long long)(dst));
+}
+static long long str_replace(unsigned char* dst, unsigned char* src, unsigned char* from, unsigned char* to) {
+long long fl = ((long long)strlen(from));
+if (fl == 0) {
+strcpy((unsigned char*)dst,(unsigned char*)src);
+return ((long long)(dst));
+}
+long long i = ((long long)0);
+long long o = ((long long)0);
+while (load8(src + i) != 0) {
+if (str_starts_with((unsigned char*)src + i,(unsigned char*)from) == 1) {
+long long j = ((long long)0);
+while (j < strlen(to)) {
+store8(dst + o,load8(to + j));
+o = o + 1;
+j = j + 1;
+}
+i = i + fl;
+} else {
+store8(dst + o,load8(src + i));
+o = o + 1;
+i = i + 1;
+}
+}
+store8(dst + o,0);
+return ((long long)(dst));
+}
+static long long f2sq16(unsigned char* dst, long long q) {
+long long neg = ((long long)0);
+long long v = ((long long)q);
+if (v < 0) {
+neg = 1;
+v = 0 - v;
+}
+long long ip = ((long long)v >> 16);
+long long frac = ((long long)v & 65535);
+long long d4 = ((long long)(frac * 10000 + 32768) / 65536);
+if (d4 >= 10000) {
+ip = ip + 1;
+d4 = d4 - 10000;
+}
+long long o = ((long long)0);
+if (neg == 1) {
+store8(dst,45);
+o = 1;
+}
+if (ip == 0) {
+store8(dst + o,48);
+o = o + 1;
+} else {
+long long nd = ((long long)0);
+while (ip > 0) {
+F2S_D[mo_oob(nd,20)] = ip % 10;
+nd = nd + 1;
+ip = ip / 10;
+}
+while (nd > 0) {
+nd = nd - 1;
+store8(dst + o,48 + F2S_D[mo_oob(nd,20)]);
+o = o + 1;
+}
+}
+store8(dst + o,46);
+o = o + 1;
+store8(dst + o,48 + (d4 / 1000) % 10);
+store8(dst + o + 1,48 + (d4 / 100) % 10);
+store8(dst + o + 2,48 + (d4 / 10) % 10);
+store8(dst + o + 3,48 + d4 % 10);
+store8(dst + o + 4,0);
+return ((long long)(dst));
+}
+static long long q16f2s(unsigned char* s) {
+long long neg = ((long long)0);
+long long ip = ((long long)0);
+long long fp = ((long long)0);
+long long fv = ((long long)0);
+long long i = ((long long)0);
+long long st = ((long long)0);
+long long n = ((long long)strlen(s));
+if (n == 0) {
+return ((long long)(0));
+}
+if (load8(s) == 45) {
+neg = 1;
+i = 1;
+}
+while (i < n) {
+long long c = ((long long)load8(s + i));
+if (c == 46) {
+st = 1;
+} else {
+if (c < 48) {
+if (c > 57) {
+i = n;
+}
+}
+if (c >= 48) {
+if (c <= 57) {
+long long d = ((long long)c - 48);
+if (st == 0) {
+ip = ip * 10 + d;
+} else {
+if (fp < 4) {
+fv = fv * 10 + d;
+fp = fp + 1;
+}
+}
+}
+}
+}
+i = i + 1;
+}
+while (fp < 4) {
+fv = fv * 10;
+fp = fp + 1;
+}
+long long q = ((long long)ip * 65536 + (fv * 65536 + 5000) / 10000);
+if (neg == 1) {
+q = 0 - q;
+}
+return ((long long)(q));
+}
+static long long path_join(unsigned char* dst, unsigned char* a, unsigned char* b) {
+strcpy((unsigned char*)dst,(unsigned char*)a);
+long long n = ((long long)strlen(dst));
+if (n > 0) {
+if (load8(dst + n - 1) != 47) {
+strcat((unsigned char*)dst,(unsigned char*)(unsigned char*)"/");
+}
+}
+strcat((unsigned char*)dst,(unsigned char*)b);
+return ((long long)(dst));
+}
+static long long parse_base(unsigned char* s, long long base) {
+PB_V = 0;
+PB_I = 0;
+PB_NEG = 0;
+if (load8(s) == 45) {
+PB_NEG = 1;
+PB_I = 1;
+}
+if (load8(s + PB_I) == 48) {
+long long n2 = ((long long)load8(s + PB_I + 1));
+if (n2 == 120 || n2 == 88) {
+PB_I = PB_I + 2;
+if (base == 10) {
+PB_V = -9999;
+return ((long long)(PB_V));
+}
+}
+if (n2 == 98 || n2 == 66) {
+PB_I = PB_I + 2;
+if (base != 2) {
+PB_V = -9999;
+return ((long long)(PB_V));
+}
+}
+}
+while (1) {
+PB_C = load8(s + PB_I);
+if (PB_C == 0) {
+break;
+}
+if (PB_C >= 48 && PB_C <= 57) {
+PB_D = PB_C - 48;
+} else if (PB_C >= 97 && PB_C <= 122) {
+PB_D = PB_C - 87;
+} else if (PB_C >= 65 && PB_C <= 90) {
+PB_D = PB_C - 55;
+} else {
+break;
+}
+if (PB_D >= base) {
+break;
+}
+PB_V = PB_V * base + PB_D;
+PB_I = PB_I + 1;
+}
+if (PB_NEG == 1) {
+PB_V = 0 - PB_V;
+}
+return ((long long)(PB_V));
+}
+static long long parse_hex(unsigned char* s) {
+return ((long long)(parse_base((unsigned char*)s,(long long)(16))));
+}
+static long long parse_bin(unsigned char* s) {
+return ((long long)(parse_base((unsigned char*)s,(long long)(2))));
+}
+static long long parse_oct(unsigned char* s) {
+return ((long long)(parse_base((unsigned char*)s,(long long)(8))));
+}
+static long long hex_encode(unsigned char* dst, long long src, long long n) {
+HEX_I = 0;
+while (HEX_I < n) {
+HEX_B = load8(src + HEX_I);
+store8(dst + HEX_I * 2,load8((unsigned char*)&HEXD + ((HEX_B >> 4) & 15)));
+store8(dst + HEX_I * 2 + 1,load8((unsigned char*)&HEXD + (HEX_B & 15)));
+HEX_I = HEX_I + 1;
+}
+store8(dst + n * 2,0);
+return ((long long)(n * 2));
+}
+static long long hex_decode(unsigned char* dst, unsigned char* hex) {
+long long sl = ((long long)strlen(hex));
+if (sl < 2) {
+return ((long long)(-1));
+}
+HEXD2_J = 0;
+HEXD2 = 0;
+while (HEXD2 < sl) {
+HEXD2_HI = parse_nib((long long)(load8(hex + HEXD2)));
+HEXD2_LO = parse_nib((long long)(load8(hex + HEXD2 + 1)));
+if (HEXD2_HI < 0 || HEXD2_LO < 0) {
+return ((long long)(-1));
+}
+store8(dst + HEXD2_J,HEXD2_HI * 16 + HEXD2_LO);
+HEXD2_J = HEXD2_J + 1;
+HEXD2 = HEXD2 + 2;
+}
+return ((long long)(HEXD2_J));
+}
+static long long parse_nib(long long c) {
+if (c >= 48 && c <= 57) {
+return ((long long)(c - 48));
+}
+if (c >= 97 && c <= 102) {
+return ((long long)(c - 87));
+}
+if (c >= 65 && c <= 70) {
+return ((long long)(c - 55));
+}
+return ((long long)(0 - 1));
+}
+static long long url_encode(unsigned char* dst, unsigned char* s) {
+UE_I = 0;
+UE_O = 0;
+while (1) {
+UE_C = load8(s + UE_I);
+if (UE_C == 0) {
+break;
+}
+if ((UE_C >= 48 && UE_C <= 57) || (UE_C >= 65 && UE_C <= 90) || (UE_C >= 97 && UE_C <= 122) || UE_C == 46 || UE_C == 95 || UE_C == 126 || UE_C == 45) {
+store8(dst + UE_O,UE_C);
+UE_O = UE_O + 1;
+} else {
+store8(dst + UE_O,37);
+store8(dst + UE_O + 1,load8((unsigned char*)&HEXD + ((UE_C >> 4) & 15)));
+store8(dst + UE_O + 2,load8((unsigned char*)&HEXD + (UE_C & 15)));
+UE_O = UE_O + 3;
+}
+UE_I = UE_I + 1;
+}
+store8(dst + UE_O,0);
+return ((long long)(UE_O));
+}
+static long long url_decode(unsigned char* dst, unsigned char* s) {
+UD_I = 0;
+UD_O = 0;
+while (1) {
+UD_C = load8(s + UD_I);
+if (UD_C == 0) {
+break;
+}
+if (UD_C == 43) {
+store8(dst + UD_O,32);
+UD_O = UD_O + 1;
+} else if (UD_C == 37) {
+long long h = ((long long)parse_nib((long long)(load8(s + UD_I + 1))));
+long long l = ((long long)parse_nib((long long)(load8(s + UD_I + 2))));
+if (h >= 0 && l >= 0) {
+store8(dst + UD_O,h * 16 + l);
+UD_I = UD_I + 2;
+UD_O = UD_O + 1;
+} else {
+store8(dst + UD_O,UD_C);
+UD_O = UD_O + 1;
+}
+} else {
+store8(dst + UD_O,UD_C);
+UD_O = UD_O + 1;
+}
+UD_I = UD_I + 1;
+}
+store8(dst + UD_O,0);
+return ((long long)(UD_O));
+}
+static long long http_build_query(unsigned char* dst, long long keys, long long vals, long long n) {
+AQQ_I = 0;
+AQQ_O = 0;
+while (AQQ_I < n) {
+if (AQQ_I == 0) {
+store8(dst + AQQ_O,63);
+AQQ_O = AQQ_O + 1;
+} else {
+store8(dst + AQQ_O,38);
+AQQ_O = AQQ_O + 1;
+}
+AQQ_K = load64(keys + AQQ_I * 8);
+strcpy((unsigned char*)dst + AQQ_O,(unsigned char*)AQQ_K);
+AQQ_O = AQQ_O + strlen(AQQ_K);
+store8(dst + AQQ_O,61);
+AQQ_O = AQQ_O + 1;
+AQQ_O = AQQ_O + url_encode((unsigned char*)dst + AQQ_O,(unsigned char*)load64(vals + AQQ_I * 8));
+AQQ_I = AQQ_I + 1;
+}
+store8(dst + AQQ_O,0);
+return ((long long)(AQQ_O));
+}
+static long long str_ncmp(unsigned char* a, unsigned char* b, long long n) {
+SCMP_I = 0;
+while (SCMP_I < n) {
+if (load8(a + SCMP_I) != load8(b + SCMP_I)) {
+return ((long long)(0));
+}
+if (load8(a + SCMP_I) == 0) {
+return ((long long)(1));
+}
+SCMP_I = SCMP_I + 1;
+}
+return ((long long)(1));
+}
+static unsigned char* substr(unsigned char* s, long long start, long long ln) {
+if (heap_ready() == 0) {
+heap_init();
+}
+unsigned char* buf = ((unsigned char*)alloc((long long)(ln + 1)));
+if (buf == 0) {
+return (0);
+}
+long long i = ((long long)0);
+while (i < ln) {
+buf[mo_oob(i,24)] = s[start + i];
+i = i + 1;
+}
+buf[mo_oob(ln,24)] = 0;
+return (buf);
+}
+static unsigned char* trim(unsigned char* s) {
+long long b = ((long long)0);
+long long e = ((long long)strlen(s));
+while (b < e) {
+long long c = ((long long)s[b]);
+if (c != 32 && c != 9 && c != 10 && c != 13) {
+break;
+}
+b = b + 1;
+}
+e = e - 1;
+while (e >= b) {
+long long c2 = ((long long)s[e]);
+if (c2 != 32 && c2 != 9 && c2 != 10 && c2 != 13) {
+break;
+}
+e = e - 1;
+}
+return (substr((unsigned char*)s,(long long)(b),(long long)(e - (long long)b + 1)));
+}
+
+/* ---- lib/mem.mo ---- */
+static long long heap_init() {
+hb = mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0);
+hp = hb;
+return ((long long)(hb));
+}
+static long long heap_ready() {
+if (hb == 0) {
+return ((long long)(0));
+}
+return ((long long)(1));
+}
+static long long alloc(long long n) {
+long long p = ((long long)hp);
+hp = hp + ((n + 15) & -16);
+mo_syscall((long)214,(long)hp + 4096,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(p));
+}
+static long long alloc8(long long n) {
+return ((long long)(alloc((long long)(n * 8))));
+}
+static long long heap_used() {
+return ((long long)(hp - hb));
+}
+static long long heap_reset() {
+hp = hb;
+return ((long long)(hp));
+}
+static long long heap_mark() {
+return ((long long)(hp));
+}
+static long long heap_reset_to(long long m) {
+if (m >= hb) {
+if (hp > m) {
+hp = m;
+}
+}
+return ((long long)(0));
+}
+
+/* ---- lib/vec.mo ---- */
+static long long vec_new() {
+long long h = ((long long)alloc((long long)(24)));
+long long d = ((long long)alloc8((long long)(8)));
+store64(h,d);
+store64(h + 8,0);
+store64(h + 16,8);
+return ((long long)(h));
+}
+static long long vec_len(long long v) {
+return ((long long)(load64(v + 8)));
+}
+static long long vec_cap(long long v) {
+return ((long long)(load64(v + 16)));
+}
+static long long vec_grow(long long v) {
+long long old = ((long long)load64(v));
+long long cap = ((long long)load64(v + 16));
+long long ncap = ((long long)cap * 2);
+long long nd = ((long long)alloc8((long long)(ncap)));
+memcpy(nd,old,cap * 8);
+store64(v,nd);
+store64(v + 16,ncap);
+return ((long long)(0));
+}
+static long long vec_push(long long v, long long x) {
+long long len = ((long long)load64(v + 8));
+long long cap = ((long long)load64(v + 16));
+if (len >= cap) {
+vec_grow((long long)(v));
+}
+long long d = ((long long)load64(v));
+store64(d + len * 8,x);
+store64(v + 8,len + 1);
+return ((long long)(0));
+}
+static long long vec_err() {
+return ((long long)(VEC_ERR));
+}
+static long long vec_clear_err() {
+VEC_ERR = 0;
+return ((long long)(0));
+}
+static long long vec_get(long long v, long long i) {
+long long len = ((long long)load64(v + 8));
+if (i < 0) {
+VEC_ERR = 1;
+return ((long long)(0));
+}
+if (i >= len) {
+VEC_ERR = 1;
+return ((long long)(0));
+}
+long long d = ((long long)load64(v));
+return ((long long)(load64(d + i * 8)));
+}
+static long long vec_set(long long v, long long i, long long x) {
+long long len = ((long long)load64(v + 8));
+if (i < 0) {
+VEC_ERR = 1;
+return ((long long)(0));
+}
+if (i >= len) {
+VEC_ERR = 1;
+return ((long long)(0));
+}
+long long d = ((long long)load64(v));
+store64(d + i * 8,x);
+return ((long long)(0));
+}
+static long long vec_getc(long long v, long long i) {
+long long r = ((long long)vec_get((long long)(v),(long long)(i)));
+if (VEC_ERR == 1) {
+mo_syscall((long)64,(long)2,(long)(unsigned char*)"vec: index out of bounds\n",(long)26,(long)0,(long)0,(long)0);
+mo_syscall((long)93,(long)1,(long)0,(long)0,(long)0,(long)0,(long)0);
+}
+return ((long long)(r));
+}
+static long long vec_pop(long long v) {
+long long len = ((long long)load64(v + 8));
+if (len <= 0) {
+VEC_ERR = 2;
+return ((long long)(0));
+}
+long long d = ((long long)load64(v));
+long long x = ((long long)load64(d + (len - 1) * 8));
+store64(v + 8,len - 1);
+return ((long long)(x));
+}
+static long long vec_clear(long long v) {
+store64(v + 8,0);
 return ((long long)(0));
 }
 

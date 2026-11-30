@@ -75,6 +75,20 @@ fn main() -> i64 {
     if argc() < 2 { emit("stat: missing operand\n"); return 1; }
     let nb: [24] byte;
     let i: i64 = 1;
+    let fmt: i64 = 0;
+    while i < argc() {
+        let a: i64 = argv(i);
+        if load8(a) == 45 {
+            if load8(a + 1) == 99 {   # -c fmt
+                if i + 1 >= argc() { emit("stat: -c needs format\n"); return 2; }
+                fmt = argv(i + 1);
+                i = i + 2;
+                continue;
+            }
+            emit("stat: invalid option\n"); return 2;
+        }
+        break;
+    }
     while i < argc() {
         let p: i64 = argv(i);
         let sb: [144] byte;
@@ -100,8 +114,36 @@ fn main() -> i64 {
         if d == 1 {
             if mode / 4096 != 4 { mode = m16; }
         }
-        let fmt: i64 = mode / 4096;
+        let sfmt: i64 = mode / 4096;
         let perms: i64 = mode - (mode / 4096) * 4096;
+        if fmt != 0 {
+            # stat -c 输出：%a 八进制权限 %A rwx %s 字节 %n 名 %F 类型 %i inode %h links %b 512B 块
+            let fl: i64 = strlen(fmt);
+            let k: i64 = 0;
+            while k < fl {
+                let c: i64 = load8(fmt + k);
+                if c == 37 {   # %
+                    if k + 1 < fl {
+                        let cc: i64 = load8(fmt + k + 1);
+                        if cc == 110 { emit(p); }
+                        if cc == 97 { ntooct(perms, &nb); emit(&nb); }
+                        if cc == 115 { ntoa(load64(&sb + 48), &nb); emit(&nb); }
+                        if cc == 105 { ntoa(load64(&sb + 8), &nb); emit(&nb); }
+                        if cc == 104 { ntoa(load64(&sb + 16), &nb); emit(&nb); }
+                        if cc == 98 { ntoa(load64(&sb + 48) / 512, &nb); emit(&nb); }
+                        if cc == 70 {
+                            if sfmt == 4 { emit("directory"); }
+                            else { if sfmt == 8 { emit("regular file"); } else { if sfmt == 10 { emit("symbolic link"); } else { emit("other"); } } }
+                        }
+                        k = k + 1;
+                    }
+                } else { emitc(c); }
+                k = k + 1;
+            }
+            emitc(10);
+            i = i + 1;
+            continue;
+        }
         emit("  File: "); emit(p); emitc(10);
         emit("  Size: "); ntoa(load64(&sb + 48), &nb); emit(&nb);
         emit("  Blocks: "); ntoa(load64(&sb + 48) / 512, &nb); emit(&nb);

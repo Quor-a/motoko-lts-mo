@@ -4,7 +4,26 @@ fn strlen(p: i64) -> i64 {
     while load8(p + n) != 0 { n = n + 1; }
     return n;
 }
-fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s)); return 0; }
+fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
+fn emitn(v: i64) -> i64 {
+    let d: [24] byte;
+    let i: i64 = 24;
+    if v == 0 { i = i - 1; store8(&d + i, 48); }
+    while v > 0 { i = i - 1; store8(&d + i, 48 + v - (v / 10) * 10); v = v / 10; }
+    syscall(1, 1, &d + i, 24 - i, 0, 0, 0);
+    return 0;
+}
+fn monthname(m0: i64) -> i64 {
+    # m0: 0-11
+    if m0 == 0 { emit("Jan"); } else { if m0 == 1 { emit("Feb"); } }
+    if m0 == 2 { emit("Mar"); } else { if m0 == 3 { emit("Apr"); } }
+    if m0 == 4 { emit("May"); } else { if m0 == 5 { emit("Jun"); } }
+    if m0 == 6 { emit("Jul"); } else { if m0 == 7 { emit("Aug"); } }
+    if m0 == 8 { emit("Sep"); } else { if m0 == 9 { emit("Oct"); } }
+    if m0 == 10 { emit("Nov"); } else { if m0 == 11 { emit("Dec"); } }
+    return 0;
+}
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
     while i < 100000 {
@@ -31,6 +50,7 @@ fn stoi(s: i64) -> i64 {
     if neg == 1 { return 0 - n; } return n;
 }
 # date：UTC "YYYY-MM-DD HH:MM:SS"（gettimeofday(96) + 儒略日转历法）
+var T2: [4] byte = 0;
 fn main() -> i64 {
     let tv: [16] byte;
     syscall(96, tv, 0, 0);
@@ -102,9 +122,26 @@ fn main() -> i64 {
         mut_d = mut_d - ml;
         m = m + 1;
     }
-    let buf: [48] byte;
-    ymd(y, m, d, hh, mi, ss, buf);
-    emit(buf);
+    # GNU 默认格式："Mon Nov 30 08:11:19 UTC 2026"
+    # 星期：1970-01-01 是周四；days+4 mod 7 → 0=Thu
+    let wd: i64 = (days + 4) - ((days + 4) / 7) * 7;   # 0=Thu
+    # (days+4)%7：0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat（1970-01-01 周四，wd=4）
+    if wd == 0 { emit("Sun "); }
+    if wd == 1 { emit("Mon "); }
+    if wd == 2 { emit("Tue "); }
+    if wd == 3 { emit("Wed "); }
+    if wd == 4 { emit("Thu "); }
+    if wd == 5 { emit("Fri "); }
+    if wd == 6 { emit("Sat "); }
+    monthname(m - 1); emit(" ");
+    if d < 10 { emitc(32); }   # GNU 日期两位右对齐（" 9"）
+    emitn(d); emit(" ");
+    put2(hh, &T2); emit(&T2); emit(":");
+    put2(mi, &T2); emit(&T2); emit(":");
+    put2(ss, &T2); emit(&T2);
+    emit(" UTC ");
+    emitn(y);
+    emitc(10);
     return 0;
 }
 fn ymd(y: i64, m: i64, d: i64, hh: i64, mi: i64, ss: i64, buf: i64) -> i64 {

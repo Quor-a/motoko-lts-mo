@@ -33,9 +33,11 @@ fn stoi(s: i64) -> i64 {
 # head [-n N] [file]：默认前 10 行
 fn main() -> i64 {
     let nl: i64 = 10;
+    let byt: i64 = 0 - 1;   # -c N（字节模式）
     let argi: i64 = 1;
     if argc() >= 3 {
-        if load8(argv(1) + 1) == 110 { nl = stoi(argv(2)); argi = 3; }
+        if load8(argv(1) + 1) == 99 { byt = stoi(argv(2)); argi = 3; }
+        else { if load8(argv(1) + 1) == 110 { nl = stoi(argv(2)); argi = 3; } }
     }
     # 兼容 head -3 [file]（-N 直接是行数）—— argc 必须 >= 2 才能 argv(1)
     if argi == 1 {
@@ -60,6 +62,12 @@ fn main() -> i64 {
     }
     let buf: [1048576] byte;
     let n: i64 = syscall(0, fd, buf, 1048576);
+    if byt >= 0 {
+        let m: i64 = n;
+        if m > byt { m = byt; }
+        syscall(1, 1, buf, m, 0, 0, 0);
+        return 0;
+    }
     let ls: i64 = 0;
     let cnt: i64 = 0;
     let i: i64 = 0;
@@ -71,6 +79,10 @@ fn main() -> i64 {
             ls = i + 1;
         }
         i = i + 1;
+    }
+    # 末行无换行时也输出
+    if ls < n {
+        if cnt < nl { syscall(1, 1, buf + ls, n - ls, 0, 0, 0); }
     }
     return 0;
 }

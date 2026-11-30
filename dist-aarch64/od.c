@@ -183,7 +183,7 @@ long long fd = ((long long)0);
 if (path != 0) {
 fd = mo_syscall((long)56,(long)-100,(long)path,(long)0,(long)0,(long)0,(long)0);
 if (fd < 0) {
-emit((long long)((unsigned char*)"od: cannot open\\n"));
+emit((long long)((unsigned char*)"od: cannot open\n"));
 return ((long long)(1));
 }
 }
@@ -206,29 +206,15 @@ long long hv = ((long long)off);
 unsigned char digits[8];
 long long di = ((long long)0);
 while (di < 7) {
-long long d = ((long long)hv - (hv / 16) * 16);
+long long d = ((long long)hv - (hv / 8) * 8);
 store8((unsigned char*)&digits + di,d);
 di = di + 1;
-hv = hv / 16;
+hv = hv / 8;
 }
-store8((unsigned char*)&ob + w,48);
-w = w + 1;
-store8((unsigned char*)&ob + w,48);
-w = w + 1;
-store8((unsigned char*)&ob + w,48);
-w = w + 1;
-store8((unsigned char*)&ob + w,48);
-w = w + 1;
 long long dj = ((long long)6);
 while (dj >= 0) {
 long long v = ((long long)load8((unsigned char*)&digits + dj));
-long long c = ((long long)48);
-if (v < 10) {
-c = 48 + v;
-} else {
-c = 87 + v;
-}
-store8((unsigned char*)&ob + w,c);
+store8((unsigned char*)&ob + w,48 + v);
 w = w + 1;
 dj = dj - 1;
 }

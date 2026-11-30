@@ -33,9 +33,11 @@ fn stoi(s: i64) -> i64 {
 # tail [-n N] [file]：默认后 10 行
 fn main() -> i64 {
     let nl: i64 = 10;
+    let byt: i64 = 0 - 1;
     let argi: i64 = 1;
     if argc() >= 3 {
-        if load8(argv(1) + 1) == 110 { nl = stoi(argv(2)); argi = 3; }
+        if load8(argv(1) + 1) == 99 { byt = stoi(argv(2)); argi = 3; }
+        else { if load8(argv(1) + 1) == 110 { nl = stoi(argv(2)); argi = 3; } }
     }
     let fd: i64 = 0;
     if argi < argc() {
@@ -44,6 +46,12 @@ fn main() -> i64 {
     }
     let buf: [1048576] byte;
     let n: i64 = syscall(0, fd, buf, 1048576);
+    if byt >= 0 {
+        let st: i64 = n - byt;
+        if st < 0 { st = 0; }
+        syscall(1, 1, buf + st, n - st, 0, 0, 0);
+        return 0;
+    }
     let nl2: i64 = nl + 1;
     let i: i64 = n - 1;
     let cnt: i64 = 0;

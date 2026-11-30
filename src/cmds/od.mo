@@ -61,7 +61,7 @@ fn main() -> i64 {
     }
     let buf: [1048576] byte;
     let fd: i64 = 0;
-    if path != 0 { fd = syscall(2, path, 0, 0); if fd < 0 { emit("od: cannot open\\n"); return 1; } }
+    if path != 0 { fd = syscall(2, path, 0, 0); if fd < 0 { emit("od: cannot open\n"); return 1; } }
     let n: i64 = 0;
     while n < 1048500 {
         let k: i64 = syscall(0, fd, &buf + n, 32768, 0, 0, 0);
@@ -73,26 +73,20 @@ fn main() -> i64 {
     let w: i64 = 0;
     let off: i64 = 0;
     while off < n {
-        # 偏移前缀（7 位十六进制）
+        # 偏移前缀（GNU：7 位八进制）
         let hv: i64 = off;
         let digits: [8] byte;
         let di: i64 = 0;
         while di < 7 {
-            let d: i64 = hv - (hv / 16) * 16;
+            let d: i64 = hv - (hv / 8) * 8;
             store8(&digits + di, d);
             di = di + 1;
-            hv = hv / 16;
+            hv = hv / 8;
         }
-        store8(&ob + w, 48); w = w + 1;
-        store8(&ob + w, 48); w = w + 1;
-        store8(&ob + w, 48); w = w + 1;
-        store8(&ob + w, 48); w = w + 1;
         let dj: i64 = 6;
         while dj >= 0 {
             let v: i64 = load8(&digits + dj);
-            let c: i64 = 48;
-            if v < 10 { c = 48 + v; } else { c = 87 + v; }
-            store8(&ob + w, c);
+            store8(&ob + w, 48 + v);
             w = w + 1;
             dj = dj - 1;
         }
