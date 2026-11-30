@@ -35,6 +35,11 @@ done
 find "$TARGET/opt/motoko/bin" -name '*.c' -delete
 echo "Mo 组件: $ok"
 
+# hashsum 一源双名
+for alias in sha256sum md5sum; do
+  [ -f "$TARGET/opt/motoko/bin/hashsum" ] && cp "$TARGET/opt/motoko/bin/hashsum" "$TARGET/opt/motoko/bin/$alias"
+done
+
 # /bin -> usr/bin 布局（必须在 busybox apk 安装前就位，否则装进 /bin 的文件会被重建删掉）
 rm -rf "$TARGET/lib" "$TARGET/lib64" "$TARGET/sbin"
 ln -sf usr/lib "$TARGET/lib"

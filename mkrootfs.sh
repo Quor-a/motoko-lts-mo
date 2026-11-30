@@ -24,6 +24,11 @@ for f in "$HERE"/src/cmds/*.mo; do
 done
 echo "coreutils: $ok 个编译完成"
 
+# hashsum 一源双名（argv[0] 自判 md5/sha256）
+for alias in sha256sum md5sum; do
+  [ -f "$TARGET/usr/bin/hashsum" ] && cp "$TARGET/usr/bin/hashsum" "$TARGET/usr/bin/$alias"
+done
+
 # 2) mpkg 包管理器 + mosh（Mo 原生 shell，root 默认 shell）
 echo "== 编译 mpkg / mosh =="
 B="$HERE/src"
