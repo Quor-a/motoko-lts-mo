@@ -37,11 +37,12 @@ fn main() -> i64 {
     if argc() >= 2 {
         if load8(argv(1) + 1) == 114 { emit(b + 65); emit("\n"); return 0; }
         if load8(argv(1) + 1) == 97 {
+            # GNU 顺序: sysname nodename release version machine
             emit(b); emit(" ");
-            emit(b + 65 * 3); emit(" ");
-            emit(b + 65 * 2); emit(" ");
             emit(b + 65); emit(" ");
-            emit(b + 65 * 4); emit(" motoko\n");
+            emit(b + 65 * 2); emit(" ");
+            emit(b + 65 * 3); emit(" ");
+            emit(b + 65 * 4); emit("\n");
             return 0;
         }
     }

@@ -88,14 +88,33 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+long long INBUF = ((long long)0);
 static long long emit(long long s);
+static long long emitn(long long n);
 static long long streq(long long a, long long b);
 static long long stoi(long long s);
+static long long readall(long long argc_n, long long patharg);
 static long long mo_main();
+static long long flush1(long long opt_c, long long opt_d, long long opt_u, long long cnt, long long prev);
 
 /* ---- /root/motoko-lts/src/cmds/uniq.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long emitn(long long n) {
+unsigned char b[24];
+long long i = ((long long)24);
+if (n == 0) {
+i = i - 1;
+store8((unsigned char*)&b + i,48);
+}
+while (n > 0) {
+i = i - 1;
+store8((unsigned char*)&b + i,48 + n - (n / 10) * 10);
+n = n / 10;
+}
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&b + i,(long)24 - i,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long streq(long long a, long long b) {
@@ -149,30 +168,141 @@ return ((long long)(0 - n));
 }
 return ((long long)(n));
 }
-static long long mo_main() {
-unsigned char buf[1048576];
-long long n = ((long long)mo_syscall((long)63,(long)0,(long)buf,(long)1048576,(long)0,(long)0,(long)0));
-long long ls = ((long long)0);
-long long prev = ((long long)-1);
-long long i = ((long long)0);
-while (i <= n) {
-if (load8(buf + i) == 10) {
-store8(buf + i,0);
-if (prev < 0) {
-emit((long long)(buf + ls));
-emit((long long)((unsigned char*)"\n"));
-prev = ls;
+static long long readall(long long argc_n, long long patharg) {
+long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
+mo_syscall((long)214,(long)cur + 4194304,(long)0,(long)0,(long)0,(long)0,(long)0);
+INBUF = cur;
+long long fd = ((long long)0);
+if (patharg != 0) {
+fd = mo_syscall((long)56,(long)-100,(long)patharg,(long)0,(long)0,(long)0,(long)0);
+if (fd < 0) {
+emit((long long)((unsigned char*)"uniq: cannot open\n"));
+return ((long long)(0 - 1));
+}
 } else {
-if (streq((long long)(buf + ls),(long long)(buf + prev)) == 0) {
-emit((long long)(buf + ls));
-emit((long long)((unsigned char*)"\n"));
-prev = ls;
+fd = 0;
+}
+long long total = ((long long)0);
+while (1 == 1) {
+long long k = ((long long)mo_syscall((long)63,(long)fd,(long)INBUF + total,(long)65536,(long)0,(long)0,(long)0));
+if (k <= 0) {
+break;
+}
+total = total + k;
+}
+if (patharg != 0) {
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+}
+return ((long long)(total));
+}
+static long long mo_main() {
+long long opt_c = ((long long)0);
+long long opt_d = ((long long)0);
+long long opt_u = ((long long)0);
+long long patharg = ((long long)0);
+long long i = ((long long)1);
+while (i < argc()) {
+long long a = ((long long)argv(i));
+if (load8(a) == 45) {
+if (load8(a + 1) == 99) {
+opt_c = 1;
+} else {
+if (load8(a + 1) == 100) {
+opt_d = 1;
+} else {
+if (load8(a + 1) == 117) {
+opt_u = 1;
+} else {
+if (load8(a + 1) == 45) {
+i = i + 1;
+continue;
+}
+emit((long long)((unsigned char*)"uniq: invalid option\n"));
+return ((long long)(2));
 }
 }
-ls = i + 1;
 }
 i = i + 1;
+continue;
 }
+break;
+}
+if (i < argc()) {
+patharg = argv(i);
+}
+long long n = ((long long)readall((long long)(argc()),(long long)(patharg)));
+if (n < 0) {
+return ((long long)(1));
+}
+long long ls = ((long long)0);
+long long prev = ((long long)0 - 1);
+long long cnt = ((long long)0);
+long long j = ((long long)0);
+while (j <= n) {
+long long isend = ((long long)0);
+if (j == n) {
+isend = 1;
+} else {
+if (load8(INBUF + j) == 10) {
+isend = 1;
+}
+}
+if (isend == 1) {
+if (j < n) {
+store8(INBUF + j,0);
+}
+if (j == n && ls >= n) {
+break;
+}
+if (prev < 0) {
+cnt = 1;
+prev = ls;
+} else {
+if (streq((long long)(INBUF + ls),(long long)(INBUF + prev)) == 0) {
+flush1((long long)(opt_c),(long long)(opt_d),(long long)(opt_u),(long long)(cnt),(long long)(prev));
+cnt = 1;
+prev = ls;
+} else {
+cnt = cnt + 1;
+}
+}
+ls = j + 1;
+}
+j = j + 1;
+}
+if (prev >= 0) {
+flush1((long long)(opt_c),(long long)(opt_d),(long long)(opt_u),(long long)(cnt),(long long)(prev));
+}
+return ((long long)(0));
+}
+static long long flush1(long long opt_c, long long opt_d, long long opt_u, long long cnt, long long prev) {
+if (opt_d == 1) {
+if (cnt < 2) {
+return ((long long)(0));
+}
+}
+if (opt_u == 1) {
+if (cnt > 1) {
+return ((long long)(0));
+}
+}
+if (opt_c == 1) {
+long long tmp = ((long long)cnt);
+long long w = ((long long)1);
+while (tmp >= 10) {
+tmp = tmp / 10;
+w = w + 1;
+}
+long long pad = ((long long)7 - w);
+while (pad > 0) {
+emit((long long)((unsigned char*)" "));
+pad = pad - 1;
+}
+emitn((long long)(cnt));
+emit((long long)((unsigned char*)" "));
+}
+emit((long long)(INBUF + prev));
+emit((long long)((unsigned char*)"\n"));
 return ((long long)(0));
 }
 

@@ -89,13 +89,22 @@ static void eprint_i64(long v){
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
 static long long emit(long long s);
+static long long emitc(long long c);
 static long long streq(long long a, long long b);
 static long long stoi(long long s);
+static long long mkdirp(long long path, long long mode, long long parents);
 static long long mo_main();
 
 /* ---- /root/motoko-lts/src/cmds/mkdir.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long emitc(long long c) {
+unsigned char b[2];
+store8((unsigned char*)&b,c);
+store8((unsigned char*)&b + 1,0);
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&b,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long streq(long long a, long long b) {
@@ -116,50 +125,97 @@ return ((long long)(0));
 static long long stoi(long long s) {
 long long n = ((long long)0);
 long long i = ((long long)0);
-long long neg = ((long long)0);
-if (load8(s) == 45) {
-neg = 1;
-i = 1;
-}
-while (i < 64) {
+while (i < 16) {
 long long c = ((long long)load8(s + i));
-if (c < 48) {
-if (c != 0) {
-if (neg == 1) {
-return ((long long)(0 - n));
-}
+if (c == 0) {
 return ((long long)(n));
 }
-if (neg == 1) {
-return ((long long)(0 - n));
-}
+if (c < 48 || c > 55) {
 return ((long long)(n));
 }
-if (c > 57) {
-if (neg == 1) {
-return ((long long)(0 - n));
-}
-return ((long long)(n));
-}
-n = n * 10 + (c - 48);
+n = n * 8 + (c - 48);
 i = i + 1;
 }
-if (neg == 1) {
-return ((long long)(0 - n));
-}
 return ((long long)(n));
+}
+static long long mkdirp(long long path, long long mode, long long parents) {
+long long r = ((long long)mo_syscall((long)34,(long)-100,(long)path,(long)mode,(long)0,(long)0,(long)0));
+if (r == 0) {
+return ((long long)(0));
+}
+if (parents == 0) {
+return ((long long)(0 - 1));
+}
+long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)path,(long)16384,(long)0,(long)0,(long)0));
+if (fd >= 0) {
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+long long len = ((long long)strlen(path));
+long long i = ((long long)1);
+while (i < len) {
+if (load8(path + i) == 47) {
+store8(path + i,0);
+long long fd2 = ((long long)mo_syscall((long)56,(long)-100,(long)path,(long)16384,(long)0,(long)0,(long)0));
+if (fd2 < 0) {
+long long r2 = ((long long)mo_syscall((long)34,(long)-100,(long)path,(long)mode,(long)0,(long)0,(long)0));
+if (r2 < 0) {
+store8(path + i,47);
+return ((long long)(0 - 1));
+}
+} else {
+mo_syscall((long)57,(long)fd2,(long)0,(long)0,(long)0,(long)0,(long)0);
+}
+store8(path + i,47);
+}
+i = i + 1;
+}
+long long r3 = ((long long)mo_syscall((long)34,(long)-100,(long)path,(long)mode,(long)0,(long)0,(long)0));
+if (r3 < 0) {
+return ((long long)(0 - 1));
+}
+return ((long long)(0));
 }
 static long long mo_main() {
 if (argc() < 2) {
-emit((long long)((unsigned char*)"usage: mkdir dir...\n"));
+emit((long long)((unsigned char*)"usage: mkdir [-p] [-m mode] dir...\n"));
 return ((long long)(1));
 }
 long long i = ((long long)1);
+long long parents = ((long long)0);
+long long mode = ((long long)493);
 long long rc = ((long long)0);
+long long started = ((long long)0);
 while (i < argc()) {
-long long r = ((long long)mo_syscall((long)34,(long)-100,(long)argv(i),(long)493,(long)0,(long)0,(long)0));
-if (r < 0) {
-emit((long long)((unsigned char*)"mkdir: failed\n"));
+long long a = ((long long)argv(i));
+if (started == 0 && load8(a) == 45) {
+if (streq((long long)(a),(long long)((unsigned char*)"-p")) == 1) {
+parents = 1;
+i = i + 1;
+continue;
+}
+if (streq((long long)(a),(long long)((unsigned char*)"-m")) == 1) {
+if (i + 1 >= argc()) {
+emit((long long)((unsigned char*)"mkdir: -m needs mode\n"));
+return ((long long)(1));
+}
+mode = stoi((long long)(argv(i + 1)));
+i = i + 2;
+continue;
+}
+if (streq((long long)(a),(long long)((unsigned char*)"--")) == 1) {
+started = 1;
+i = i + 1;
+continue;
+}
+emit((long long)((unsigned char*)"mkdir: unknown option\n"));
+return ((long long)(1));
+}
+started = 1;
+if (mkdirp((long long)(a),(long long)(mode),(long long)(parents)) < 0) {
+emit((long long)((unsigned char*)"mkdir: cannot create "));
+emit((long long)(a));
+emitc((long long)(10));
 rc = 1;
 }
 i = i + 1;

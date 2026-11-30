@@ -161,14 +161,14 @@ return ((long long)(0));
 if (load8(argv(1) + 1) == 97) {
 emit((long long)(b));
 emit((long long)((unsigned char*)" "));
-emit((long long)(b + 65 * 3));
+emit((long long)(b + 65));
 emit((long long)((unsigned char*)" "));
 emit((long long)(b + 65 * 2));
 emit((long long)((unsigned char*)" "));
-emit((long long)(b + 65));
+emit((long long)(b + 65 * 3));
 emit((long long)((unsigned char*)" "));
 emit((long long)(b + 65 * 4));
-emit((long long)((unsigned char*)" motoko\n"));
+emit((long long)((unsigned char*)"\n"));
 return ((long long)(0));
 }
 }

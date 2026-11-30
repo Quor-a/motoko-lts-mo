@@ -33,19 +33,33 @@ fn stoi(s: i64) -> i64 {
     }
     if neg == 1 { return 0 - n; } return n;
 }
-# which 命令（扫描 /bin /usr/bin）
+# 堆缓冲（栈大数组与多函数调用有 codegen 冲突）
+let HBUF: i64 = 0;
+# which 命令（扫描 /bin /usr/bin；多参数逐个查）
 fn main() -> i64 {
-    if argc() < 2 { emit("usage: which cmd\n"); return 1; }
-    if trydir("/bin", argv(1)) == 1 { return 0; }
-    if trydir("/usr/bin", argv(1)) == 1 { return 0; }
-    return 1;
+    let cur: i64 = syscall(12, 0, 0, 0, 0, 0, 0);
+    syscall(12, cur + 65536, 0, 0, 0, 0, 0);
+    HBUF = cur;
+    if argc() < 2 { emit("usage: which cmd...\n"); return 1; }
+    let rc: i64 = 0;
+    let i: i64 = 1;
+    while i < argc() {
+        let found: i64 = 0;
+        if trydir("/bin", argv(i)) == 1 { found = 1; }
+        else {
+            if trydir("/usr/bin", argv(i)) == 1 { found = 1; }
+        }
+        if found == 0 { rc = 1; }
+        i = i + 1;
+    }
+    return rc;
 }
 fn trydir(dir: i64, name: i64) -> i64 {
     let fd: i64 = syscall(2, dir, 0, 0);
     if fd < 0 { return 0; }
-    let buf: [32768] byte;
+    let buf: i64 = HBUF;
     while 1 == 1 {
-        let n: i64 = syscall(217, fd, buf, 32768);
+        let n: i64 = syscall(217, fd, buf, 32768, 0, 0, 0);
         if n <= 0 { break; }
         let off: i64 = 0;
         while off < n {

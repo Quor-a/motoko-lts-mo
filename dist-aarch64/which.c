@@ -88,6 +88,7 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+long long HBUF = ((long long)0);
 static long long load16(long long p);
 static long long emit(long long s);
 static long long streq(long long a, long long b);
@@ -155,24 +156,37 @@ return ((long long)(0 - n));
 return ((long long)(n));
 }
 static long long mo_main() {
+long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
+mo_syscall((long)214,(long)cur + 65536,(long)0,(long)0,(long)0,(long)0,(long)0);
+HBUF = cur;
 if (argc() < 2) {
-emit((long long)((unsigned char*)"usage: which cmd\n"));
+emit((long long)((unsigned char*)"usage: which cmd...\n"));
 return ((long long)(1));
 }
-if (trydir((long long)((unsigned char*)"/bin"),(long long)(argv(1))) == 1) {
-return ((long long)(0));
+long long rc = ((long long)0);
+long long i = ((long long)1);
+while (i < argc()) {
+long long found = ((long long)0);
+if (trydir((long long)((unsigned char*)"/bin"),(long long)(argv(i))) == 1) {
+found = 1;
+} else {
+if (trydir((long long)((unsigned char*)"/usr/bin"),(long long)(argv(i))) == 1) {
+found = 1;
 }
-if (trydir((long long)((unsigned char*)"/usr/bin"),(long long)(argv(1))) == 1) {
-return ((long long)(0));
 }
-return ((long long)(1));
+if (found == 0) {
+rc = 1;
+}
+i = i + 1;
+}
+return ((long long)(rc));
 }
 static long long trydir(long long dir, long long name) {
 long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)dir,(long)0,(long)0,(long)0,(long)0));
 if (fd < 0) {
 return ((long long)(0));
 }
-unsigned char buf[32768];
+long long buf = ((long long)HBUF);
 while (1 == 1) {
 long long n = ((long long)mo_syscall((long)61,(long)fd,(long)buf,(long)32768,(long)0,(long)0,(long)0));
 if (n <= 0) {
