@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s)); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
     while i < 100000 {
@@ -32,9 +35,9 @@ fn stoi(s: i64) -> i64 {
 }
 # chmod 八进制模式 路径
 fn main() -> i64 {
-    if argc() < 3 { emit("usage: chmod 755 path\n"); return 1; }
+    if argc() < 3 { EER("usage: chmod 755 path\n"); return 1; }
     let mode: i64 = octal(argv(1));
-    if syscall(90, argv(2), mode, 0) < 0 { emit("chmod: failed\n"); return 1; }
+    if syscall(90, argv(2), mode, 0) < 0 { EER("chmod: failed\n"); return 1; }
     return 0;
 }
 fn octal(s: i64) -> i64 {

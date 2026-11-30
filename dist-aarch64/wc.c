@@ -88,7 +88,10 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long emitc(long long c);
 static long long ntoa(long long v, long long out);
 static long long slurp_fd(long long fd, long long cur, long long cap);
@@ -99,6 +102,15 @@ static long long mo_main();
 /* ---- /root/motoko-lts/src/cmds/wc.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long emitc(long long c) {
@@ -224,7 +236,7 @@ bad = 1;
 }
 }
 if (bad == 1) {
-emit((long long)((unsigned char*)"wc: invalid option\n"));
+EER((long long)((unsigned char*)"wc: invalid option\n"));
 return ((long long)(2));
 }
 j = j + 1;
@@ -270,9 +282,9 @@ long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0
 mo_syscall((long)214,(long)cur + 4194304,(long)0,(long)0,(long)0,(long)0,(long)0);
 long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)argv(fi),(long)0,(long)0,(long)0,(long)0));
 if (fd < 0) {
-emit((long long)((unsigned char*)"wc: cannot open "));
-emit((long long)(argv(fi)));
-emitc((long long)(10));
+EER((long long)((unsigned char*)"wc: cannot open "));
+EER((long long)(argv(fi)));
+EEC((long long)(10));
 fi = fi + 1;
 continue;
 }

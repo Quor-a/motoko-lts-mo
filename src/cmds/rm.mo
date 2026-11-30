@@ -7,6 +7,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn scopy(d: ptr, s: ptr, n: i64) -> i64 {
     let i: i64 = 0;
     while i < n { store8(d + i, load8(s + i)); i = i + 1; }
@@ -143,15 +146,15 @@ fn main() -> i64 {
             break;
         }
     }
-    if first >= argc() { emit("usage: rm [-r] [-f] file...\n"); return 1; }
+    if first >= argc() { EER("usage: rm [-r] [-f] file...\n"); return 1; }
     let i: i64 = first;
     while i < argc() {
         let p: ptr = argv(i);
         if is_dirp(p) == 1 {
             if rec == 0 {
-                emit("rm: cannot remove '");
-                emit(p);
-                emit("': Is a directory\n");
+                EER("rm: cannot remove '");
+                EER(p);
+                EER("': Is a directory\n");
                 RC = 1;
             } else {
                 rm_dir(p);
@@ -159,9 +162,9 @@ fn main() -> i64 {
         } else {
             if syscall(87, p, 0, 0, 0, 0, 0) < 0 {
                 if force == 0 {
-                    emit("rm: cannot remove '");
-                    emit(p);
-                    emit("': No such file or directory\n");
+                    EER("rm: cannot remove '");
+                    EER(p);
+                    EER("': No such file or directory\n");
                     RC = 1;
                 }
             }

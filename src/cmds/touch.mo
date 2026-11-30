@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s)); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
     while i < 100000 {
@@ -32,7 +35,7 @@ fn stoi(s: i64) -> i64 {
 }
 # touch 文件...（O_CREAT=64）
 fn main() -> i64 {
-    if argc() < 2 { emit("usage: touch file...\n"); return 1; }
+    if argc() < 2 { EER("usage: touch file...\n"); return 1; }
     let i: i64 = 1;
     while i < argc() {
         let fd: i64 = syscall(2, argv(i), 65, 438);

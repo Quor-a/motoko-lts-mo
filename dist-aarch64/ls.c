@@ -106,6 +106,8 @@ long long opt_R = ((long long)0);
 long long opt_1 = ((long long)0);
 static long long load16(long long p);
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long emitn(long long n);
 static long long emitc(long long c);
 static long long streq(long long a, long long b);
@@ -128,6 +130,16 @@ return ((long long)(load8(p) + load8(p + 1) * 256));
 }
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+store8(HSCR + 24,c);
+store8(HSCR + 25,0);
+mo_syscall((long)64,(long)2,(long)HSCR + 24,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long emitn(long long n) {
@@ -403,9 +415,9 @@ long long nent = ((long long)0);
 long long no = ((long long)0);
 long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)path,(long)0,(long)0,(long)0,(long)0));
 if (fd < 0) {
-emit((long long)((unsigned char*)"ls: cannot access '"));
-emit((long long)(path));
-emit((long long)((unsigned char*)"': No such file or directory\n"));
+EER((long long)((unsigned char*)"ls: cannot access '"));
+EER((long long)(path));
+EER((long long)((unsigned char*)"': No such file or directory\n"));
 HBUMP = Q;
 return ((long long)(2));
 }
@@ -560,9 +572,9 @@ k = k + 1;
 store8(full + j + k,0);
 long long r = ((long long)mo_syscall((long)79,(long)-100,(long)full,(long)sb,(long)256,(long)0,(long)0));
 if (r < 0) {
-emit((long long)((unsigned char*)"ls: cannot stat "));
-emit((long long)(full));
-emitc((long long)(10));
+EER((long long)((unsigned char*)"ls: cannot stat "));
+EER((long long)(full));
+EEC((long long)(10));
 rc = 1;
 } else {
 long long m24 = ((long long)load64(sb + 24) - (load64(sb + 24) / 65536) * 65536);
@@ -689,9 +701,9 @@ if (opt_d == 1) {
 if (opt_l == 1) {
 long long r = ((long long)mo_syscall((long)79,(long)-100,(long)path,(long)sb,(long)256,(long)0,(long)0));
 if (r < 0) {
-emit((long long)((unsigned char*)"ls: cannot access '"));
-emit((long long)(path));
-emit((long long)((unsigned char*)"': No such file or directory\n"));
+EER((long long)((unsigned char*)"ls: cannot access '"));
+EER((long long)(path));
+EER((long long)((unsigned char*)"': No such file or directory\n"));
 return ((long long)(1));
 }
 long long m24 = ((long long)load64(sb + 24) - (load64(sb + 24) / 65536) * 65536);
@@ -749,17 +761,17 @@ return ((long long)(lsdir((long long)(path),(long long)(header))));
 }
 long long probe = ((long long)mo_syscall((long)79,(long)-100,(long)path,(long)HSB,(long)256,(long)0,(long)0));
 if (probe < 0) {
-emit((long long)((unsigned char*)"ls: cannot access '"));
-emit((long long)(path));
-emit((long long)((unsigned char*)"': No such file or directory\n"));
+EER((long long)((unsigned char*)"ls: cannot access '"));
+EER((long long)(path));
+EER((long long)((unsigned char*)"': No such file or directory\n"));
 return ((long long)(2));
 }
 if (opt_l == 1) {
 long long r = ((long long)mo_syscall((long)79,(long)-100,(long)path,(long)sb,(long)256,(long)0,(long)0));
 if (r < 0) {
-emit((long long)((unsigned char*)"ls: cannot access "));
-emit((long long)(path));
-emitc((long long)(10));
+EER((long long)((unsigned char*)"ls: cannot access "));
+EER((long long)(path));
+EEC((long long)(10));
 return ((long long)(1));
 }
 long long m24 = ((long long)load64(sb + 24) - (load64(sb + 24) / 65536) * 65536);
@@ -850,7 +862,7 @@ bad = 1;
 j = j + 1;
 }
 if (bad == 1) {
-emit((long long)((unsigned char*)"ls: invalid option\n"));
+EER((long long)((unsigned char*)"ls: invalid option\n"));
 return ((long long)(2));
 }
 i = i + 1;

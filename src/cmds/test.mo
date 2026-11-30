@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
@@ -83,7 +86,7 @@ fn main() -> i64 {
         }
         if streq(op, "-n") == 1 { if strlen(a) > 0 { return 0; } return 1; }
         if streq(op, "-z") == 1 { if strlen(a) == 0 { return 0; } return 1; }
-        emit("test: unknown operator\n");
+        EER("test: unknown operator\n");
         return 2;
     }
     # 三目：a OP b
@@ -104,9 +107,9 @@ fn main() -> i64 {
             if streq(op, "-lt") == 1 { if x < y { return 0; } return 1; }
             if streq(op, "-le") == 1 { if x <= y { return 0; } return 1; }
         }
-        emit("test: unknown operator\n");
+        EER("test: unknown operator\n");
         return 2;
     }
-    emit("test: too many arguments\n");
+    EER("test: too many arguments\n");
     return 2;
 }

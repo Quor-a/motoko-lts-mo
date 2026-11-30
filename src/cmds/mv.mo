@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s)); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
     while i < 100000 {
@@ -32,7 +35,7 @@ fn stoi(s: i64) -> i64 {
 }
 # mv 源 目标（rename(2)）
 fn main() -> i64 {
-    if argc() != 3 { emit("usage: mv src dst\n"); return 1; }
-    if syscall(82, argv(1), argv(2), 0) < 0 { emit("mv: failed\n"); return 1; }
+    if argc() != 3 { EER("usage: mv src dst\n"); return 1; }
+    if syscall(82, argv(1), argv(2), 0) < 0 { EER("mv: failed\n"); return 1; }
     return 0;
 }

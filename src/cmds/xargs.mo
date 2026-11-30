@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
@@ -43,7 +46,7 @@ fn main() -> i64 {
     while i < n {
         while i < n && (load8(&buf + i) == 32 || load8(&buf + i) == 9 || load8(&buf + i) == 10) { i = i + 1; }
         if i >= n { break; }
-        if k >= 8190 { emit("xargs: too many args\\n"); return 1; }
+        if k >= 8190 { EER("xargs: too many args\\n"); return 1; }
         store64(&av + k * 8, &buf + i);
         k = k + 1;
         while i < n && load8(&buf + i) != 32 && load8(&buf + i) != 9 && load8(&buf + i) != 10 {
@@ -72,6 +75,6 @@ fn main() -> i64 {
         store64(&av, &pbuf);
         let er3: i64 = syscall(59, &pbuf, &av, 0, 0, 0, 0);
     }
-    emit("xargs: exec failed\\n");
+    EER("xargs: exec failed\\n");
     return 127;
 }

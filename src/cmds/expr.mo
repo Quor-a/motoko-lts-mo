@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
@@ -74,7 +77,7 @@ fn main() -> i64 {
     let a: i64 = argv(1);
     let op: i64 = argv(2);
     let b: i64 = argv(3);
-    if n != 3 { emit("expr: syntax error\n"); return 2; }
+    if n != 3 { EER("expr: syntax error\n"); return 2; }
     # 字符串运算
     if streq(op, ":") == 1 { emit("expr: regex not supported\n"); return 2; }
     if streq(op, "length") == 1 { emitnum(strlen(b)); emitc(10); return 0; }
@@ -122,6 +125,6 @@ fn main() -> i64 {
         if streq(op, ">") == 1 { if gt == 1 { emitc(49); } else { emitc(48); } emitc(10); return 0; }
         if streq(op, ">=") == 1 { if lt == 0 { emitc(49); } else { emitc(48); } emitc(10); return 0; }
     }
-    emit("expr: syntax error\n");
+    EER("expr: syntax error\n");
     return 2;
 }

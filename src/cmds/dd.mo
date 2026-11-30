@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
@@ -110,13 +113,13 @@ fn main() -> i64 {
         i = i + 1;
     }
     let fdin: i64 = 0;
-    if ifp != 0 { fdin = syscall(2, ifp, 0, 0); if fdin < 0 { emit("dd: cannot open input\n"); return 1; } }
+    if ifp != 0 { fdin = syscall(2, ifp, 0, 0); if fdin < 0 { EER("dd: cannot open input\n"); return 1; } }
     let flags: i64 = 65 | 128;  # O_WRONLY|O_CREAT|O_TRUNC=513? 实际 65|512=577
     if ofp != 0 { syscall(87, ofp, 0, 0, 0, 0, 0); }
     let fdout: i64 = 1;
     if ofp != 0 {
         fdout = syscall(2, ofp, 577, 432, 0, 0, 0);
-        if fdout < 0 { emit("dd: cannot open output\n"); return 1; }
+        if fdout < 0 { EER("dd: cannot open output\n"); return 1; }
     }
     let buf: [1048576] byte;
     let done: i64 = 0;

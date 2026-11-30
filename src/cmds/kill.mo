@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s)); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
     while i < 100000 {
@@ -32,9 +35,9 @@ fn stoi(s: i64) -> i64 {
 }
 # kill pid [信号]
 fn main() -> i64 {
-    if argc() < 2 { emit("usage: kill pid [sig]\n"); return 1; }
+    if argc() < 2 { EER("usage: kill pid [sig]\n"); return 1; }
     let sig: i64 = 15;
     if argc() >= 3 { sig = stoi(argv(2)); }
-    if syscall(62, stoi(argv(1)), sig, 0) < 0 { emit("kill: failed\n"); return 1; }
+    if syscall(62, stoi(argv(1)), sig, 0) < 0 { EER("kill: failed\n"); return 1; }
     return 0;
 }

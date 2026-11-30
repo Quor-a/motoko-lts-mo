@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
@@ -59,7 +62,7 @@ var SUM: i64 = 0;   # -s：仅顶层输出
 var SUP: i64 = 0;   # 递归层输出抑制
 fn walk(path: i64, all: i64, total: i64) -> i64 {
     let sz: i64 = fsize(path);
-    if sz == 0 - 1 { emit("du: cannot stat "); emit(path); emitc(10); return 0; }
+    if sz == 0 - 1 { EER("du: cannot stat "); EER(path); EEC(10); return 0; }
     # 4KB 块向上取整（输出单位 = 1024B，1 个 4KB 块 = 4）
     let kb: i64 = (sz + 4095) / 4096 * 4;
     if sz != 0 - 2 {
@@ -173,7 +176,7 @@ fn main() -> i64 {
                 if c == 115 { summarize = 1; }
                 if c == 104 { human = 1; }
                 if c != 97 { if c != 115 { if c != 104 { bad = 1; } } }
-                if bad == 1 { emit("du: invalid option\n"); return 2; }
+                if bad == 1 { EER("du: invalid option\n"); return 2; }
                 j = j + 1;
             }
         } else { target = a; }

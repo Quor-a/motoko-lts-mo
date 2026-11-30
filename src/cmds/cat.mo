@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s)); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
     while i < 100000 {
@@ -78,13 +81,13 @@ fn main() -> i64 {
         let a: i64 = argv(i);
         if load8(a) == 45 {
             if load8(a + 1) == 110 { numbered = 1; i = i + 1; continue; }
-            emit("cat: invalid option\n"); return 2;
+            EER("cat: invalid option\n"); return 2;
         }
         break;
     }
     while i < argc() {
         let fd: i64 = syscall(2, argv(i), 0, 0);
-        if fd < 0 { emit("cat: cannot open "); emit(argv(i)); emitc(10); i = i + 1; continue; }
+        if fd < 0 { EER("cat: cannot open "); EER(argv(i)); EEC(10); i = i + 1; continue; }
         catfd(fd, numbered);
         syscall(3, fd, 0, 0, 0, 0, 0);
         i = i + 1;

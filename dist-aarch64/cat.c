@@ -88,7 +88,10 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long streq(long long a, long long b);
 static long long stoi(long long s);
 static long long emitc(long long c);
@@ -99,6 +102,15 @@ static long long mo_main();
 /* ---- /root/motoko-lts/src/cmds/cat.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long streq(long long a, long long b) {
@@ -223,7 +235,7 @@ numbered = 1;
 i = i + 1;
 continue;
 }
-emit((long long)((unsigned char*)"cat: invalid option\n"));
+EER((long long)((unsigned char*)"cat: invalid option\n"));
 return ((long long)(2));
 }
 break;
@@ -231,9 +243,9 @@ break;
 while (i < argc()) {
 long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)argv(i),(long)0,(long)0,(long)0,(long)0));
 if (fd < 0) {
-emit((long long)((unsigned char*)"cat: cannot open "));
-emit((long long)(argv(i)));
-emitc((long long)(10));
+EER((long long)((unsigned char*)"cat: cannot open "));
+EER((long long)(argv(i)));
+EEC((long long)(10));
 i = i + 1;
 continue;
 }

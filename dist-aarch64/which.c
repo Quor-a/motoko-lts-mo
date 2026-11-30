@@ -88,9 +88,12 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 long long HBUF = ((long long)0);
 static long long load16(long long p);
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long streq(long long a, long long b);
 static long long stoi(long long s);
 static long long mo_main();
@@ -102,6 +105,15 @@ return ((long long)(load8(p) + load8(p + 1) * 256));
 }
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long streq(long long a, long long b) {
@@ -160,7 +172,7 @@ long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0
 mo_syscall((long)214,(long)cur + 65536,(long)0,(long)0,(long)0,(long)0,(long)0);
 HBUF = cur;
 if (argc() < 2) {
-emit((long long)((unsigned char*)"usage: which cmd...\n"));
+EER((long long)((unsigned char*)"usage: which cmd...\n"));
 return ((long long)(1));
 }
 long long rc = ((long long)0);

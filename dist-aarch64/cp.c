@@ -88,6 +88,7 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 long long HP = ((long long)0);
 long long ENN = ((long long)0);
 long long ESTK[24] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -139,6 +140,8 @@ long long VEC_ERR = ((long long)0);
 long long hb = ((long long)0);
 long long hp = ((long long)0);
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long scopy(unsigned char* d, unsigned char* s, long long n);
 static long long heap_cp_init();
 static long long hp_alloc(long long n);
@@ -234,6 +237,15 @@ static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
 static long long scopy(unsigned char* d, unsigned char* s, long long n) {
 long long i = ((long long)0);
 while (i < n) {
@@ -275,17 +287,17 @@ return ((long long)(ENN));
 static long long cp_file(unsigned char* s, unsigned char* d) {
 long long f = ((long long)mo_syscall((long)56,(long)-100,(long)s,(long)0,(long)0,(long)0,(long)0));
 if (f < 0) {
-emit((long long)((unsigned char*)"cp: cannot open "));
-emit((long long)(s));
-emit((long long)((unsigned char*)"\n"));
+EER((long long)((unsigned char*)"cp: cannot open "));
+EER((long long)(s));
+EER((long long)((unsigned char*)"\n"));
 RC = 1;
 return ((long long)(1));
 }
 long long t = ((long long)mo_syscall((long)56,(long)-100,(long)d,(long)577,(long)438,(long)0,(long)0));
 if (t < 0) {
-emit((long long)((unsigned char*)"cp: cannot open "));
-emit((long long)(d));
-emit((long long)((unsigned char*)"\n"));
+EER((long long)((unsigned char*)"cp: cannot open "));
+EER((long long)(d));
+EER((long long)((unsigned char*)"\n"));
 mo_syscall((long)57,(long)f,(long)0,(long)0,(long)0,(long)0,(long)0);
 RC = 1;
 return ((long long)(1));
@@ -297,7 +309,7 @@ break;
 }
 long long w = ((long long)mo_syscall((long)64,(long)t,(long)CPBUF,(long)n,(long)0,(long)0,(long)0));
 if (w < n) {
-emit((long long)((unsigned char*)"cp: write error\n"));
+EER((long long)((unsigned char*)"cp: write error\n"));
 RC = 1;
 }
 }
@@ -326,9 +338,9 @@ ESTK[mo_oob(DEPTH,24)] = hp_alloc((long long)(262144));
 ETSTK[mo_oob(DEPTH,24)] = hp_alloc((long long)(8192));
 ENSTK[mo_oob(DEPTH,24)] = list_dir((unsigned char*)SSTK[mo_oob(DEPTH,24)],(long long)(ESTK[mo_oob(DEPTH,24)]),(long long)(ETSTK[mo_oob(DEPTH,24)]));
 if (ENSTK[mo_oob(DEPTH,24)] < 0) {
-emit((long long)((unsigned char*)"cp: cannot open "));
-emit((long long)(s));
-emit((long long)((unsigned char*)"\n"));
+EER((long long)((unsigned char*)"cp: cannot open "));
+EER((long long)(s));
+EER((long long)((unsigned char*)"\n"));
 RC = 1;
 DEPTH = DEPTH - 1;
 return ((long long)(1));
@@ -395,7 +407,7 @@ break;
 }
 }
 if (argc() - first < 2) {
-emit((long long)((unsigned char*)"usage: cp [-r] src... dst\n"));
+EER((long long)((unsigned char*)"usage: cp [-r] src... dst\n"));
 return ((long long)(1));
 }
 unsigned char* dst = ((unsigned char*)argv(argc() - 1));
@@ -419,9 +431,9 @@ store8((unsigned char*)&P2 + strlen(dst),0);
 }
 if (is_dirp((unsigned char*)s) == 1) {
 if (rec == 0) {
-emit((long long)((unsigned char*)"cp: -r not specified; omitting directory "));
-emit((long long)(s));
-emit((long long)((unsigned char*)"\n"));
+EER((long long)((unsigned char*)"cp: -r not specified; omitting directory "));
+EER((long long)(s));
+EER((long long)((unsigned char*)"\n"));
 RC = 1;
 } else {
 cp_dir((unsigned char*)s,(unsigned char*)(unsigned char*)&P2);

@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
@@ -95,7 +98,7 @@ fn main() -> i64 {
     } else {
         while fi < argc() {
             let k: i64 = slurp(argv(fi), &buf + n, 1048570 - n);
-            if k < 0 { emit("sort: cannot open\n"); return 1; }
+            if k < 0 { EER("sort: cannot open\n"); return 1; }
             n = n + k;
             fi = fi + 1;
         }

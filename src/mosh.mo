@@ -31,7 +31,19 @@ var VS_K: i64 = 0;   # vset 下标
 var VK2: i64 = 0;    # debug 遍历下标
 var RD_J: i64 = 0;   # read 内建游标（局部被破坏 → 全局）
 var RD_G: i64 = 0;   # read 是否读到字节
-var RD_C: i64 = 0;   # read 单字节 syscall 返回
+var RD_C: i64 = 0;
+var RMI_K: i64 = 0;
+var RMI_W: i64 = 0;
+var RMI_P: i64 = 0;
+var RMI_N: i64 = 0;
+var RMI_V: i64 = 0;
+var RMI_N2: i64 = 0;
+var RMI_J: i64 = 0;
+var RMI_T: i64 = 0;
+var RMI_N3: i64 = 0;
+var RVT: [64] i64 = 0;
+var RMB: [4096] byte = 0;
+var REMPTY: [1] byte = 0;   # read 单字节 syscall 返回
 var BRKF: i64 = 0;   # break 内建 → 最近一层循环消费
 var CTNF: i64 = 0;   # continue 内建
 
@@ -101,7 +113,44 @@ fn builtin(n: i64) -> i64 {
                 RD_J = RD_J + 1;
             }
             store8(&RB2 + RD_J, 0);
-            vset(TOKS[1], &RB2);
+            RMI_V = n;
+            RMI_N2 = 0;
+            while RMI_N2 < RMI_V {
+                store64(&RVT + RMI_N2 * 8, load64(&TOKS + RMI_N2 * 8));
+                RMI_N2 = RMI_N2 + 1;
+            }
+            RMI_N = sh_split(&RB2, &TOKS);
+            RMI_W = 0;
+            while RMI_W < RMI_V - 1 {
+                if RMI_W > RMI_N - 1 {
+                    RMI_N3 = load64(&RVT + RMI_W * 8 + 8);
+                    vset(RMI_N3, &REMPTY);
+                    RMI_W = RMI_W + 1;
+                    continue;
+                }
+                RMI_T = load64(&TOKS + RMI_W * 8);
+                RMI_N3 = load64(&RVT + RMI_W * 8 + 8);
+                vset(RMI_N3, RMI_T);
+                RMI_W = RMI_W + 1;
+            }
+            if RMI_V > 1 {
+                RMI_P = 0;
+                RMI_J = RMI_V - 2;
+                    while RMI_J < RMI_N {
+                        if RMI_J > RMI_V - 2 { store8(&RMB + RMI_P, 32); RMI_P = RMI_P + 1; }
+                        RMI_T = load64(&TOKS + RMI_J * 8);
+                        RMI_K = 0;
+                        while load8(RMI_T + RMI_K) != 0 {
+                            store8(&RMB + RMI_P, load8(RMI_T + RMI_K));
+                            RMI_P = RMI_P + 1;
+                            RMI_K = RMI_K + 1;
+                        }
+                        RMI_J = RMI_J + 1;
+                    }
+                    store8(&RMB + RMI_P, 0);
+                    RMI_N3 = load64(&RVT + RMI_V * 8 - 8);
+                    vset(RMI_N3, &RMB);
+            }
             if (RD_G == 0) && (RD_J == 0) { LAST = 1; return 1; }
         }
         LAST = 0;
@@ -223,6 +272,31 @@ var GI2: i64 = 0;
 var GI3: i64 = 0;     # 复合语句切段
 var CMDBUF: [16384] byte = 0;
 var CBUF: [4096] byte = 0;
+# 复合嵌套栈：层缓冲/段表/游标/for 快照（第五轮）
+var XC_SD: i64 = 0;
+var CMT: [16] i64 = 0;
+var CMYD: i64 = 0;
+var CSP: i64 = 0;
+var DG_DP: i64 = 0;
+var DG_E: i64 = 0;
+var G4S: [8] i64 = 0;
+var G5S: [8] i64 = 0;
+var DG_K: i64 = 0;
+var DG_W: i64 = 0;
+var PSEG: i64 = 0;
+var EB_K: i64 = 0;
+var EB_A: i64 = 0;
+var EB_B: i64 = 0;
+var XB1: i64 = 69;
+var XB2: i64 = 70;
+var XB3: i64 = 71;
+
+var CMDB: [65536] byte = 0;
+var SEGT: [1024] i64 = 0;
+var G1S: [8] i64 = 0;
+var G2S: [8] i64 = 0;
+var G3S: [8] i64 = 0;
+var FWT: [2048] i64 = 0;
 var CTMP: [4096] byte = 0;
 
 fn isname(c: i64) -> i64 {
@@ -471,10 +545,18 @@ fn word_at(buf: i64, i: i64, w: i64) -> i64 {
     return 0;
 }
 
+fn find_seg_last(a: i64, b: i64, w: i64) -> i64 {
+    let k: i64 = b - 1;
+    while k >= a {
+        if streq(SEGT[XC_SD * 128 - 128 + k], w) == 1 { return k; }
+        k = k - 1;
+    }
+    return 0 - 1;
+}
 fn find_seg(a: i64, b: i64, w: i64) -> i64 {
     let k: i64 = a;
     while k < b {
-        if streq(SEG[k], w) == 1 { return k; }
+        if streq(SEGT[XC_SD * 128 - 128 + k], w) == 1 { return k; }
         k = k + 1;
     }
     return 0 - 1;
@@ -509,15 +591,15 @@ fn seg_split(buf: i64) -> i64 {
     let n: i64 = 0;
     let inq: i64 = 0;
     let seg: i64 = skipsp(buf);
-    SEG[0] = seg;
+    SEGT[XC_SD * 128 - 128 + 0] = seg;
     let i: i64 = 0;
     while 1 == 1 {
         let ch: i64 = load8(buf + i);
         if ch == 34 { if inq == 0 { inq = 1; } else { inq = 0; } }
         if ch == 39 { if inq == 0 { inq = 2; } else { inq = 0; } }
         if inq == 0 {
-            # 关键词独立成段（仅段首）
-            if (buf + i) == seg {
+
+            if 1 == 1 {
                 let kl: i64 = 0 - 1;
                 if word_at(buf, i, "then") == 1 { kl = 4; }
                 if word_at(buf, i, "else") == 1 { kl = 4; }
@@ -527,7 +609,7 @@ fn seg_split(buf: i64) -> i64 {
                 if kl > 0 {
                     store8(buf + i + kl, 0);
                     n = n + 1;
-                    if n < 128 { SEG[n] = skipsp(buf + i + kl + 1); }
+                    if n < 128 { SEGT[XC_SD * 128 - 128 + n] = skipsp(buf + i + kl + 1); }
                     seg = skipsp(buf + i + kl + 1);
                     i = i + kl;
                 }
@@ -536,19 +618,60 @@ fn seg_split(buf: i64) -> i64 {
         if (inq == 0) && ((ch == 59) || (ch == 10)) {
             store8(buf + i, 0);
             n = n + 1;
-            if n < 128 { SEG[n] = skipsp(buf + i + 1); }
-            seg = SEG[n];
+            if n < 128 { SEGT[XC_SD * 128 - 128 + n] = skipsp(buf + i + 1); }
+            seg = SEGT[XC_SD * 128 - 128 + n];
         }
         if ch == 0 { break; }
         i = i + 1;
     }
+    if n < 128 {
+        if load8(SEGT[XC_SD * 128 - 128 + n]) != 0 { n = n + 1; }
+    }
     return n;
+}
+
+fn exec_body(a: i64, b: i64) -> i64 {
+    EB_A = a;
+    EB_B = b;
+    join_segs(EB_A, EB_B);
+    if (first_is(&DLJ, "if") == 1) || (first_is(&DLJ, "for") == 1) || (first_is(&DLJ, "while") == 1) {
+        XC_SD = XC_SD + 1;
+        exec_compound(&DLJ);
+    } else {
+        EB_K = EB_A + 1;
+        while EB_K < EB_B {
+            dispatch_line(SEGT[XC_SD * 128 - 128 + EB_K]);
+            EB_K = EB_K + 1;
+        }
+    }
+    return LAST;
+}
+
+fn join_segs(a: i64, b: i64) -> i64 {
+    let k: i64 = a + 1;
+    let pos: i64 = 0;
+    while k < b {
+        if k > a + 1 {
+            store8(&DLJ + pos, 59);
+            store8(&DLJ + pos + 1, 32);
+            pos = pos + 2;
+        }
+        let q2: i64 = 0;
+        while load8(SEGT[XC_SD * 128 - 128 + k] + q2) != 0 {
+            store8(&DLJ + pos, load8(SEGT[XC_SD * 128 - 128 + k] + q2));
+            pos = pos + 1;
+            q2 = q2 + 1;
+        }
+        k = k + 1;
+    }
+    store8(&DLJ + pos, 0);
+    return 0;
 }
 
 fn run_segs(a: i64, b: i64) -> i64 {
     let k: i64 = a;
     while k < b {
-        if load8(SEG[k]) != 0 { run_andor(SEG[k]); }
+        if load8(SEGT[XC_SD * 128 - 128 + k]) != 0 { dispatch_line(SEGT[XC_SD * 128 - 128 + k]); }
         k = k + 1;
     }
     return LAST;
@@ -581,6 +704,12 @@ fn exec_compound(buf: i64) -> i64 {
     store8(w0 + j, 0);
     # 多行：if -> fi / for while -> done
     if (streq(w0, "fi") == 1) || (streq(w0, "done") == 1) { return 0; }   # 已是完整块
+    # 嵌套层分配（第五轮栈化）
+    CSP = CSP + 1;
+    CMYD = CSP;
+    if CMYD > 7 { return LAST; }
+    store64(&CMT + CSP * 8 - 8, XC_SD);
+    XC_SD = XC_SD + 1;
     # 终止行：if -> "fi"；for/while -> "done"
     if streq(w0, "if") == 1 {
         store8(w0 + 0, 102);
@@ -595,12 +724,13 @@ fn exec_compound(buf: i64) -> i64 {
     }
     # 累积到终止行；若首行已内联闭合则不读
     let pos: i64 = 0;
-    while load8(buf + pos) != 0 { store8(&CMDBUF + pos, load8(buf + pos)); pos = pos + 1; }
-    store8(&CMDBUF + pos, 10);
+    let XB: i64 = &CMDB + XC_SD * 8192 - 8192;
+    while load8(buf + pos) != 0 { store8(XB + pos, load8(buf + pos)); pos = pos + 1; }
+    store8(XB + pos, 10);
     pos = pos + 1;
-    GI3 = 0;
-    if has_word(&CMDBUF, w0) == 1 { GI3 = 1; }
-    while GI3 == 0 {
+    store64(&G3S + XC_SD * 8 - 8, 0);
+    if has_word(XB, w0) == 1 { store64(&G3S + XC_SD * 8 - 8, 1); }
+    while load64(&G3S + XC_SD * 8 - 8) == 0 {
         let ln: i64 = &CTMP + 2048;
         let r: i64 = read_line(ln);
         if r < 0 { break; }
@@ -609,73 +739,86 @@ fn exec_compound(buf: i64) -> i64 {
         let fin: i64 = streq(ln + k, w0);
         # 追加
         let q: i64 = 0;
-        while load8(ln + q) != 0 { store8(&CMDBUF + pos, load8(ln + q)); pos = pos + 1; q = q + 1; }
-        store8(&CMDBUF + pos, 10);
+        while load8(ln + q) != 0 { store8(XB + pos, load8(ln + q)); pos = pos + 1; q = q + 1; }
+        store8(XB + pos, 10);
         pos = pos + 1;
-        store8(&CMDBUF + pos, 0);
+        store8(XB + pos, 0);
         if fin == 1 { break; }
     }
-    store8(&CMDBUF + pos, 0);
-    # 切段 + 分发
-    let ns: i64 = seg_split(&CMDBUF);
-    # 剥掉首段行首关键词（if/for/while），条件段从 SEG[0] 开始
-    let p0: i64 = SEG[0];
+    store8(XB + pos, 0);
+    # 切段 + 分发（XC_SD 已=本层+1；seg_split/find_seg 用 XC_SD-1 层）
+    let ns: i64 = seg_split(XB);
+    # 剥掉首段行首关键词（if/for/while），条件段从 SEGT[XC_SD * 128 - 128 + 0] 开始
+    let p0: i64 = SEGT[XC_SD * 128 - 128 + 0];
     let sw: i64 = 0;
     if first_is(p0, "if") == 1 { sw = 2; }
     if first_is(p0, "for") == 1 { sw = 3; }
     if first_is(p0, "while") == 1 { sw = 5; }
-    if sw > 0 { SEG[0] = skipsp(p0 + sw); }
-    if first_is(&CMDBUF, "if") == 1 {
-        GI1 = find_seg(0, ns, "then");
-        GI2 = find_seg(0, ns, "else");
-        GI3 = find_seg(0, ns, "fi");
-        if (GI1 > 0) && (GI3 > GI1) {
-            run_segs(0, GI1);
+    if sw > 0 { SEGT[XC_SD * 128 - 128 + 0] = skipsp(p0 + sw); }
+    if first_is(XB, "if") == 1 {
+        store64(&G1S + XC_SD * 8 - 8, find_seg(0, ns, "then"));
+        store64(&G2S + XC_SD * 8 - 8, find_seg(0, ns, "else"));
+        store64(&G3S + XC_SD * 8 - 8, find_seg_last(0, ns, "fi"));
+        if (load64(&G1S + XC_SD * 8 - 8) > 0) && (load64(&G3S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8)) {
+            run_segs(0, load64(&G1S + XC_SD * 8 - 8));
             if LAST == 0 {
-                GI3 = GI3;
-                if GI2 > GI1 { GI3 = GI2; }
-                run_segs(GI1 + 1, GI3);
+                store64(&G3S + XC_SD * 8 - 8, load64(&G3S + XC_SD * 8 - 8));
+                if load64(&G2S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8) { store64(&G3S + XC_SD * 8 - 8, load64(&G2S + XC_SD * 8 - 8)); }
+                XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
+                exec_body(load64(&G1S + XC_SD * 8 - 8), load64(&G3S + XC_SD * 8 - 8));
             } else {
-                if GI2 > GI1 { run_segs(GI2 + 1, GI3); }
+                if load64(&G2S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8) { XC_SD = load64(&CMT + CSP * 8 - 8) + 1; exec_body(load64(&G2S + XC_SD * 8 - 8), load64(&G3S + XC_SD * 8 - 8)); }
             }
         }
+        XC_SD = load64(&CMT + CSP * 8 - 8);
+        CSP = CSP - 1;
         return LAST;
     }
-    if first_is(&CMDBUF, "for") == 1 {
-        GI1 = find_seg(0, ns, "do");
-        GI2 = find_seg(0, ns, "done");
-        if (GI1 > 0) && (GI2 > GI1) {
-            let nw: i64 = sh_split(SEG[0], &TOKS);
+    if first_is(XB, "for") == 1 {
+        store64(&G4S + XC_SD * 8 - 8, find_seg(0, ns, "do"));
+        store64(&G5S + XC_SD * 8 - 8, find_seg_last(0, ns, "done"));
+        if (load64(&G4S + XC_SD * 8 - 8) > 0) && (load64(&G5S + XC_SD * 8 - 8) > load64(&G4S + XC_SD * 8 - 8)) {
+            let nw: i64 = sh_split(SEGT[XC_SD * 128 - 128 + 0], &TOKS);
             # 快照：body 执行会复用 TOKS
             let fwi: i64 = 0;
-            while fwi < nw { store64(&FW + fwi * 8, load64(&TOKS + fwi * 8)); fwi = fwi + 1; }
+            while fwi < nw { store64(&FWT + XC_SD * 256 - 256 + fwi * 8, load64(&TOKS + fwi * 8)); fwi = fwi + 1; }
             let w: i64 = 2;
             while w < nw {
-                vset(FW[0], FW[w]);
-                run_segs(GI1 + 1, GI2);
+                XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
+                vset(load64(&FWT + XC_SD * 256 - 256), load64(&FWT + XC_SD * 256 - 256 + w * 8));
+                XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
+                exec_body(load64(&G4S + XC_SD * 8 - 8), load64(&G5S + XC_SD * 8 - 8));
                 if BRKF > 0 { BRKF = BRKF - 1; break; }
                 if CTNF > 0 { CTNF = CTNF - 1; w = w + 1; continue; }
                 w = w + 1;
             }
         }
+        XC_SD = load64(&CMT + CSP * 8 - 8);
+        CSP = CSP - 1;
         return LAST;
     }
-    if first_is(&CMDBUF, "while") == 1 {
-        GI1 = find_seg(0, ns, "do");
-        GI2 = find_seg(0, ns, "done");
-        if (GI1 > 0) && (GI2 > GI1) {
+    if first_is(XB, "while") == 1 {
+        store64(&G4S + XC_SD * 8 - 8, find_seg(0, ns, "do"));
+        store64(&G5S + XC_SD * 8 - 8, find_seg_last(0, ns, "done"));
+        if (load64(&G4S + XC_SD * 8 - 8) > 0) && (load64(&G5S + XC_SD * 8 - 8) > load64(&G4S + XC_SD * 8 - 8)) {
             let guard: i64 = 0;
             while guard < 100000 {
-                run_segs(0, GI1);
+                XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
+                run_segs(0, load64(&G4S + XC_SD * 8 - 8));
                 if LAST != 0 { break; }
-                run_segs(GI1 + 1, GI2);
+                XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
+                exec_body(load64(&G4S + XC_SD * 8 - 8), load64(&G5S + XC_SD * 8 - 8));
                 if BRKF > 0 { BRKF = BRKF - 1; break; }
                 if CTNF > 0 { CTNF = CTNF - 1; guard = guard + 1; continue; }
                 guard = guard + 1;
             }
         }
+        XC_SD = load64(&CMT + CSP * 8 - 8);
+        CSP = CSP - 1;
         return LAST;
     }
+    XC_SD = load64(&CMT + CSP * 8 - 8);
+    CSP = CSP - 1;
     return 0;
 }
 
@@ -950,10 +1093,6 @@ fn dispatch_line(lp: i64) -> i64 {
         k = k + 1;
     }
     store8(&LINE + k, 0);
-    if (first_is(&LINE, "if") == 1) || (first_is(&LINE, "for") == 1) || (first_is(&LINE, "while") == 1) {
-        exec_compound(&LINE);
-        return LAST;
-    }
     # ; 切段（引号感知）→ 复合段合并：管道右侧的 while/for/if 与其 do...done/fi 段
     # 属同一复合语句，不能被 ; 拆开执行（GNU 语义）
     let seg: i64 = &LINE;
@@ -983,36 +1122,50 @@ fn dispatch_line(lp: i64) -> i64 {
             # 复合头段：吞并后续段直到首词为 done/fi（含）
             let gj: i64 = gi + 1;
             let joined: i64 = 0;
-            while gj < sn {
+            DG_DP = 1;
+            DG_E = 0 - 1;
+            DG_K = sn - 1;
+            while DG_K > gi {
+                DG_W = seg_word(SEGS[DG_K]);
+                if (streq(DG_W, "done") == 1) || (streq(DG_W, "fi") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
+                DG_K = DG_K - 1;
+            }
+            while gj <= DG_E {
                 let w2: i64 = seg_word(SEGS[gj]);
+                if (streq(w2, "for") == 1) || (streq(w2, "while") == 1) || (streq(w2, "if") == 1) { DG_DP = DG_DP + 1; }
                 # 用 DLJ 拼接：段间补 "; "
                 if joined == 0 { scopy(&DLJ, SEGS[gi], strlen(SEGS[gi])); joined = 1; }
                 store8(&DLJ + strlen(&DLJ), 59);
                 store8(&DLJ + strlen(&DLJ), 32);
                 scat2(&DLJ, SEGS[gj]);
-                if (streq(w2, "done") == 1) || (streq(w2, "fi") == 1) {
-                    gj = gj + 1;
-                    break;
-                }
+
                 gj = gj + 1;
             }
-            if joined == 1 { exec_compound(&DLJ); }
-            gi = gj;
+            if joined == 1 {
+                exec_compound(&DLJ);
+            }
+            gi = DG_E + 1;
         } else {
             if load8(SEGS[gi]) != 0 {
                 if pipe_compound(SEGS[gi]) == 1 {
                     # 管道右侧复合：吞并后续段直到 done/fi（含），整段交给 run_andor
                     let gj2: i64 = gi + 1;
                     scopy(&DLJ, SEGS[gi], strlen(SEGS[gi]));
-                    while gj2 < sn {
+                    DG_DP = 1;
+                    DG_E = 0 - 1;
+                    DG_K = sn - 1;
+                    while DG_K > gi {
+                        DG_W = seg_word(SEGS[DG_K]);
+                        if (streq(DG_W, "done") == 1) || (streq(DG_W, "fi") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
+                        DG_K = DG_K - 1;
+                    }
+                    while gj2 <= DG_E {
                         let w3: i64 = seg_word(SEGS[gj2]);
+                        if (streq(w3, "for") == 1) || (streq(w3, "while") == 1) || (streq(w3, "if") == 1) { DG_DP = DG_DP + 1; }
                         store8(&DLJ + strlen(&DLJ), 59);
                         store8(&DLJ + strlen(&DLJ), 32);
                         scat2(&DLJ, SEGS[gj2]);
-                        if (streq(w3, "done") == 1) || (streq(w3, "fi") == 1) {
-                            gj2 = gj2 + 1;
-                            break;
-                        }
+
                         gj2 = gj2 + 1;
                     }
                     run_andor(&DLJ);

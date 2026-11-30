@@ -88,7 +88,10 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long streq(long long a, long long b);
 static long long stoi(long long s);
 static long long mo_main();
@@ -96,6 +99,15 @@ static long long mo_main();
 /* ---- /root/motoko-lts/src/cmds/rmdir.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long streq(long long a, long long b) {
@@ -154,7 +166,7 @@ long long i = ((long long)1);
 long long rc = ((long long)0);
 while (i < argc()) {
 if (mo_syscall((long)35,(long)-100,(long)argv(i),(long)512,(long)0,(long)0,(long)0) < 0) {
-emit((long long)((unsigned char*)"rmdir: failed\n"));
+EER((long long)((unsigned char*)"rmdir: failed\n"));
 rc = 1;
 }
 i = i + 1;

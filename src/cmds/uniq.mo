@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitn(n: i64) -> i64 {
     let b: [24] byte;
     let i: i64 = 24;
@@ -47,7 +50,7 @@ fn readall(argc_n: i64, patharg: i64) -> i64 {
     let fd: i64 = 0;
     if patharg != 0 {
         fd = syscall(2, patharg, 0, 0, 0, 0, 0);
-        if fd < 0 { emit("uniq: cannot open\n"); return 0 - 1; }
+        if fd < 0 { EER("uniq: cannot open\n"); return 0 - 1; }
     } else {
         fd = 0;
     }
@@ -77,7 +80,7 @@ fn main() -> i64 {
                     if load8(a + 1) == 117 { opt_u = 1; }
                     else {
                         if load8(a + 1) == 45 { i = i + 1; continue; }  # --
-                        emit("uniq: invalid option\n");
+                        EER("uniq: invalid option\n");
                         return 2;
                     }
                 }

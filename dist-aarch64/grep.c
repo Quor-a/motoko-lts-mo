@@ -88,6 +88,7 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 long long NET_HEAP = ((long long)0);
 unsigned char NET_SA[16];
 long long NET_CODE = ((long long)0);
@@ -126,6 +127,8 @@ long long VEC_ERR = ((long long)0);
 static long long match_ci(long long s, long long slen, long long pat, long long plen, long long ci);
 static long long grep_file(long long fd, long long name, long long pat, long long opt_n, long long opt_c, long long opt_i, long long opt_v, long long opt_q, long long multi);
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long emitn(long long v);
 static long long emitc(long long c);
 static long long mo_main();
@@ -327,6 +330,15 @@ static long long emit(long long s) {
 net_emit((long long)(s));
 return ((long long)(0));
 }
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
 static long long emitn(long long v) {
 net_emitn((long long)(v));
 return ((long long)(0));
@@ -383,7 +395,7 @@ ok = 1;
 }
 }
 if (ok == 0) {
-emit((long long)((unsigned char*)"grep: invalid option\n"));
+EER((long long)((unsigned char*)"grep: invalid option\n"));
 return ((long long)(2));
 }
 j = j + 1;
@@ -402,7 +414,7 @@ first_file = i;
 break;
 }
 if (pat == 0) {
-emit((long long)((unsigned char*)"usage: grep [-n] [-c] [-i] [-v] [-q] STR [file...]\n"));
+EER((long long)((unsigned char*)"usage: grep [-n] [-c] [-i] [-v] [-q] STR [file...]\n"));
 return ((long long)(2));
 }
 long long multi = ((long long)0);
@@ -419,9 +431,9 @@ i = first_file;
 while (i < argc()) {
 long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)argv(i),(long)0,(long)0,(long)0,(long)0));
 if (fd < 0) {
-emit((long long)((unsigned char*)"grep: cannot open "));
-emit((long long)(argv(i)));
-emitc((long long)(10));
+EER((long long)((unsigned char*)"grep: cannot open "));
+EER((long long)(argv(i)));
+EEC((long long)(10));
 i = i + 1;
 continue;
 }

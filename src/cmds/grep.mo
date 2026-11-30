@@ -80,6 +80,9 @@ fn grep_file(fd: i64, name: i64, pat: i64, opt_n: i64, opt_c: i64, opt_i: i64, o
 }
 
 fn emit(s: i64) -> i64 { net_emit(s); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitn(v: i64) -> i64 { net_emitn(v); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 
@@ -106,7 +109,7 @@ fn main() -> i64 {
                 if ok == 0 { if c == 105 { opt_i = 1; ok = 1; } }
                 if ok == 0 { if c == 118 { opt_v = 1; ok = 1; } }
                 if ok == 0 { if c == 113 { opt_q = 1; ok = 1; } }
-                if ok == 0 { emit("grep: invalid option\n"); return 2; }
+                if ok == 0 { EER("grep: invalid option\n"); return 2; }
                 j = j + 1;
             }
             i = i + 1;
@@ -116,7 +119,7 @@ fn main() -> i64 {
         if first_file == 0 { first_file = i; }
         break;
     }
-    if pat == 0 { emit("usage: grep [-n] [-c] [-i] [-v] [-q] STR [file...]\n"); return 2; }
+    if pat == 0 { EER("usage: grep [-n] [-c] [-i] [-v] [-q] STR [file...]\n"); return 2; }
     let multi: i64 = 0;
     if argc() > first_file + 1 { multi = 1; }
     if first_file == 0 {
@@ -129,7 +132,7 @@ fn main() -> i64 {
     while i < argc() {
         let fd: i64 = syscall(2, argv(i), 0, 0, 0, 0, 0);
         if fd < 0 {
-            emit("grep: cannot open "); emit(argv(i)); emitc(10);
+            EER("grep: cannot open "); EER(argv(i)); EEC(10);
             i = i + 1;
             continue;
         }

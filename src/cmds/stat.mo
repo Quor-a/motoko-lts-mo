@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn ntoa(n: i64, buf: i64) -> i64 {
     let i: i64 = 0;
@@ -85,7 +88,7 @@ fn main() -> i64 {
                 i = i + 2;
                 continue;
             }
-            emit("stat: invalid option\n"); return 2;
+            EER("stat: invalid option\n"); return 2;
         }
         break;
     }
@@ -93,7 +96,7 @@ fn main() -> i64 {
         let p: i64 = argv(i);
         let sb: [144] byte;
         let r: i64 = syscall(4, p, &sb, 0, 0, 0, 0);
-        if r != 0 { emit("stat: cannot stat "); emit(p); emitc(10); i = i + 1; continue; }
+        if r != 0 { EER("stat: cannot stat "); EER(p); EEC(10); i = i + 1; continue; }
         let d: i64 = isdir(p);
         # mode：x86-64 @24 / aarch64 @16（u32），按 isdir 消歧
         let m24: i64 = load64(&sb + 24) - (load64(&sb + 24) / 65536) * 65536;

@@ -88,10 +88,13 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 long long HUMAN = ((long long)0);
 long long SUM = ((long long)0);
 long long SUP = ((long long)0);
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long emitc(long long c);
 static long long streq(long long a, long long b);
 static long long ntoa(long long n, long long buf);
@@ -105,6 +108,15 @@ static long long mo_main();
 /* ---- /root/motoko-lts/src/cmds/du.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long emitc(long long c) {
@@ -175,9 +187,9 @@ return ((long long)(load64((unsigned char*)&sb + 48)));
 static long long walk(long long path, long long all, long long total) {
 long long sz = ((long long)fsize((long long)(path)));
 if (sz == 0 - 1) {
-emit((long long)((unsigned char*)"du: cannot stat "));
-emit((long long)(path));
-emitc((long long)(10));
+EER((long long)((unsigned char*)"du: cannot stat "));
+EER((long long)(path));
+EEC((long long)(10));
 return ((long long)(0));
 }
 long long kb = ((long long)(sz + 4095) / 4096 * 4);
@@ -340,7 +352,7 @@ bad = 1;
 }
 }
 if (bad == 1) {
-emit((long long)((unsigned char*)"du: invalid option\n"));
+EER((long long)((unsigned char*)"du: invalid option\n"));
 return ((long long)(2));
 }
 j = j + 1;

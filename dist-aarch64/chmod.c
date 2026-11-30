@@ -88,7 +88,10 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long streq(long long a, long long b);
 static long long stoi(long long s);
 static long long mo_main();
@@ -97,6 +100,15 @@ static long long octal(long long s);
 /* ---- /root/motoko-lts/src/cmds/chmod.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long streq(long long a, long long b) {
@@ -152,12 +164,12 @@ return ((long long)(n));
 }
 static long long mo_main() {
 if (argc() < 3) {
-emit((long long)((unsigned char*)"usage: chmod 755 path\n"));
+EER((long long)((unsigned char*)"usage: chmod 755 path\n"));
 return ((long long)(1));
 }
 long long mode = ((long long)octal((long long)(argv(1))));
 if (mo_syscall((long)53,(long)-100,(long)argv(2),(long)mode,(long)0,(long)0,(long)0) < 0) {
-emit((long long)((unsigned char*)"chmod: failed\n"));
+EER((long long)((unsigned char*)"chmod: failed\n"));
 return ((long long)(1));
 }
 return ((long long)(0));

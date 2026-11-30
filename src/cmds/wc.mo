@@ -6,6 +6,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn ntoa(v: i64, out: i64) -> i64 {
     let d: [24] byte;
@@ -78,7 +81,7 @@ fn main() -> i64 {
                 if c == 119 { wantw = 1; }
                 if c == 99 { wantc = 1; }
                 if c != 108 { if c != 119 { if c != 99 { bad = 1; } } }
-                if bad == 1 { emit("wc: invalid option\n"); return 2; }
+                if bad == 1 { EER("wc: invalid option\n"); return 2; }
                 j = j + 1;
             }
         } else { break; }
@@ -107,7 +110,7 @@ fn main() -> i64 {
         let cur: i64 = syscall(12, 0, 0, 0, 0, 0, 0);
         syscall(12, cur + 4194304, 0, 0, 0, 0, 0);
         let fd: i64 = syscall(2, argv(fi), 0, 0, 0, 0, 0);
-        if fd < 0 { emit("wc: cannot open "); emit(argv(fi)); emitc(10); fi = fi + 1; continue; }
+        if fd < 0 { EER("wc: cannot open "); EER(argv(fi)); EEC(10); fi = fi + 1; continue; }
         let n: i64 = slurp_fd(fd, cur, 4194304);
         syscall(3, fd, 0, 0, 0, 0, 0);
         count(cur, n, resb);

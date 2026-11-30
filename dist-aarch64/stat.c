@@ -88,7 +88,10 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long emitc(long long c);
 static long long ntoa(long long n, long long buf);
 static long long ntooct(long long n, long long buf);
@@ -99,6 +102,15 @@ static long long mo_main();
 /* ---- /root/motoko-lts/src/cmds/stat.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long emitc(long long c) {
@@ -210,7 +222,7 @@ fmt = argv(i + 1);
 i = i + 2;
 continue;
 }
-emit((long long)((unsigned char*)"stat: invalid option\n"));
+EER((long long)((unsigned char*)"stat: invalid option\n"));
 return ((long long)(2));
 }
 break;
@@ -220,9 +232,9 @@ long long p = ((long long)argv(i));
 unsigned char sb[144];
 long long r = ((long long)mo_syscall((long)79,(long)-100,(long)p,(long)(unsigned char*)&sb,(long)0,(long)0,(long)0));
 if (r != 0) {
-emit((long long)((unsigned char*)"stat: cannot stat "));
-emit((long long)(p));
-emitc((long long)(10));
+EER((long long)((unsigned char*)"stat: cannot stat "));
+EER((long long)(p));
+EEC((long long)(10));
 i = i + 1;
 continue;
 }

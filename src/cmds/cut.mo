@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
     while i < 100000 {
@@ -155,7 +158,7 @@ fn main() -> i64 {
         }
         let n: i64 = slurp(path, HBUF, 4194000);
         if n < 0 {
-            emit("cut: "); emit(path); emit(": No such file or directory\n");
+            EER("cut: "); EER(path); EER(": No such file or directory\n");
             rc = 1;
             fi = fi + 1;
             if anyfile == 0 { break; }

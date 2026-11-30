@@ -88,7 +88,10 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long emitc(long long c);
 static long long streq(long long a, long long b);
 static long long ntoa(long long n, long long buf);
@@ -101,6 +104,15 @@ static long long copy(long long s, long long d);
 /* ---- /root/motoko-lts/src/cmds/mktemp.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long emitc(long long c) {
@@ -256,7 +268,7 @@ return ((long long)(0));
 }
 tries = tries + 1;
 }
-emit((long long)((unsigned char*)"mktemp: failed\n"));
+EER((long long)((unsigned char*)"mktemp: failed\n"));
 return ((long long)(1));
 }
 static long long copy(long long s, long long d) {

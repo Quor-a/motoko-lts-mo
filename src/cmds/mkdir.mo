@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
@@ -61,7 +64,7 @@ fn mkdirp(path: i64, mode: i64, parents: i64) -> i64 {
     return 0;
 }
 fn main() -> i64 {
-    if argc() < 2 { emit("usage: mkdir [-p] [-m mode] dir...\n"); return 1; }
+    if argc() < 2 { EER("usage: mkdir [-p] [-m mode] dir...\n"); return 1; }
     let i: i64 = 1;
     let parents: i64 = 0;
     let mode: i64 = 493;   # 0755
@@ -78,12 +81,12 @@ fn main() -> i64 {
                 continue;
             }
             if streq(a, "--") == 1 { started = 1; i = i + 1; continue; }
-            emit("mkdir: unknown option\n");
+            EER("mkdir: unknown option\n");
             return 1;
         }
         started = 1;
         if mkdirp(a, mode, parents) < 0 {
-            emit("mkdir: cannot create "); emit(a); emitc(10);
+            EER("mkdir: cannot create "); EER(a); EEC(10);
             rc = 1;
         }
         i = i + 1;

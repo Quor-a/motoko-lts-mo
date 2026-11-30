@@ -7,6 +7,9 @@
 import "dir.mo";
 
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn scopy(d: ptr, s: ptr, n: i64) -> i64 {
     let i: i64 = 0;
     while i < n { store8(d + i, load8(s + i)); i = i + 1; }
@@ -58,10 +61,10 @@ fn list_dir(path: ptr, ents: i64, ett: i64) -> i64 {
 
 fn cp_file(s: ptr, d: ptr) -> i64 {
     let f: i64 = syscall(2, s, 0, 0, 0, 0, 0);
-    if f < 0 { emit("cp: cannot open "); emit(s); emit("\n"); RC = 1; return 1; }
+    if f < 0 { EER("cp: cannot open "); EER(s); EER("\n"); RC = 1; return 1; }
     let t: i64 = syscall(2, d, 577, 438, 0, 0, 0);
     if t < 0 {
-        emit("cp: cannot open "); emit(d); emit("\n");
+        EER("cp: cannot open "); EER(d); EER("\n");
         syscall(3, f, 0, 0, 0, 0, 0);
         RC = 1;
         return 1;
@@ -70,7 +73,7 @@ fn cp_file(s: ptr, d: ptr) -> i64 {
         let n: i64 = syscall(0, f, CPBUF, 65536, 0, 0, 0);
         if n <= 0 { break; }
         let w: i64 = syscall(1, t, CPBUF, n, 0, 0, 0);
-        if w < n { emit("cp: write error\n"); RC = 1; }
+        if w < n { EER("cp: write error\n"); RC = 1; }
     }
     syscall(3, f, 0, 0, 0, 0, 0);
     syscall(3, t, 0, 0, 0, 0, 0);
@@ -101,7 +104,7 @@ fn cp_dir(s: ptr, d: ptr) -> i64 {
     ETSTK[DEPTH] = hp_alloc(8192);
     ENSTK[DEPTH] = list_dir(SSTK[DEPTH], ESTK[DEPTH], ETSTK[DEPTH]);
     if ENSTK[DEPTH] < 0 {
-        emit("cp: cannot open "); emit(s); emit("\n");
+        EER("cp: cannot open "); EER(s); EER("\n");
         RC = 1;
         DEPTH = DEPTH - 1;
         return 1;
@@ -162,7 +165,7 @@ fn main() -> i64 {
         }
     }
     # 需要 src dst（src 可多个，dst 为目录）
-    if argc() - first < 2 { emit("usage: cp [-r] src... dst\n"); return 1; }
+    if argc() - first < 2 { EER("usage: cp [-r] src... dst\n"); return 1; }
     let dst: ptr = argv(argc() - 1);
     let dstdir: i64 = is_dirp(dst);
     if argc() - first > 2 {
@@ -181,9 +184,9 @@ fn main() -> i64 {
         }
         if is_dirp(s) == 1 {
             if rec == 0 {
-                emit("cp: -r not specified; omitting directory ");
-                emit(s);
-                emit("\n");
+                EER("cp: -r not specified; omitting directory ");
+                EER(s);
+                EER("\n");
                 RC = 1;
             } else {
                 cp_dir(s, &P2);

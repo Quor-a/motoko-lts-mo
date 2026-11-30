@@ -88,7 +88,10 @@ static void eprint_i64(long v){
   if(neg) b[i++]='-';
   while(i){ unsigned char c=b[--i]; mo_syscall(MO_WRITE_,2,(long)&c,1,0,0,0); }
 }
+unsigned char EEB0[2] = {0, 0};
 static long long emit(long long s);
+static long long EER(long long s);
+static long long EEC(long long c);
 static long long emitc(long long c);
 static long long streq(long long a, long long b);
 static long long ntoa(long long n, long long buf);
@@ -100,6 +103,15 @@ static long long mo_main();
 /* ---- /root/motoko-lts/src/cmds/cmp.mo ---- */
 static long long emit(long long s) {
 mo_syscall((long)64,(long)1,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EER(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)strlen(s),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long EEC(long long c) {
+EEB0[0] = c;
+mo_syscall((long)64,(long)2,(long)EEB0,(long)1,(long)0,(long)0,(long)0);
 return ((long long)(0));
 }
 static long long emitc(long long c) {
@@ -217,7 +229,7 @@ unsigned char b2[262144];
 long long n1 = ((long long)slurp((long long)(argv(1)),(long long)((unsigned char*)&b1),(long long)(262100)));
 long long n2 = ((long long)slurp((long long)(argv(2)),(long long)((unsigned char*)&b2),(long long)(262100)));
 if (n1 < 0 || n2 < 0) {
-emit((long long)((unsigned char*)"cmp: cannot open\n"));
+EER((long long)((unsigned char*)"cmp: cannot open\n"));
 return ((long long)(2));
 }
 long long i = ((long long)0);

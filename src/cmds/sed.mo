@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
@@ -18,7 +21,7 @@ fn streq(a: i64, b: i64) -> i64 {
     return 0;
 }
 fn main() -> i64 {
-    if argc() < 3 { emit("sed: usage: sed SCRIPT FILE\n"); return 1; }
+    if argc() < 3 { EER("sed: usage: sed SCRIPT FILE\n"); return 1; }
     let script: i64 = argv(1);
     let sc: [4096] byte;
     let sl: i64 = strlen(script);
@@ -71,7 +74,7 @@ fn main() -> i64 {
     let nl: i64 = strlen(&new);
     # 读文件（0 = stdin 不支持，需文件名）
     let fd: i64 = syscall(2, argv(2), 0, 0, 0, 0, 0);
-    if fd < 0 { emit("sed: cannot open "); emit(argv(2)); emitc(10); return 1; }
+    if fd < 0 { EER("sed: cannot open "); EER(argv(2)); EEC(10); return 1; }
     let buf: [1048576] byte;
     let total: i64 = 0;
     while 1 == 1 {

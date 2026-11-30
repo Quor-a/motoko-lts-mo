@@ -132,3 +132,32 @@ ls 时间为 UTC（chroot 无 TZ）。
 已知如实限制：xargs 无 fork（exec 替换本进程）、不支持 -I/-n/-0；du 用
 st_size 估算（非 st_blocks，稀疏文件偏大）；df 仅 statfs 单位换算；od 仅 -x
 双字节组；sort 整段载入内存。
+
+## 第五轮：清零第四轮已知限制（stderr 化 + 复合嵌套 + read 多变量）
+
+- **错误消息全面 stderr 化**：65 个 coreutils 的错误输出（cannot access/usage/
+  cannot remove/No such 等关键词行）统一改走 EER/EEC（syscall write fd=2），
+  含错误块尾随行修复；stdout 数据流从此干净（管道/重定向不再混入错误文本）
+  - chroot 实测：ls /nonexist 仅 stderr 且 rc=2；rm/cp 错误走 stderr、
+    正常删除/拷贝 stdout 静默
+- **mosh 复合语句嵌套（本轮核心）**：引入层栈架构——XC_SD 嵌套深度、
+  CMT/CSP 真栈（进入保存 XC_SD/退出恢复）、CMDB 8 层命令缓冲、
+  SEGT 8 层×128 段表、G1S..G5S 分组槽（if 用 G1S-G3S，for/while 用 G4S/G5S，
+  避免 body 内复合覆盖外层 do/done 槽）、FWT 扩到 8 层×256 词快照
+  - dispatch_line 合并循环：反扫定位最后一个段首词 done/fi 的闭段
+    （嵌套时第一个 done 是内层的，吞并必须到配对闭段）
+  - exec_body：body 重组后复合走 exec_compound、普通段逐段 dispatch
+  - seg_split 尾挂段注册（闭关键词切分后残留文本段计入 ns）、
+    find done/fi 改反向（取最后一个=最外层配对闭）
+  - 实测全绿：for>if/else、for>for、if>for、for>for>if、while>普通 body、
+    for 嵌套词表快照/恢复、while 每轮 XC_SD 恢复
+- **read 多变量**：read x y z 按空白切词赋值（复用 sh_split 分词，剩余词以空格
+  连接并入最后变量、缺省变量置空）；实现规避两处 moc/mo2x codegen 坑——
+  实参含 load64 嵌套表达式会段错误（实参先存全局标量再传）、函数参数在
+  子调用后失保（read 分支开头快照变量数）；
+  管道右侧子 shell 内 while read x y z 循环实测正确（多行/剩余并入/缺省均与
+  GNU bash 一致）
+- 已知如实限制：复合（if/for/while）与同行其后语句混合（`for..done; echo after`
+  中的 after 段）暂不执行；while 内 if 复合且 if 后同行还有赋值段时该赋值段
+  丢失（可致条件恒真循环）；`2>path` 无空格紧贴形式未拆分（`2> path` 带空格
+  形式正常）；while/for 正常结束返回条件段状态（bash 返回 0）。

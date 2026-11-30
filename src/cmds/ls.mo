@@ -10,6 +10,8 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { store8(HSCR + 24, c); store8(HSCR + 25, 0); syscall(1, 2, HSCR + 24, 1); return 0; }
 fn emitn(n: i64) -> i64 {
     # 有符号十进制（堆 scratch）
     let b: i64 = HSCR;
@@ -199,7 +201,7 @@ fn lsdir(path: i64, header: i64) -> i64 {
     let no: i64 = 0;
     let fd: i64 = syscall(2, path, 0, 0, 0, 0, 0);
     if fd < 0 {
-        emit("ls: cannot access '"); emit(path); emit("': No such file or directory\n");
+        EER("ls: cannot access '"); EER(path); EER("': No such file or directory\n");
         HBUMP = Q;
         return 2;
     }
@@ -313,7 +315,7 @@ fn lsdir(path: i64, header: i64) -> i64 {
                 # lstat
                 let r: i64 = syscall(6, full, sb);
                 if r < 0 {
-                    emit("ls: cannot stat "); emit(full); emitc(10);
+                    EER("ls: cannot stat "); EER(full); EEC(10);
                     rc = 1;
                 } else {
                     let m24: i64 = load64(sb + 24) - (load64(sb + 24) / 65536) * 65536;
@@ -397,7 +399,7 @@ fn lspath(path: i64, header: i64) -> i64 {
     if opt_d == 1 {
         if opt_l == 1 {
             let r: i64 = syscall(6, path, sb);
-            if r < 0 { emit("ls: cannot access '"); emit(path); emit("': No such file or directory\n"); return 1; }
+            if r < 0 { EER("ls: cannot access '"); EER(path); EER("': No such file or directory\n"); return 1; }
             let m24: i64 = load64(sb + 24) - (load64(sb + 24) / 65536) * 65536;
             let m16: i64 = load64(sb + 16) - (load64(sb + 16) / 65536) * 65536;
             let mode: i64 = m24;
@@ -429,12 +431,12 @@ fn lspath(path: i64, header: i64) -> i64 {
     # 普通文件：先确认存在（GNU 对不存在文件报错）
     let probe: i64 = syscall(6, path, HSB);
     if probe < 0 {
-        emit("ls: cannot access '"); emit(path); emit("': No such file or directory\n");
+        EER("ls: cannot access '"); EER(path); EER("': No such file or directory\n");
         return 2;
     }
     if opt_l == 1 {
         let r: i64 = syscall(6, path, sb);
-        if r < 0 { emit("ls: cannot access "); emit(path); emitc(10); return 1; }
+        if r < 0 { EER("ls: cannot access "); EER(path); EEC(10); return 1; }
         let m24: i64 = load64(sb + 24) - (load64(sb + 24) / 65536) * 65536;
         let m16: i64 = load64(sb + 16) - (load64(sb + 16) / 65536) * 65536;
         let mode: i64 = m24;
@@ -492,7 +494,7 @@ fn main() -> i64 {
                     }
                     j = j + 1;
                 }
-                if bad == 1 { emit("ls: invalid option\n"); return 2; }
+                if bad == 1 { EER("ls: invalid option\n"); return 2; }
                 i = i + 1;
                 continue;
             }

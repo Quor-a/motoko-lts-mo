@@ -5,6 +5,9 @@ fn strlen(p: i64) -> i64 {
     return n;
 }
 fn emit(s: i64) -> i64 { syscall(1, 1, s, strlen(s), 0, 0, 0); return 0; }
+var EEB0: [2] byte = 0;
+fn EER(s: i64) -> i64 { syscall(1, 2, s, strlen(s)); return 0; }
+fn EEC(c: i64) -> i64 { EEB0[0] = c; syscall(1, 2, EEB0, 1); return 0; }
 fn emitc(c: i64) -> i64 { let b: [2] byte; store8(&b, c); store8(&b + 1, 0); syscall(1, 1, &b, 1, 0, 0, 0); return 0; }
 fn streq(a: i64, b: i64) -> i64 {
     let i: i64 = 0;
@@ -244,9 +247,9 @@ fn main() -> i64 {
         p = p - 1;
     }
     if load8(selfname + p) == 109 { md5mode = 1; }   # 'm'd5sum
-    if argc() < 2 { emit("usage: <hash>sum FILE\n"); return 1; }
+    if argc() < 2 { EER("usage: <hash>sum FILE\n"); return 1; }
     let fd: i64 = syscall(2, argv(1), 0, 0, 0, 0, 0);
-    if fd < 0 { emit("cannot open\n"); return 1; }
+    if fd < 0 { EER("cannot open\n"); return 1; }
     let buf: [1048576] byte;
     let total: i64 = 0;
     while 1 == 1 {
