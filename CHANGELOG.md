@@ -1,5 +1,31 @@
 # 变更记录
 
+## 第四轮真实使用级测试：stderr 重定向 + 管道右侧复合子 shell + read/break/continue
+
+第四轮 mosh 语法七项测试（for/if-else/$?/2>/>>/dev/null/while read）暴露并修复：
+
+- **2> / 2>> stderr 重定向**（此前缺失）：sh.mo 新增 sh_redirect2（outp/errp 组合，
+  子进程 open(577/1089)+dup2 到 1/2 后 execvp）；mosh run_line 重定向扫描扩
+  red/ered/app/eapp 四游标，> 与 2> 可并用（`ls /root /nonexist > o.txt 2> e.txt`）
+- **管道右侧复合语句**（`cmd | while read l; do ...; done`，此前把右侧当左命令参数）：
+  dispatch_line `;` 切段后复合段合并——首词 while/for/if 的段吞并后续段直到 done/fi，
+  段内含 `| <复合>` 的段同样吞并（word_is 词边界判定，streq 对 "while true" 失效）；
+  右复合以**子 shell** 执行：fork 后 exec 全新 `mosh -c <RB>`（POSIX 语义：变量不回传
+  主进程）；expansion 循环跳过右复合 token 的本进程展开（父进程展开会把未定义变量
+  展开成空，子 shell 自行展开）
+- **read 内建**（此前缺失）：逐字节 read stdin 存变量；EOF 且无内容 rc=1，
+  `while read l` 循环正确退出；**break / continue 内建**：BRKF/CTNF 标志由最近一层
+  循环消费，`while true; do ...; break; done` 正常退出
+- **moc 新坑实证与修复**：局部变量符号跨函数全局唯一（新函数顶层 let 与既有函数同名
+  报 duplicate definition——pipe_compound/seg_word/run_script 局部改全局游标 PC_*/SW_*/RS_*）；
+  vset/vget/run_script 的局部下标在嵌套调用中被破坏（printf PF_AI 同族教训，改全局
+  VG_K/VS_K/RS_I 等）；expansion 循环 skipx 置位后 i 未递增死循环（修复：i=i+1 移出条件块）
+- 已知限制（如实标注）：复合语句嵌套复合（for 体内 if/while）暂不支持；read 仅支持
+  单变量；ls 等 Mo 工具错误消息仍写 stdout（fd 1）而非 stderr
+
+x86 chroot 全套回归绿（scenA rc=7 / ae / scenC / uniq|sort 管道 / for 子 shell /
+2> 组合重定向），双架构重建。
+
 ## 第三轮真实使用级测试：mosh 脚本化 + cp/rm 递归 + 管道/printf/sort 修复
 
 第三轮场景化测试（bash 脚本逐项对照 mosh 执行）暴露并修复：

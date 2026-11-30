@@ -15,6 +15,40 @@ import "dir.mo";
 
 var LAST: i64 = 0;
 var PP: [16] i64 = 0;      # 管道符 token 下标（多级管道）
+var RB: [4096] byte = 0;   # 管道右侧复合段拼接文本
+var CSA: [8] i64 = 0;      # 子 shell argv
+var PC_I: i64 = 0; var PC_J: i64 = 0; var PC_C: i64 = 0; var PC_Q: i64 = 0;  # pipe_compound 游标
+var PX_C: i64 = 0; var PX_R: i64 = 0; var PX_T: i64 = 0; var PX_L: i64 = 0; var PX_P: i64 = 0;  # 管道右复合
+var PF_FDS: [2] i64 = 0;   # 管道右复合 fd
+var SW_I: i64 = 0;         # seg_word 游标
+var RS_N: i64 = 0;         # run_script 读入长度
+var RS_I: i64 = 0; var RS_E: i64 = 0; var RK_K: i64 = 0;  # run_script 游标
+var DLJ: [8192] byte = 0;  # dispatch 复合段合并缓冲
+var SEGS: [32] i64 = 0;    # ; 切段指针表
+var DBG1: [16] byte = 0;
+var VG_K: i64 = 0;   # vget 下标（局部被破坏 → 全局）
+var VS_K: i64 = 0;   # vset 下标
+var VK2: i64 = 0;    # debug 遍历下标
+var RD_J: i64 = 0;   # read 内建游标（局部被破坏 → 全局）
+var RD_G: i64 = 0;   # read 是否读到字节
+var RD_C: i64 = 0;   # read 单字节 syscall 返回
+var BRKF: i64 = 0;   # break 内建 → 最近一层循环消费
+var CTNF: i64 = 0;   # continue 内建
+
+fn scopy(dst: i64, src: i64, n: i64) -> i64 {
+    let i: i64 = 0;
+    while i < n { store8(dst + i, load8(src + i)); i = i + 1; }
+    return 0;
+}
+
+fn scat2(dst: i64, src: i64) -> i64 {
+    let d: i64 = strlen(dst);
+    let s: i64 = 0;
+    while load8(src + s) != 0 { store8(dst + d + s, load8(src + s)); s = s + 1; }
+    store8(dst + d + s, 0);
+    return 0;
+}
+var RB2: [4096] byte = 0;  # read 内建行缓冲
 var TFN: [8] i64 = 0;      # 级间临时文件路径（堆）
 var LINE: [1024] byte = 0;
 var TOKS: [64] i64 = 0;
@@ -29,8 +63,50 @@ fn show_status() -> i64 {
 }
 
 # 内建命令：返回 1 表示已处理，0 表示交给外部程序
+# 词边界比较：t 与 w 前缀相等且 t 的下一字符是分隔符
+fn word_is(t: i64, w: i64) -> i64 {
+    let i: i64 = 0;
+    while load8(w + i) != 0 {
+        if load8(t + i) != load8(w + i) { return 0; }
+        i = i + 1;
+    }
+    let c: i64 = load8(t + i);
+    if (c == 0) || (c == 32) || (c == 59) || (c == 10) || (c == 124) { return 1; }
+    return 0;
+}
+
+# 复合语句关键字判定（词边界安全）
+fn compound_kw(t: i64) -> i64 {
+    if t == 0 { return 0; }
+    if word_is(t, "while") == 1 { return 1; }
+    if word_is(t, "for") == 1 { return 1; }
+    if word_is(t, "if") == 1 { return 1; }
+    if word_is(t, "until") == 1 { return 1; }
+    return 0;
+}
+
 fn builtin(n: i64) -> i64 {
     let a0: i64 = TOKS[0];
+    if streq(a0, "break") == 1 { BRKF = BRKF + 1; LAST = 0; return 1; }
+    if streq(a0, "continue") == 1 { CTNF = CTNF + 1; LAST = 0; return 1; }
+    if streq(a0, "read") == 1 {
+        if n > 1 {
+            RD_J = 0;
+            RD_G = 0;
+            while RD_J < 4095 {
+                RD_C = syscall(0, 0, &RB2 + RD_J, 1, 0, 0, 0);
+                if RD_C <= 0 { break; }
+                RD_G = 1;
+                if load8(&RB2 + RD_J) == 10 { break; }
+                RD_J = RD_J + 1;
+            }
+            store8(&RB2 + RD_J, 0);
+            vset(TOKS[1], &RB2);
+            if (RD_G == 0) && (RD_J == 0) { LAST = 1; return 1; }
+        }
+        LAST = 0;
+        return 1;
+    }
     if streq(a0, "exit") == 1 {
         if n > 1 {
             let code: i64 = dec_num(TOKS[1]);
@@ -158,8 +234,9 @@ fn isname(c: i64) -> i64 {
 }
 
 fn vset(name: i64, val: i64) -> i64 {
-    let k: i64 = 0;
-    while k < 32 {
+    VS_K = 0;
+    while VS_K < 32 {
+        let k: i64 = VS_K;
         let nm: i64 = &VN + k * 64;
         if streq(nm, name) == 1 {
             let v2: i64 = &VV + k * 256;
@@ -169,25 +246,25 @@ fn vset(name: i64, val: i64) -> i64 {
             return 0;
         }
         if load8(nm) == 0 {
-            let i2: i64 = 0;
-            while load8(name + i2) != 0 { store8(nm + i2, load8(name + i2)); i2 = i2 + 1; }
-            store8(nm + i2, 0);
+        let i2: i64 = 0;
+        while load8(name + i2) != 0 { store8(nm + i2, load8(name + i2)); i2 = i2 + 1; }
+        store8(nm + i2, 0);
             let v2: i64 = &VV + k * 256;
             let j2: i64 = 0;
             while load8(val + j2) != 0 { store8(v2 + j2, load8(val + j2)); j2 = j2 + 1; }
             store8(v2 + j2, 0);
             return 0;
         }
-        k = k + 1;
+        VS_K = VS_K + 1;
     }
     return 0 - 1;
 }
 
 fn vget(name: i64) -> i64 {
-    let k: i64 = 0;
-    while k < 32 {
-        if streq(&VN + k * 64, name) == 1 { return &VV + k * 256; }
-        k = k + 1;
+    VG_K = 0;
+    while VG_K < 32 {
+        if streq(&VN + VG_K * 64, name) == 1 { return &VV + VG_K * 256; }
+        VG_K = VG_K + 1;
     }
     # shell 变量表没有 → 回退环境变量（PATH 等继承自 sh_setenv 表）
     return sh_getenv(name);
@@ -576,6 +653,8 @@ fn exec_compound(buf: i64) -> i64 {
             while w < nw {
                 vset(FW[0], FW[w]);
                 run_segs(GI1 + 1, GI2);
+                if BRKF > 0 { BRKF = BRKF - 1; break; }
+                if CTNF > 0 { CTNF = CTNF - 1; w = w + 1; continue; }
                 w = w + 1;
             }
         }
@@ -590,6 +669,8 @@ fn exec_compound(buf: i64) -> i64 {
                 run_segs(0, GI1);
                 if LAST != 0 { break; }
                 run_segs(GI1 + 1, GI2);
+                if BRKF > 0 { BRKF = BRKF - 1; break; }
+                if CTNF > 0 { CTNF = CTNF - 1; guard = guard + 1; continue; }
                 guard = guard + 1;
             }
         }
@@ -672,9 +753,17 @@ fn run_line(seg: i64) -> i64 {
         }
     }
     # 参数展开：$VAR ${VAR} $?
+    # 管道右侧复合 = 子 shell：该段 token 不在本进程展开（父进程展开会把未定义变量展开成空）
     i = 0;
+    let skipx: i64 = 0;
     while i < n {
         let tp: i64 = TOKS[i];
+        if (tp != 0) && (load8(tp) == 124) {
+            if i + 1 < n {
+                if compound_kw(TOKS[i + 1]) == 1 { skipx = 1; }
+            }
+        }
+        if skipx == 0 {
         if tp != 0 {
             let q: i64 = 0;
             let dollar: i64 = 0;
@@ -684,8 +773,9 @@ fn run_line(seg: i64) -> i64 {
             }
             if dollar == 1 { store64(&TOKS + i * 8, expand_tok(tp)); }
         }
+        }
         i = i + 1;
-    }
+        }
 
         # 管道：支持任意级（两级走 pipe，多级走级间临时文件）
         let np: i64 = 0;
@@ -702,6 +792,45 @@ fn run_line(seg: i64) -> i64 {
         if p > 0 {
             if np == 1 {
                 store64(&TOKS + p * 8, 0);
+                # 右侧是复合语句（while/for/if）：左命令 stdout→管道，子进程 stdin←管道执行复合
+                if compound_kw(TOKS[p + 1]) == 1 {
+                    # 管道右侧复合 = 子 shell：fork 后 exec 新 mosh -c 执行复合文本
+                    # （变量本就不回传主进程，POSIX 语义一致）
+                    # 局部游标在深层调用中被破坏（printf 同族坑）→ 全局 PX_*
+                    PX_C = p + 1;
+                    PX_R = 0;
+                    while PX_C < n {
+                        PX_T = TOKS[PX_C];
+                        PX_L = strlen(PX_T);
+                        memcpy(&RB + PX_R, PX_T, PX_L);
+                        PX_R = PX_R + PX_L;
+                        store8(&RB + PX_R, 32);
+                        PX_R = PX_R + 1;
+                        PX_C = PX_C + 1;
+                    }
+                    if PX_R > 0 { store8(&RB + PX_R - 1, 0); } else { store8(&RB, 0); }
+                    PF_FDS[0] = 0;
+                    PF_FDS[1] = 0;
+                    sh_pipe(&PF_FDS);
+                    # 子 shell：exec 全新 mosh -c <RB>
+                    PX_P = sh_fork();
+                    if PX_P == 0 {
+                        sh_close(PF_FDS[1]);
+                        sh_dup2(PF_FDS[0], 0);
+                        sh_close(PF_FDS[0]);
+                        CSA[0] = str_dup("mosh");
+                        CSA[1] = str_dup("-c");
+                        CSA[2] = str_dup(&RB);
+                        CSA[3] = 0;
+                        sh_execvp(&CSA);
+                        sh_exit(127);
+                    }
+                    sh_close(PF_FDS[0]);
+                    sh_run_fds(&TOKS, 0 - 1, PF_FDS[1]);
+                    sh_close(PF_FDS[1]);
+                    LAST = sh_wait(PX_P);
+                    return 0;
+                }
                 let b: i64 = &TOKS;
                 let a2: i64 = &TOKS + (p + 1) * 8;
                 LAST = sh_pipe_exec(b, a2);
@@ -743,19 +872,39 @@ fn run_line(seg: i64) -> i64 {
             return 0;
         }
 
-        # 重定向：> 与 >>
+        # 重定向：> >> 2> 2>>（可并用）
         let red: i64 = 0 - 1;
+        let ered: i64 = 0 - 1;
         let app: i64 = 0;
+        let eapp: i64 = 0;
         i = 0;
         while i < n {
             if streq(TOKS[i], ">") == 1 { red = i; app = 0; }
             if streq(TOKS[i], ">>") == 1 { red = i; app = 1; }
+            if streq(TOKS[i], "2>") == 1 { ered = i; eapp = 0; }
+            if streq(TOKS[i], "2>>") == 1 { ered = i; eapp = 1; }
             i = i + 1;
         }
         if red >= 0 {
             let path: i64 = TOKS[red + 1];
             store64(&TOKS + red * 8, 0);
-            LAST = sh_redirect_out(&TOKS, path, app);
+            if ered >= 0 {
+                # red 与 ered 都有：取两者中靠前的截断 argv（重定向符之后的 token 不属于命令）
+                let first: i64 = red;
+                if ered < first { first = ered; }
+                let opath: i64 = TOKS[red + 1];
+                let epath: i64 = TOKS[ered + 1];
+                store64(&TOKS + first * 8, 0);
+                LAST = sh_redirect2(&TOKS, opath, app, epath, eapp);
+            } else {
+                LAST = sh_redirect_out(&TOKS, path, app);
+            }
+            return 0;
+        }
+        if ered >= 0 {
+            let epath: i64 = TOKS[ered + 1];
+            store64(&TOKS + ered * 8, 0);
+            LAST = sh_redirect2(&TOKS, 0, 0, epath, eapp);
             return 0;
         }
 
@@ -767,6 +916,32 @@ fn run_line(seg: i64) -> i64 {
 }
 
 # 单行分发：复合语句（if/for/while）优先；否则 ; 切段逐段执行
+# 段内含 " | <复合关键词>"：管道右侧是复合语句
+fn pipe_compound(s: i64) -> i64 {
+    PC_I = 0;
+    PC_Q = 0;
+    while load8(s + PC_I) != 0 {
+        PC_C = load8(s + PC_I);
+        if PC_C == 34 { if PC_Q == 0 { PC_Q = 1; } else { PC_Q = 0; } }
+        if PC_C == 39 { if PC_Q == 0 { PC_Q = 2; } else { PC_Q = 0; } }
+        if (PC_Q == 0) && (PC_C == 124) {
+            PC_J = PC_I + 1;
+            while load8(s + PC_J) == 32 { PC_J = PC_J + 1; }
+            if compound_kw(s + PC_J) == 1 { return 1; }
+        }
+        PC_I = PC_I + 1;
+    }
+    return 0;
+}
+
+# 段首词（跳过空格）指针；空段返回 0
+fn seg_word(s: i64) -> i64 {
+    SW_I = 0;
+    while load8(s + SW_I) == 32 { SW_I = SW_I + 1; }
+    if load8(s + SW_I) == 0 { return 0; }
+    return s + SW_I;
+}
+
 fn dispatch_line(lp: i64) -> i64 {
     # 拷入 LINE（TOKS/exec_compound 等全局机制以 &LINE 为工作区）
     let k: i64 = 0;
@@ -779,54 +954,106 @@ fn dispatch_line(lp: i64) -> i64 {
         exec_compound(&LINE);
         return LAST;
     }
+    # ; 切段（引号感知）→ 复合段合并：管道右侧的 while/for/if 与其 do...done/fi 段
+    # 属同一复合语句，不能被 ; 拆开执行（GNU 语义）
     let seg: i64 = &LINE;
     let si: i64 = 0;
     let inq: i64 = 0;
+    let sn: i64 = 0;
     while 1 == 1 {
         let ch: i64 = load8(&LINE + si);
         if ch == 34 { if inq == 0 { inq = 1; } else { inq = 0; } }
         if ch == 39 { if inq == 0 { inq = 2; } else { inq = 0; } }
         if (ch == 59) && (inq == 0) {
             store8(&LINE + si, 0);
-            if load8(seg) != 0 { run_andor(seg); }
+            if sn < 32 { SEGS[sn] = seg; sn = sn + 1; }
             seg = &LINE + si + 1;
         }
         if ch == 0 {
-            if load8(seg) != 0 { run_andor(seg); }
+            if load8(seg) != 0 { if sn < 32 { SEGS[sn] = seg; sn = sn + 1; } }
             break;
         }
         si = si + 1;
+    }
+    # 合并执行
+    let gi: i64 = 0;
+    while gi < sn {
+        let w0: i64 = seg_word(SEGS[gi]);
+        if compound_kw(w0) == 1 {
+            # 复合头段：吞并后续段直到首词为 done/fi（含）
+            let gj: i64 = gi + 1;
+            let joined: i64 = 0;
+            while gj < sn {
+                let w2: i64 = seg_word(SEGS[gj]);
+                # 用 DLJ 拼接：段间补 "; "
+                if joined == 0 { scopy(&DLJ, SEGS[gi], strlen(SEGS[gi])); joined = 1; }
+                store8(&DLJ + strlen(&DLJ), 59);
+                store8(&DLJ + strlen(&DLJ), 32);
+                scat2(&DLJ, SEGS[gj]);
+                if (streq(w2, "done") == 1) || (streq(w2, "fi") == 1) {
+                    gj = gj + 1;
+                    break;
+                }
+                gj = gj + 1;
+            }
+            if joined == 1 { exec_compound(&DLJ); }
+            gi = gj;
+        } else {
+            if load8(SEGS[gi]) != 0 {
+                if pipe_compound(SEGS[gi]) == 1 {
+                    # 管道右侧复合：吞并后续段直到 done/fi（含），整段交给 run_andor
+                    let gj2: i64 = gi + 1;
+                    scopy(&DLJ, SEGS[gi], strlen(SEGS[gi]));
+                    while gj2 < sn {
+                        let w3: i64 = seg_word(SEGS[gj2]);
+                        store8(&DLJ + strlen(&DLJ), 59);
+                        store8(&DLJ + strlen(&DLJ), 32);
+                        scat2(&DLJ, SEGS[gj2]);
+                        if (streq(w3, "done") == 1) || (streq(w3, "fi") == 1) {
+                            gj2 = gj2 + 1;
+                            break;
+                        }
+                        gj2 = gj2 + 1;
+                    }
+                    run_andor(&DLJ);
+                    gi = gj2;
+                } else {
+                    run_andor(SEGS[gi]);
+                    gi = gi + 1;
+                }
+            } else { gi = gi + 1; }
+        }
     }
     return LAST;
 }
 
 # 脚本模式：逐行执行文件，退出码 = 最后一条命令状态
 fn run_script(path: i64) -> i64 {
-    let n: i64 = read_file(path, SBUF, 262144);
-    if n < 0 {
+    RS_N = read_file(path, SBUF, 262144);
+    if RS_N < 0 {
         print("mosh: cannot open ");
         print(path);
         print_nl();
         sh_exit(127);
         return 127;
     }
-    let i: i64 = 0;
-    while i < n {
-        let e: i64 = i;
-        while e < n {
-            if load8(SBUF + e) == 10 { break; }
-            e = e + 1;
+    RS_I = 0;
+    while RS_I < RS_N {
+        RS_E = RS_I;
+        while RS_E < RS_N {
+            if load8(SBUF + RS_E) == 10 { break; }
+            RS_E = RS_E + 1;
         }
-        if e > i {
-            let k: i64 = 0;
-            while k < e - i {
-                store8(&LINE + k, load8(SBUF + i + k));
-                k = k + 1;
+        if RS_E > RS_I {
+            RK_K = 0;
+            while RK_K < RS_E - RS_I {
+                store8(&LINE + RK_K, load8(SBUF + RS_I + RK_K));
+                RK_K = RK_K + 1;
             }
-            store8(&LINE + (e - i), 0);
+            store8(&LINE + (RS_E - RS_I), 0);
             dispatch_line(&LINE);
         }
-        i = e + 1;
+        RS_I = RS_E + 1;
     }
     return LAST;
 }
