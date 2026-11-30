@@ -1,5 +1,21 @@
 # 变更记录
 
+## Ubuntu 命令集对齐②：+16 个纯墨 coreutils（47 个/双架构）
+
+- 新增 src/cmds：wc tr cut tee echo printf readlink realpath mktemp
+  sync dd base64 whoami tty cmp yes（全部 Mo 原生、无 libc、freestanding）
+- chroot 实测：wc/tr/cut/base64/readlink/realpath/mktemp/dd/yes/whoami/tty/cmp/tee/printf/sync 全部行为正确
+- mo2x 号表修复（x86-64 → asm-generic）：
+  - readlink 89 → readlinkat 78（+AT_FDCWD dfd 插入；旧表把 89 错映射为
+    set_tid_address——x86-64 set_tid_address 实为 218，此映射是错的）
+  - sync 162 → 81（参数形态一致直换）
+  - 已有映射核对：getcwd 79→17、gettimeofday 96→169、getuid 102→174 ✓
+- bin/mo2x 由修后的 src/mo2x.mo 重建
+
+已知如实限制：tty 仅探测（不打印真实 pty 路径）；mktemp 种子来自 gettimeofday
+（非加密随机）；dd 不支持 conv= 修饰；realpath 深度限 32 层 symlink。
+
+
 ## v1.1156.0
 - **const fn 分支支持**：体内可用 `if` / `else`（任意嵌套）+ 比较运算符
   `== != < <= > >=`（返回 0/1）。此前 if 块被体扫描静默跳过、只折叠最后

@@ -25,10 +25,11 @@ for f in "$HERE"/src/cmds/*.mo; do
   # 只把「qemu 报段错误/无法执行」(rc>=126 或 139) 算失败
   if command -v "$QEMU" > /dev/null; then
     set +e
-    "$QEMU" "$TARGET/$n" > /dev/null 2>&1
+    # ⏱ 冒烟必须带 timeout：yes/cat 常驻类工具不带超时会永远挂住
+    timeout 5 "$QEMU" "$TARGET/$n" > /dev/null 2>&1
     rc=$?
     set -e
-    if [ "$rc" -lt 126 ]; then run=$((run+1)); else echo "SMOKE_FAIL $n rc=$rc"; fi
+    if [ "$rc" -lt 126 ] || [ "$rc" -eq 124 ]; then run=$((run+1)); else echo "SMOKE_FAIL $n rc=$rc"; fi
   fi
 done
 echo "aarch64 coreutils: $ok 编译 / $run qemu 冒烟通过"
