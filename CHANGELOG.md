@@ -1,5 +1,24 @@
 # 变更记录
 
+## 第十四轮：mpkg 墨语言包（.mo）2.0 重开发（签名+版本策略+构建）
+
+- **Ed25519 签名体系**：mpkg keygen（urandom 私钥+ed_pubkey 公钥）、
+  mpkg key add/list（公钥聚合 $ROOT/etc/mpkg/keys.pub，逐行 64hex）；
+  control 全文（除 Signature 行）为签名对象；install 默认强验签
+  （无签名拒绝 --allow-unsigned 豁免；多公钥任一匹配通过）
+- **mpkg build**：目录 → control 签名 → mo_tar_pack（文件 mode 保留：
+  owner 可执行 → 0755，其余 0644）→ gzip → <Pkg>-<Ver>.mo
+- **版本策略（ver_cmp 数字段/字符段比较）**：同名包已装时——高版本
+  Upgrading、同版本 Reinstalling(覆盖安装)、低版本拒绝（--force 降级）；
+  未装 Installing；db 记录同名先删（防 foo/foobar 前缀误伤的精确行匹配）
+- install 本地文件按后缀分流修复（.mo 分支此前漏判表达式实参错位）；
+  install 参数排除 --force/--allow-unsigned 不再误当包名；lseek 号修正
+  （x86 8 非 101，mo2x a64 号表无 101 曾致转译产物截断）
+- 双架构端到端全绿：x86 host+chroot（签名/覆盖/升级/降级拒/force 降级/
+  无签名拒/豁免/前缀包名共存/apk 回归）+ a64 qemu（签名安装/list）
+- moc/mo2x 坑新增：ed_verify 返回 1=成功；ed25519 需 ed_init（install 路径
+  漏调曾 SEGV）；key add 曾多写 64B NUL 垃圾
+
 ## 第十三轮：认证架构库化（lib/auth.mo）+ su/groups
 
 - **lib/auth.mo 共享认证库**（login/passwd/su 三方共用）：au_verify/au_set_password/

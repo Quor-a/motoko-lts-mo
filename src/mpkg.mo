@@ -15,7 +15,8 @@
 #   依赖解析不做（装 .deb 不检查 Depends）；不执行维护脚本；网络仅 HTTP 明文。
 import "archive.mo";
 import "mpknet.mo";   # 软件源网络能力（纯墨 HTTP GET + DNS）
-import "sha256.mo";   # 原生源安装校验
+import "sha256.mo";
+import "ed25519.mo";  # r14: mo 包 2.0 签名（RFC 8032，367/368 向量验证）   # 原生源安装校验
 import "io.mo";
 import "fs.mo";
 import "dir.mo";
@@ -393,15 +394,7 @@ fn scat2(s: ptr) -> i64 {
 # 从数据库删除 name 的旧记录（升级/重装前调用；调用前 DBB/DBN 已 load）
 fn db_drop(name: ptr) -> i64 {
     let n: i64 = DBN;
-    let key: [128] byte;
-    scpy(&key, "Package: ", 9);
-    scat(&key, name);
-    let i: i64 = 0;
-    let found: i64 = 0 - 1;
-    while i < n {
-        if seq(DBB + i, &key) == 1 { found = i; break; }
-        i = i + 1;
-    }
+    let found: i64 = db_find_entry(name);
     if found < 0 { return 0; }
     let e: i64 = found;
     while e < n {
@@ -854,8 +847,575 @@ fn files_drop(name: ptr) -> i64 {
     FILES_N = n2;
     return 0;
 }
+
+# ================================================================ r14 mo 包 2.0
+# 版本策略（ver_cmp）+ Ed25519 签名（keys.pub 多公钥）+ key 管理 + build
+var SIGHEX: [160] byte = 0;
+var V_MSG: [65536] byte = 0;
+var V_SIG: [64] byte = 0;
+var V_PK: [32] byte = 0;
+var V_SK: [32] byte = 0;
+var V_KEYS: [16384] byte = 0;
+var V_OLDV: [128] byte = 0;
+var V_TMP: [4096] byte = 0;
+var V_TMP2: [4096] byte = 0;
+var V_ALLOW_UN: i64 = 0;
+var V_FORCE: i64 = 0;
+var V_FL: [65536] byte = 0;    # build 文件相对路径区（NUL 分隔）
+var V_FLN: i64 = 0;
+var V_FP: [1024] i64 = 0;      # 指针数组（tar_pack 用）
+var V_FM: [1024] i64 = 0;      # r14: 每文件 mode（420/493）
+var V_FC: i64 = 0;             # r14: build 文件计数
+var V_Q: [16384] byte = 0;     # BFS 目录队列（NUL 分隔，绝对路径）
+var V_QL: i64 = 0;
+var V_HEX: [128] byte = 0;
+
+fn hex2bin(h: i64, out: i64) -> i64 {
+    let n: i64 = strlen(h);
+    let i: i64 = 0;
+    while i * 2 + 1 < n {
+        let c1: i64 = load8(h + i * 2);
+        let c2: i64 = load8(h + i * 2 + 1);
+        let v1: i64 = 0;
+        let v2: i64 = 0;
+        if c1 >= 97 { v1 = c1 - 87; }
+        if c1 < 97 { v1 = c1 - 48; }
+        if c2 >= 97 { v2 = c2 - 87; }
+        if c2 < 97 { v2 = c2 - 48; }
+        store8(out + i, v1 * 16 + v2);
+        i = i + 1;
+    }
+    return i;
+}
+
+fn bin2hex(b: i64, out: i64, n: i64) -> i64 {
+    let i: i64 = 0;
+    while i < n {
+        let v: i64 = load8(b + i) & 255;
+        let hi: i64 = v >> 4;
+        let lo: i64 = v & 15;
+        let c1: i64 = 48;
+        let c2: i64 = 48;
+        if hi > 9 { c1 = hi + 87; }
+        if hi < 10 { c1 = hi + 48; }
+        if lo > 9 { c2 = lo + 87; }
+        if lo < 10 { c2 = lo + 48; }
+        store8(out + i * 2, c1);
+        store8(out + i * 2 + 1, c2);
+        i = i + 1;
+    }
+    store8(out + n * 2, 0);
+    return 0;
+}
+
+# 版本比较：数字段按数值比，字符段按 ASCII 比；-1/0/1
+fn ver_cmp(a: i64, b: i64) -> i64 {
+    let ia: i64 = 0;
+    let ib: i64 = 0;
+    while 1 == 1 {
+        let na: i64 = 0;
+        let nb: i64 = 0;
+        let da: i64 = 0;
+        let db: i64 = 0;
+        while 1 == 1 {
+            let c: i64 = load8(a + ia);
+            if c < 48 { break; }
+            if c > 57 { break; }
+            na = na * 10 + c - 48;
+            da = 1;
+            ia = ia + 1;
+        }
+        while 1 == 1 {
+            let c: i64 = load8(b + ib);
+            if c < 48 { break; }
+            if c > 57 { break; }
+            nb = nb * 10 + c - 48;
+            db = 1;
+            ib = ib + 1;
+        }
+        if da == 1 {
+            if db == 1 {
+                if na != nb {
+                    if na < nb { return 0 - 1; }
+                    return 1;
+                }
+            }
+        }
+        if da == 1 {
+            if db == 0 { return 1; }
+        }
+        if da == 0 {
+            if db == 1 { return 0 - 1; }
+        }
+        if da == 0 {
+            if db == 0 {
+                let ca: i64 = load8(a + ia);
+                let cb: i64 = load8(b + ib);
+                if ca == 0 {
+                    if cb == 0 { return 0; }
+                    return 0 - 1;
+                }
+                if cb == 0 { return 1; }
+                if ca != cb {
+                    if ca < cb { return 0 - 1; }
+                    return 1;
+                }
+                ia = ia + 1;
+                ib = ib + 1;
+            }
+        }
+        # 数字段后跳分隔符 '.'
+        let ca2: i64 = load8(a + ia);
+        if ca2 == 46 { ia = ia + 1; }
+        let cb2: i64 = load8(b + ib);
+        if cb2 == 46 { ib = ib + 1; }
+        # 两边都到头且刚跳过/无分隔 → 若都已 NUL 则相等（上面字符分支已处理 0/0）
+        let ea: i64 = load8(a + ia);
+        let eb: i64 = load8(b + ib);
+        if ea == 0 {
+            if eb == 0 { return 0; }
+        }
+    }
+    return 0;
+}
+
+# 精确条目匹配："Package: <name>\n" 整行匹配（防 foo/foobar 前缀误伤）
+fn db_find_entry(name: i64) -> i64 {
+    let key: [256] byte;
+    scpy(&key, "Package: ", 9);
+    scat(&key, name);
+    let kl: i64 = strlen(&key);
+    let n: i64 = DBN;
+    let i: i64 = 0;
+    let found: i64 = 0 - 1;
+    while i < n {
+        if seq(DBB + i, &key) == 1 {
+            if load8(DBB + i + kl) == 10 { found = i; break; }
+        }
+        i = i + 1;
+    }
+    return found;
+}
+
+# 已装版本查询：0=已装(out 填版本串)  -1=未装
+fn installed_ver(name: i64, out: i64) -> i64 {
+    let n: i64 = db_load();
+    DBN = n;
+    if n < 0 { return 0 - 1; }
+    if n == 0 { return 0 - 1; }
+    let found: i64 = db_find_entry(name);
+    if found < 0 { return 0 - 1; }
+    let j: i64 = found;
+    let vl: i64 = 0 - 1;
+    while j < n {
+        # 条目边界：空行（\n\n）或下一条 Package: 
+        if load8(DBB + j) == 10 {
+            if j + 1 < n {
+                if load8(DBB + j + 1) == 10 { break; }
+            }
+        }
+        if seq(DBB + j, "Package: ") == 1 {
+            if j > found { break; }
+        }
+        if seq(DBB + j, "Version: ") == 1 { vl = j + 9; break; }
+        j = j + 1;
+    }
+    if vl < 0 { return 0 - 1; }
+    let k: i64 = 0;
+    while 1 == 1 {
+        let c: i64 = load8(DBB + vl + k);
+        if c == 10 { break; }
+        if c == 0 { break; }
+        store8(out + k, c);
+        k = k + 1;
+    }
+    store8(out + k, 0);
+    return 0;
+}
+
+# control 去掉 Signature 行（整个 LF 行），结果进 out，返回长度
+fn ctrl_strip_sig(txt: i64, out: i64) -> i64 {
+    let i: i64 = 0;
+    let o: i64 = 0;
+    while 1 == 1 {
+        let c: i64 = load8(txt + i);
+        if c == 0 { break; }
+        if seq(txt + i, "Signature:") == 1 {
+            # 跳到行尾
+            while 1 == 1 {
+                let c2: i64 = load8(txt + i);
+                if c2 == 10 { break; }
+                if c2 == 0 { break; }
+                i = i + 1;
+            }
+            i = i + 1;
+            continue;
+        }
+        store8(out + o, c);
+        o = o + 1;
+        i = i + 1;
+    }
+    store8(out + o, 0);
+    return o;
+}
+
+fn keys_path(out: i64) -> i64 {
+    let rl: i64 = strlen(&ROOT);
+    scpy(out, &ROOT, rl);
+    scpy(out + rl, "/etc/mpkg/keys.pub", 18);
+    return 0;
+}
+
+# 逐行读 keys.pub 公钥（64 hex/行），任一验签通过返回 0，全败 -1
+fn keys_verify(msg: i64, mlen: i64) -> i64 {
+    ed_init();
+    let kp: [512] byte;
+    keys_path(&kp);
+    let kn: i64 = read_file(&kp, &V_KEYS, 16384);
+    if kn <= 0 { return 0 - 1; }
+    let i: i64 = 0;
+    while i < kn {
+        # 一行 hex
+        let l: i64 = 0;
+        while 1 == 1 {
+            if i + l >= kn { break; }
+            let c: i64 = load8(&V_KEYS + i + l);
+            if c == 10 { break; }
+            if c == 13 { break; }
+            if c == 0 { break; }
+            l = l + 1;
+        }
+        if l == 64 {
+            scpy(&V_TMP, &V_KEYS + i, l);
+            hex2bin(&V_TMP, &V_PK);
+            let vr: i64 = ed_verify(&V_PK, msg, mlen, &V_SIG);
+            if vr == 1 { return 0; }
+        }
+        i = i + l + 1;
+    }
+    return 0 - 1;
+}
+
+# mpkg keygen <sk-file> [pk-file]：urandom 32B 私钥 → ed25519 公钥
+fn cmd_keygen() -> i64 {
+    if argc() < 3 { eputs("usage: mpkg keygen <sk-file> [pk-file]\n"); return 2; }
+    let uf: i64 = fopen("/dev/urandom", 0, 0);
+    if uf < 0 { eputs("mpkg: cannot open /dev/urandom\n"); return 1; }
+    let rn: i64 = syscall(0, uf, &V_SK, 32);
+    syscall(3, uf, 0, 0, 0, 0, 0);
+    if rn != 32 { eputs("mpkg: urandom short read\n"); return 1; }
+    ed_init();
+    let pr: i64 = ed_pubkey(&V_SK, &V_PK);
+    if pr != 0 { eputs("mpkg: ed_pubkey failed\n"); return 1; }
+    let skf: i64 = fopen(argv(2), 577, 420);
+    if skf < 0 { eputs("mpkg: cannot write "); eputs(argv(2)); eputs("\n"); return 1; }
+    bin2hex(&V_SK, &V_HEX, 32);
+    fwrite(skf, &V_HEX, 64);
+    fwrite(skf, "\n", 1);
+    fclose(skf);
+    let pkp: [544] byte;
+    if argc() >= 4 {
+        scpy(&pkp, argv(3), strlen(argv(3)));
+    } else {
+        scpy(&pkp, argv(2), strlen(argv(2)));
+        scat(&pkp, ".pub");
+    }
+    let pf: i64 = fopen(&pkp, 577, 420);
+    if pf < 0 { eputs("mpkg: cannot write "); eputs(&pkp); eputs("\n"); return 1; }
+    bin2hex(&V_PK, &V_HEX, 32);
+    fwrite(pf, &V_HEX, 64);
+    fwrite(pf, "\n", 1);
+    fclose(pf);
+    eputs("keypair written: "); eputs(argv(2)); eputs(" + "); eputs(&pkp); eputs("\n");
+    return 0;
+}
+
+# mpkg key add <pk-file>：公钥追加进 $ROOT/etc/mpkg/keys.pub
+fn cmd_key_add() -> i64 {
+    if argc() < 4 { eputs("usage: mpkg key add <pk-file>\n"); return 2; }
+    let n: i64 = read_file(argv(3), &V_TMP, 4096);
+    if n < 64 { eputs("mpkg: bad pubkey file\n"); return 1; }
+    # 第一行（trim）
+    let l: i64 = 0;
+    while 1 == 1 {
+        if l >= n { break; }
+        let c: i64 = load8(&V_TMP + l);
+        if c == 10 { break; }
+        if c == 13 { break; }
+        l = l + 1;
+    }
+    if l != 64 { eputs("mpkg: pubkey must be 64 hex chars (got "); eputs(itoa(l)); eputs(" n="); eputs(itoa(n)); eputs(")\n"); return 1; }
+    scpy(&V_HEX, &V_TMP, l);
+    store8(&V_HEX + l, 0);
+    let kp: [512] byte;
+    keys_path(&kp);
+    mkdir_p_parent(&kp);
+    let fd: i64 = fopen(&kp, 1089, 420);
+    if fd < 0 { eputs("mpkg: cannot open keys.pub\n"); return 1; }
+    syscall(8, fd, 0, 2, 0, 0, 0);   # lseek(fd, 0, SEEK_END=2) 追加
+    fwrite(fd, &V_HEX, 64);
+    fwrite(fd, "\n", 1);
+    fclose(fd);
+    eputs("key added: "); eputs(argv(3)); eputs(" -> "); eputs(&kp); eputs("\n");
+    return 0;
+}
+
+fn cmd_key_list() -> i64 {
+    let kp: [512] byte;
+    keys_path(&kp);
+    let n: i64 = read_file(&kp, &V_KEYS, 16384);
+    if n <= 0 { eputs("no trusted keys in "); eputs(&kp); eputs("\n"); return 0; }
+    let i: i64 = 0;
+    let idx: i64 = 1;
+    while i < n {
+        let l: i64 = 0;
+        while 1 == 1 {
+            if i + l >= n { break; }
+            let c: i64 = load8(&V_KEYS + i + l);
+            if c == 10 { break; }
+            if c == 0 { break; }
+            l = l + 1;
+        }
+        if l > 0 {
+            scpy(&V_TMP, &V_KEYS + i, l);
+            eputs("key ");
+            eputs(itoa(idx));
+            eputs(": ");
+            eputs(&V_TMP);
+            eputs("\n");
+        }
+        i = i + l + 1;
+        idx = idx + 1;
+    }
+    return 0;
+}
+
+# build 文件收集（BFS 队列，避免嵌套目录遍历互踩 d_buf）
+fn build_collect(base: i64) -> i64 {
+    V_QL = strlen(base);
+    scpy(&V_Q, base, V_QL);
+    store8(&V_Q + V_QL, 0);
+    V_QL = V_QL + 1;
+    V_FLN = 0;
+    V_FC = 0;
+    let qp: i64 = 0;
+    while qp < V_QL {
+        let cur: [4096] byte;
+        let cl: i64 = 0;
+        while load8(&V_Q + qp + cl) != 0 {
+            store8(&cur + cl, load8(&V_Q + qp + cl));
+            cl = cl + 1;
+        }
+        store8(&cur + cl, 0);
+        qp = qp + cl + 1;
+        let dr: i64 = dir_open(&cur);
+        if dr < 0 { continue; }
+        let nm: [512] byte;
+        let ty: [1] i64;
+        while 1 == 1 {
+            let got: i64 = dir_next(&nm, &ty);
+            if got == 0 { break; }
+            # 相对路径 = cur + "/" + nm（相对 base）
+            let rel: [4096] byte;
+            # cur 以 base 开头：跳过 base 前缀（含其后的 /）
+            let boff: i64 = strlen(base);
+            if boff > 0 { boff = boff + 1; }   # 跳过 '/'
+            let rl: i64 = cl - boff;
+            if rl < 0 { rl = 0; }
+            let j: i64 = 0;
+            while j < rl {
+                store8(&rel + j, load8(&cur + boff + j));
+                j = j + 1;
+            }
+            if rl > 0 {
+                store8(&rel + rl, 47);
+                rl = rl + 1;
+            }
+            let nl: i64 = strlen(&nm);
+            let k: i64 = 0;
+            while k < nl {
+                store8(&rel + rl + k, load8(&nm + k));
+                k = k + 1;
+            }
+            store8(&rel + rl + nl, 0);
+            if ty[0] == 4 {
+                # 子目录入队（绝对路径）
+                let ap: i64 = 0;
+                let al: i64 = cl;
+                scpy(&V_TMP2, &cur, cl);
+                store8(&V_TMP2 + cl, 47);
+                scpy(&V_TMP2 + cl + 1, &nm, nl);
+                al = cl + 1 + nl;
+                store8(&V_TMP2 + al, 0);
+                scpy(&V_Q + V_QL, &V_TMP2, al + 1);
+                V_QL = V_QL + al + 1;
+            }
+            if ty[0] == 8 {
+                # 文件进列表（相对路径）+ r14 mode（可执行位保留）
+                let fl: i64 = rl + nl;
+                scpy(&V_FL + V_FLN, &rel, fl + 1);
+                # 绝对路径算 mode
+                scpy(&V_TMP2, &cur, cl);
+                store8(&V_TMP2 + cl, 47);
+                scpy(&V_TMP2 + cl + 1, &nm, nl);
+                store8(&V_TMP2 + cl + 1 + nl, 0);
+                let sm: i64 = stat_mode(&V_TMP2);
+                let fm: i64 = 420;
+                let xb: i64 = sm & 64;
+                if xb != 0 { fm = 493; }   # owner 可执行 → 0755
+                store64(&V_FM + V_FC * 8, fm);
+                V_FC = V_FC + 1;
+                V_FLN = V_FLN + fl + 1;
+            }
+        }
+        dir_close();
+    }
+    # 指针数组
+    let n: i64 = 0;
+    let i: i64 = 0;
+    while i < V_FLN {
+        let p: i64 = &V_FL + i;
+        store64(&V_FP + n * 8, p);
+        n = n + 1;
+        i = i + strlen(&V_FL + i) + 1;
+    }
+    return n;
+}
+
+# r14: 带权限的 tar 打包（build 专用；tar_pack 硬编码 0644 会丢可执行位）
+fn mo_tar_pack(out: i64, files: i64, modes: i64, n: i64) -> i64 {
+    let fd: i64 = fopen(out, 577, 420);
+    if fd < 0 { return 0 - 1; }
+    let hdr: [512] byte = 0;
+    let body: [65536] byte = 0;
+    let i: i64 = 0;
+    while i < n {
+        let path: i64 = load64(files + i * 8);
+        let md: i64 = load64(modes + i * 8);
+        let sz: i64 = read_file(path, &body, 65536);
+        if sz < 0 { fclose(fd); return 0 - 2; }
+        let hr: i64 = tar_hdr(&hdr, path, sz, md);
+        fwrite(fd, &hdr, 512);
+        if sz > 0 { fwrite(fd, &body, sz); }
+        let pad: i64 = (512 - (sz & 511)) & 511;
+        if pad > 0 { fwrite(fd, &zeros, pad); }
+        i = i + 1;
+    }
+    let z: i64 = 0;
+    while z < 512 { store8(&hdr + z, 0); z = z + 1; }
+    fwrite(fd, &hdr, 512);
+    fwrite(fd, &hdr, 512);
+    fclose(fd);
+    return 0;
+}
+
+# mpkg build <dir> --key <sk-file>：签名 control → tar → gzip → <Pkg>-<Ver>.mo
+fn cmd_build() -> i64 {
+    # 参数解析：build <dir> --key <sk>
+    let dir: ptr = argv(2);
+    let skf: ptr = "";
+    let i: i64 = 2;
+    while i < argc() {
+        if seq(argv(i), "--key=") == 1 { skf = argv(i) + 6; }
+        i = i + 1;
+    }
+    # dir 与 --key= 分开
+    let di: i64 = 2;
+    while di < argc() {
+        if seq(argv(di), "--key=") == 0 {
+            if di != 2 { dir = argv(di); }
+        }
+        di = di + 1;
+    }
+    if load8(skf) == 0 { eputs("mpkg: build needs --key=<sk-hex-file>\n"); return 2; }
+    # control 路径
+    let cp: [4160] byte;
+    scpy(&cp, dir, strlen(dir));
+    scat(&cp, "/control");
+    let n: i64 = read_file(&cp, CTRLB, 65536);
+    if n <= 0 { eputs("mpkg: missing "); eputs(&cp); eputs("\n"); return 1; }
+    store8(CTRLB + n, 0);
+    ctrl_get(CTRLB, "Package", &PKG);
+    ctrl_get(CTRLB, "Version", &VER);
+    if load8(&PKG) == 0 { eputs("mpkg: control missing Package\n"); return 1; }
+    # 签名（strip 后全文）
+    let ml: i64 = ctrl_strip_sig(CTRLB, &V_MSG);
+    let sn: i64 = read_file(skf, &V_TMP, 4096);
+    if sn < 64 { eputs("mpkg: bad sk file\n"); return 1; }
+    let l: i64 = 0;
+    while 1 == 1 {
+        if l >= sn { break; }
+        let c: i64 = load8(&V_TMP + l);
+        if c == 10 { break; }
+        if c == 13 { break; }
+        l = l + 1;
+    }
+    scpy(&V_HEX, &V_TMP, l);
+    store8(&V_HEX + l, 0);
+    hex2bin(&V_HEX, &V_SK);
+    ed_init();
+    let sr: i64 = ed_sign(&V_SK, &V_MSG, ml, &V_SIG);
+    if sr != 0 { eputs("mpkg: ed_sign failed\n"); return 1; }
+    bin2hex(&V_SIG, &V_HEX, 64);
+    # control 重写：原文 + Signature 行（原已有 Signature 行则先去掉）
+    let ml2: i64 = ctrl_strip_sig(CTRLB, &V_MSG);
+    scpy(&V_TMP2, &V_MSG, ml2);
+    let s2: i64 = ml2;
+    scpy(&V_TMP2 + s2, "Signature: ", 11);
+    s2 = s2 + 11;
+    scpy(&V_TMP2 + s2, &V_HEX, 128);
+    s2 = s2 + 128;
+    store8(&V_TMP2 + s2, 10);
+    s2 = s2 + 1;
+    store8(&V_TMP2 + s2, 0);
+    let cf: i64 = fopen(&cp, 577, 420);
+    if cf < 0 { eputs("mpkg: cannot write control\n"); return 1; }
+    fwrite(cf, &V_TMP2, s2);
+    fclose(cf);
+    # 收集 + tar + gzip
+    let fn_: i64 = build_collect(dir);
+    if fn_ < 2 { eputs("mpkg: build dir too empty\n"); return 1; }
+    scpy(&V_TMP, dir, strlen(dir));
+    let dlen: i64 = strlen(dir);
+    let cr: i64 = syscall(80, dir, 0, 0, 0, 0, 0);   # chdir dir
+    if cr != 0 { eputs("mpkg: chdir failed\n"); return 1; }
+    let tp: i64 = mo_tar_pack("/tmp/mpkg_build.tar", &V_FP, &V_FM, fn_);
+    if tp != 0 { eputs("mpkg: tar_pack failed rc="); eputs(itoa(tp)); eputs(" files="); eputs(itoa(fn_)); eputs("\n"); syscall(80, "/", 0, 0, 0, 0, 0); return 1; }
+    syscall(80, "/", 0, 0, 0, 0, 0);
+    let gz: i64 = gzip_file("/tmp/mpkg_build.tar", "/tmp/mpkg_build.gz");
+    if gz != 0 { eputs("mpkg: gzip failed\n"); return 1; }
+    # 输出名
+    let out: [4160] byte;
+    let on: i64 = strlen(&PKG);
+    scpy(&out, &PKG, on);
+    store8(&out + on, 45);
+    on = on + 1;
+    let vl2: i64 = strlen(&VER);
+    scpy(&out + on, &VER, vl2);
+    on = on + vl2;
+    store8(&out + on, 46);
+    store8(&out + on + 1, 109);
+    store8(&out + on + 2, 111);
+    store8(&out + on + 3, 0);
+    let full: [4300] byte;
+    scpy(&full, "/tmp/", 5);
+    let fl: i64 = 5;
+    let ol: i64 = strlen(&out);
+    scpy(&full + fl, &out, ol);
+    fl = fl + ol;
+    store8(&full + fl, 0);
+    let rr: i64 = syscall(82, "/tmp/mpkg_build.gz", &full, 0, 0, 0, 0);
+    if rr != 0 { eputs("mpkg: rename failed rc="); eputs(itoa(rr)); eputs("\n"); }
+    eputs("built: "); eputs(&out); eputs(" ("); 
+    eputs(itoa(fn_));
+    eputs(" files, signed)\n");
+    return 0;
+}
+
+
 # .mo 原生包：tar(.gz) = ./control + 根相对文件
 fn install_mo(pkg: ptr) -> i64 {
+    net_heapinit();   # r14: ed25519 大数运算需扩池
     FILES_N = 0;
     store8(&FILES, 0);
     let fd: i64 = fopen(pkg, 0, 0);
@@ -888,7 +1448,43 @@ fn install_mo(pkg: ptr) -> i64 {
     ctrl_get(CTRLB, "Version", &VER);
     ctrl_get(CTRLB, "Architecture", &ARCH);
     if load8(&PKG) == 0 { eputs("mpkg: no Package field\n"); return 1; }
-    eputs("Installing "); eputs(&PKG); eputs(" "); eputs(&VER); eputs(" ("); eputs(&ARCH); eputs(")\n");
+    # ---- r14: 签名校验（Ed25519，keys.pub 多公钥）----
+    ctrl_get(CTRLB, "Signature", &SIGHEX);
+    let sl: i64 = strlen(&SIGHEX);
+    if sl != 128 {
+        if V_ALLOW_UN == 1 {
+            eputs("mpkg: WARNING: unsigned package (--allow-unsigned)\n");
+        } else {
+            eputs("mpkg: unsigned package rejected (--allow-unsigned to override)\n"); return 1;
+        }
+    }
+    if sl == 128 {
+        let ml: i64 = ctrl_strip_sig(CTRLB, &V_MSG);
+        hex2bin(&SIGHEX, &V_SIG);
+        let vr: i64 = keys_verify(&V_MSG, ml);
+        if vr != 0 { eputs("mpkg: signature verification FAILED (no trusted key matches)\n"); return 1; }
+        eputs("mpkg: signature OK\n");
+    }
+    # ---- r14: 版本策略（升级/覆盖/降级）----
+    let iv: i64 = installed_ver(&PKG, &V_OLDV);
+    if iv == 0 {
+        let cv: i64 = ver_cmp(&VER, &V_OLDV);
+        if cv > 0 {
+            eputs("Upgrading "); eputs(&PKG); eputs(": "); eputs(&V_OLDV); eputs(" -> "); eputs(&VER); eputs("\n");
+        }
+        if cv == 0 {
+            eputs("Reinstalling (overwriting) "); eputs(&PKG); eputs(" "); eputs(&VER); eputs("\n");
+        }
+        if cv < 0 {
+            if V_FORCE == 0 {
+                eputs("mpkg: installed version "); eputs(&V_OLDV); eputs(" is newer than "); eputs(&VER); eputs(" (--force to downgrade)\n"); return 1;
+            }
+            eputs("Downgrading "); eputs(&PKG); eputs(": "); eputs(&V_OLDV); eputs(" -> "); eputs(&VER); eputs("\n");
+        }
+    }
+    if iv < 0 {
+        eputs("Installing "); eputs(&PKG); eputs(" "); eputs(&VER); eputs(" ("); eputs(&ARCH); eputs(")\n");
+    }
     files_drop("control");
     scpy(&MOVE_SRC, "/tmp/mpkg_mx/", 13);
     move_into_root();
@@ -897,7 +1493,7 @@ fn install_mo(pkg: ptr) -> i64 {
 
 # ---------------------------------------------------------------- main
 fn main() -> i64 {
-    if argc() < 2 { eputs("mpkg (motoko LTS) — deb/apk/mo package manager (multi-source)\nusage: mpkg install <file.deb|file.apk|file.mo|NAME|http://...>\n       mpkg update | available | list | show NAME | remove NAME\n       (install 支持 --root DIR，默认 /tmp/motoko-root)\n"); return 2; }
+    if argc() < 2 { eputs("mpkg (motoko LTS) — deb/apk/mo package manager (multi-source)\nusage: mpkg install <file.deb|file.apk|file.mo|NAME|http://...>\n       mpkg update | available | list | show NAME | remove NAME\n       mpkg keygen <sk-file> | key add <pk-file> | key list\n       mpkg build <dir> --key=<sk-file>   (.mo 包构建：Ed25519 签名)\n       (install: --allow-unsigned 豁免验签, --force 允许降级/覆盖)\n       (install 支持 --root DIR，默认 /tmp/motoko-root)\n"); return 2; }
     # 全局扫描 --root=（install/list/show/remove/update/available 都支持）
     let ai: i64 = 1;
     while ai < argc() {
@@ -905,6 +1501,22 @@ fn main() -> i64 {
         ai = ai + 1;
     }
     let cmd: ptr = argv(1);
+    # r14 flags（install/build 全局）
+    let fi: i64 = 1;
+    while fi < argc() {
+        if seql(argv(fi), "--allow-unsigned", 15) == 1 { V_ALLOW_UN = 1; }
+        if seql(argv(fi), "--force", 7) == 1 { V_FORCE = 1; }
+        fi = fi + 1;
+    }
+    if seql(cmd, "keygen", 6) == 1 { return cmd_keygen(); }
+    if seql(cmd, "build", 5) == 1 { return cmd_build(); }
+    if argc() >= 3 {
+        if seql(cmd, "key", 3) == 1 {
+            if seql(argv(2), "add", 3) == 1 { return cmd_key_add(); }
+            if seql(argv(2), "list", 4) == 1 { return cmd_key_list(); }
+            eputs("usage: mpkg key add <pk-file> | mpkg key list\n"); return 2;
+        }
+    }
     if seq(cmd, "update") == 1 { net_heapinit(); return cmd_update(); }
     if seq(cmd, "available") == 1 { return cmd_available(); }
     if seq(cmd, "install") == 1 {
@@ -912,7 +1524,11 @@ fn main() -> i64 {
         let i: i64 = 2;
         let f: ptr = argv(2);
         while i < argc() {
-            if seq(argv(i), "--root=") == 0 { f = argv(i); }
+            let fl2: i64 = seql(argv(i), "--force", 7);
+            let al2: i64 = seql(argv(i), "--allow-unsigned", 15);
+            if fl2 == 0 { if al2 == 0 {
+                if seq(argv(i), "--root=") == 0 { f = argv(i); }
+            } }
             i = i + 1;
         }
         # 软件源 URL 直装：mpkg install http://host[:port]/path/to/pkg.(deb|apk|mo)
@@ -940,9 +1556,10 @@ fn main() -> i64 {
         let t: [8] byte;
         scpy(&t, f + strlen(f) - 4, 4);
         let isf: i64 = 0;
+        let flen: i64 = strlen(f);
         if seql(&t, ".deb", 4) == 1 { return install_deb(f); }
         if seql(&t, ".apk", 4) == 1 { return install_apk(f); }
-        if seql(f + strlen(f) - 3, ".mo", 3) == 1 { return install_mo(f); }
+        if seql(f + flen - 3, ".mo", 3) == 1 { return install_mo(f); }
         # 原生源按名安装：mpkg install NAME（查索引 → 下载 → 校验 → 安装）
         net_heapinit();
         idx_load();
