@@ -53,9 +53,11 @@ fi
 echo "motoko LTS (dev snapshot)" > "$TARGET/etc/hostname"
 cat > "$TARGET/etc/passwd" <<'EOF'
 root:x:0:0:root:/root:/usr/bin/mosh
+user:x:1000:1000:user:/home/user:/usr/bin/mosh
 EOF
 cat > "$TARGET/etc/group" <<'EOF'
 root:x:0:
+user:x:1000:
 EOF
 printf 'nameserver 8.8.8.8\n' > "$TARGET/etc/resolv.conf"
 

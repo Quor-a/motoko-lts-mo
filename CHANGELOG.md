@@ -1,5 +1,22 @@
 # 变更记录
 
+## 第十三轮：认证架构库化（lib/auth.mo）+ su/groups
+
+- **lib/auth.mo 共享认证库**（login/passwd/su 三方共用）：au_verify/au_set_password/
+  au_shadow_lookup/au_passwd_lookup/au_salt_gen/au_hash_pw/au_shadow_write——
+  login.mo/passwd.mo 瘦身至 ~2.7K 行级；passwd 旧密码校验修复走 au_verify
+- **su 新命令**：root 免密切换；非 root 验目标用户密码；setgid/setuid+chdir+exec shell
+- **groups 新命令**：主组（passwd gid 对应组名）+ /etc/group 成员列表附加组
+- **shadow 写入替换语义修复**（r12 直写版只追加不替换）——au_shadow_write 写
+  /etc/.shadow.new（逐行复制+target 行换新）+ rename(82) 原子覆盖，实测 root/user
+  两行共存、重复设密不残留
+- **passwd 标准格式对齐**：解析支持 7 字段（name:x:uid:gid:GECOS:home:shell，
+  兼容无占位 5 字段）；mkrootfs 脚本补 user 行+user 组
+- **moc/mo2x 坑新增（a64）**：函数参数在跨调用后失保（fd 变 0 假 EOF）——参数
+  先落全局快照；批量 read+跨调用游标（AU_RB/AU_ROFF/AU_RLEN）替代逐字节循环
+- 双架构端到端全绿：x86 chroot（root/user 设密、正/误/交叉密码、su 切换、
+  groups 主组+附加组）+ a64 qemu chroot 同套全绿
+
 ## 第十二轮：用户认证（login/passwd）+ mo2x a64 号表修正（mpkg 段错误根治）
 
 - **login/passwd 认证板块**（src/cmds/login.mo / passwd.mo）：/etc/passwd
