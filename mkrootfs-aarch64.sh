@@ -21,7 +21,7 @@ DEBDIR="${DEBDIR:-/tmp/arm64debs}"
 BBAPK="${BBAPK:-/tmp/busybox-static-1.36.1-r31.apk}"
 
 rm -rf "$TARGET"
-mkdir -p "$TARGET"/{usr/bin,etc,tmp,var/lib/mpkg,proc,sys,dev,root,home,opt/motoko/bin}
+mkdir -p "$TARGET"/{usr/bin,etc,tmp,var/lib/mpkg,proc,sys,dev,root,home,opt/motoko/bin,var/log/svc,run/svc}
 ln -sf usr/bin "$TARGET/bin"
 
 echo "== 交叉编译 Mo coreutils + mpkg + mosh → $TARGET/opt/motoko/bin =="
@@ -33,6 +33,8 @@ for f in "$HERE"/src/cmds/*.mo "$HERE"/src/mpkg.mo "$HERE"/src/mosh.mo; do
   ok=$((ok+1))
 done
 find "$TARGET/opt/motoko/bin" -name '*.c' -delete
+# mosh 双处同步（第六轮铁律：/opt/motoko/bin 与 /usr/bin md5 一致）
+[ -f "$TARGET/opt/motoko/bin/mosh" ] && cp "$TARGET/opt/motoko/bin/mosh" "$TARGET/usr/bin/mosh"
 echo "Mo 组件: $ok"
 
 # hashsum 一源双名
@@ -124,10 +126,27 @@ mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev 2>/dev/null || mdev -s
 mkdir -p /dev/pts
 mount -t devpts devpts /dev/pts 2>/dev/null
-mkdir -p /tmp /run
+mkdir -p /tmp /run /run/svc /var/log/svc /var/log
+echo "motoko LTS: starting services (svcctl)"
+/opt/motoko/bin/svcctl boot
+/opt/motoko/bin/svcctl daemon &
 echo "motoko LTS: rcS done"
 EOF
 chmod +x "$TARGET/etc/init.d/rcS"
+
+# svcctl 服务声明（第七轮：服务管理+系统底座）
+mkdir -p "$TARGET/etc/svc"
+cat > "$TARGET/etc/svc/syslog.conf" <<'EOF'
+# 系统日志守护（RFC3164 UDP 514 -> /var/log/messages）
+exec: /opt/motoko/bin/mosyslogd
+order: 1
+EOF
+cat > "$TARGET/etc/svc/net.conf" <<'EOF'
+# 示例服务（演示依赖拓扑与 respawn；按需增删 .conf）
+exec: /opt/motoko/bin/svc-demo net
+after: syslog
+respawn: 1
+EOF
 cat > "$TARGET/etc/fstab" <<'EOF'
 proc    /proc   proc    defaults        0 0
 sysfs   /sys    sysfs   defaults        0 0

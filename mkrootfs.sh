@@ -59,4 +59,32 @@ root:x:0:
 EOF
 printf 'nameserver 8.8.8.8\n' > "$TARGET/etc/resolv.conf"
 
+# 5) init 体系（inittab + rcS + svcctl 服务管理，第七轮）
+mkdir -p "$TARGET/etc/init.d" "$TARGET/etc/svc" "$TARGET/run/svc" "$TARGET/var/log/svc"
+cat > "$TARGET/etc/inittab" <<'EOF'
+::sysinit:/etc/init.d/rcS
+::respawn:/usr/bin/mosh
+::ctrlaltdel:/usr/bin/sync
+EOF
+cat > "$TARGET/etc/init.d/rcS" <<'EOF'
+#!/bin/sh
+mkdir -p /tmp /run /run/svc /var/log/svc /var/log
+echo "motoko LTS: starting services (svcctl)"
+/usr/bin/svcctl boot
+/usr/bin/svcctl daemon &
+echo "motoko LTS: rcS done"
+EOF
+chmod +x "$TARGET/etc/init.d/rcS"
+cat > "$TARGET/etc/svc/syslog.conf" <<'EOF'
+# 系统日志守护（RFC3164 UDP 514 -> /var/log/messages）
+exec: /usr/bin/mosyslogd
+order: 1
+EOF
+cat > "$TARGET/etc/svc/net.conf" <<'EOF'
+# 示例服务（演示依赖拓扑与 respawn；按需增删 .conf）
+exec: /usr/bin/svc-demo net
+after: syslog
+respawn: 1
+EOF
+
 echo "== rootfs 完成: $TARGET =="

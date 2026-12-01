@@ -4,5 +4,8 @@ mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev 2>/dev/null || mdev -s
 mkdir -p /dev/pts
 mount -t devpts devpts /dev/pts 2>/dev/null
-mkdir -p /tmp /run
+mkdir -p /tmp /run /run/svc /var/log/svc /var/log
+echo "motoko LTS: starting services (svcctl)"
+/opt/motoko/bin/svcctl boot
+/opt/motoko/bin/svcctl daemon &
 echo "motoko LTS: rcS done"

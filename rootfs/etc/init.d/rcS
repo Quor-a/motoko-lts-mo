@@ -1,0 +1,6 @@
+#!/bin/sh
+mkdir -p /tmp /run /run/svc /var/log/svc /var/log
+echo "motoko LTS: starting services (svcctl)"
+/usr/bin/svcctl boot
+/usr/bin/svcctl daemon &
+echo "motoko LTS: rcS done"

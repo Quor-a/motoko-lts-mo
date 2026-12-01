@@ -1,0 +1,3 @@
+::sysinit:/etc/init.d/rcS
+::respawn:/usr/bin/mosh
+::ctrlaltdel:/usr/bin/sync
