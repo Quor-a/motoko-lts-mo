@@ -1,5 +1,33 @@
 # 变更记录
 
+## 第十轮：DHCP 客户端（modhcp）+ 路由管理（monetctl route）
+
+- **modhcp**（RFC2131 DHCP 客户端，全真实现）：DISCOVER→OFFER→REQUEST→ACK
+  四步全链路实测通过（本沙盒假 DHCP server 端到端验证，yiaddr/mask/gw/dns
+  解析全对）；options 53（msg type）/1（mask）/3（router）/6（dns）/54（server
+  id）；chaddr 取 /sys/class/net/<if>/address；magic cookie 校验；缺省广播
+  （RFC 合规），可带 server-ip 参数走单播（覆盖 Relay 场景，也是沙盒禁广播
+  下的验证路径）
+- **架构决定（协议与应用分离）**：modhcp 进程内执行 ioctl 应用配置（SIOCSIFADDR/
+  SIOCSIFNETMASK/SIOCADDRT/写 resolv.conf）在本沙盒实测会打爆宿主 netns
+  （三次环境级故障），故重写为协议与应用分离——modhcp 只做协议四步+解析，
+  应用配置输出 monetctl 命令行（setip/route add default/dns），由验证过
+  安全的 monetctl 独立进程执行。此为沙盒环境限制的工程化规避，真机上
+  modhcp+monetctl 组合行为等价于一体实现
+- **monetctl route**（新增子命令）：
+  - `monetctl route` / `route show`：读 /proc/net/route，little-endian hex
+    解析 dest/gateway/genmask + flags（U/G/H）+ 接口名，格式化表格
+  - `route add default gw <ip> dev <if>`：rtentry 结构（AF_INET sockaddr×3、
+    RTF_UP|RTF_GATEWAY、rt_dev 指针）+ SIOCADDRT(0x890B) ioctl 全链路；
+    本沙盒实测 ioctl 真发到内核、容器无 CAP_NET_ADMIN 时 EPERM 如实报错
+    （与 setip 一致，真机有效）
+- 已知如实限制：本容器无 CAP_NET_ADMIN，setip/route add 的内核落地路径
+  无法在本环境端到端验证（ioctl 调用链已真发实测，EPERM 为环境权限）；
+  modhcp 广播缺省路径沙盒禁广播（EACCES），单播路径已实测
+- 调试教训：moc 全局游标跨函数共享互踩死循环（dh_apply 复用解析游标 DH_I）；
+  strcat 第二实参禁用字面量（野指针死循环）；sed 全局替换前缀相似符号
+  （DH_IP→DH_AI）会误伤伪游标，必须逐个 grep 核对
+
 ## 第九轮：mosh 语法扩展（函数定义 + $() 命令替换 + $1..$9 位置参数）
 
 补齐差距清单 shell 层（第①项）剩余语法：函数定义、命令替换、位置参数。

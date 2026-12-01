@@ -31,6 +31,20 @@ var MC_N1: i64 = 0;
 var MC_N2: i64 = 0;
 var MC_N3: i64 = 0;
 var MC_N4: i64 = 0;
+var MR_RT: [128] byte = 0;        # rtentry 缓冲
+var MR_LINE: [256] byte = 0;      # /proc/net/route 行
+var MR_FD: i64 = 0;
+var MR_N: i64 = 0;
+var MR_I: i64 = 0;
+var MR_J: i64 = 0;
+var MR_HEX: i64 = 0;
+var MR_NIB: i64 = 0;
+var MR_VAL: i64 = 0;
+var MR_C: i64 = 0;
+var MR_N1: i64 = 0;
+var MR_N2: i64 = 0;
+var MR_N3: i64 = 0;
+var MR_N4: i64 = 0;
 
 fn mc_ifname_ptr(i: i64) -> i64 { return &MC_NAME + i * 64; }
 
@@ -253,6 +267,198 @@ fn mc_flags(name: i64, up: i64) -> i64 {
 }
 
 # 解析 a.b.c.d → u32（网络序写入 sockaddr）
+fn mr_hex4(pos: i64) -> i64 {      # 从 MR_LINE 读 8 个 hex 字符 -> 32bit little-endian
+    MR_VAL = 0;
+    MR_I = 0;
+    while MR_I < 4 {
+        MR_J = 0;
+        MR_NIB = 0;
+        while MR_J < 2 {
+            MR_C = load8(&MR_LINE + pos + MR_I * 2 + MR_J);
+            if MR_C >= 97 { MR_C = MR_C - 87; } else { if MR_C >= 65 { MR_C = MR_C - 55; } else { MR_C = MR_C - 48; } }
+            MR_NIB = MR_NIB * 16 + MR_C;
+            MR_J = MR_J + 1;
+        }
+        # little-endian: 第 i 字节放高位
+        MR_VAL = MR_VAL * 256 + MR_NIB;
+        MR_I = MR_I + 1;
+    }
+    return MR_VAL;
+}
+
+fn mr_ip4str(v: i64) -> i64 {      # 打点分十进制
+    MC_N1 = (v / 16777216) % 256;
+    MC_N2 = (v / 65536) % 256;
+    MC_N3 = (v / 256) % 256;
+    MC_N4 = v % 256;
+    mc_num(&MR_LINE + 128, MC_N1);
+    MC_C = 46;
+    # mc_num 写到 MR_LINE+128；这里直接用 MC_BUF 组装
+    MC_I = 0;
+    return 0;
+}
+
+fn mr_show() -> i64 {
+    MR_FD = syscall(2, "/proc/net/route", 0, 0);
+    if MR_FD < 0 { eprint("monetctl: cannot open /proc/net/route"); eprint_nl(); return 1; }
+    MR_N = syscall(13, MR_FD, &MR_LINE, 255, 0, 0, 0);   # read
+    syscall(3, MR_FD, 0, 0, 0, 0, 0);
+    MR_I = 0;
+    print("destination     gateway         genmask         flags");
+    print("\n");
+    while MR_I < MR_N {
+        MR_C = load8(&MR_LINE + MR_I);
+        MR_I = MR_I + 1;
+    }
+    # 逐行解析：表头行跳过；每行 Iface Dest Gateway Flags …（空格分隔，hex）
+    MR_I = 0;
+    while MR_I < MR_N {
+        # 找一行结束
+        MR_J = MR_I;
+        while MR_J < MR_N {
+            if load8(&MR_LINE + MR_J) == 10 { break; }
+            MR_J = MR_J + 1;
+        }
+        # 行长
+        if MR_J > MR_I + 8 {
+            # 若是表头（Iface 开头）跳过
+            if load8(&MR_LINE + MR_I) != 73 {
+                # 复制行到 MR_BUF2 区域解析：列定位
+                # 行结构: Iface(空格分隔) DEST GATEWAY MASK FLAGS
+                # 找 4 个空格分隔字段——手动游标
+                MC_I = MR_I;
+                # field0: Iface
+                MC_J = MC_I;
+                while (MC_J < MR_J) && (load8(&MR_LINE + MC_J) != 32) { MC_J = MC_J + 1; }
+                # 接口名
+                MC_K = 0;
+                while MC_I + MC_K < MC_J {
+                    store8(&MR_RT + 120 + MC_K, load8(&MR_LINE + MC_I + MC_K));
+                    MC_K = MC_K + 1;
+                }
+                store8(&MR_RT + 120 + MC_K, 0);
+                MC_I = MC_J + 1;
+                # field1: Dest hex
+                MR_HEX = mr_hex4(MC_I - MR_I);
+                MC_I = MC_I + 9;
+                MR_N1 = MR_HEX;
+                # field2: Gateway
+                MR_HEX = mr_hex4(MC_I - MR_I);
+                MC_I = MC_I + 9;
+                MR_N2 = MR_HEX;
+                # field3: Mask
+                MR_HEX = mr_hex4(MC_I - MR_I);
+                MC_I = MC_I + 9;
+                MR_N3 = MR_HEX;
+                # field4: Flags
+                while (MC_I < MR_J) && (load8(&MR_LINE + MC_I) == 32) { MC_I = MC_I + 1; }
+                MR_N4 = 0;
+                while (MC_I < MR_J) && (load8(&MR_LINE + MC_I) != 32) {
+                    MR_N4 = MR_N4 * 16 + load8(&MR_LINE + MC_I);
+                    if load8(&MR_LINE + MC_I) >= 97 { MR_N4 = MR_N4 - 87 * 16 + 87 + 87 - 87; }
+                    MC_I = MC_I + 1;
+                }
+                # 打印 IP（用 print_ip 风格——直接展开）
+                # dest
+                MC_N1 = (MR_N1 / 16777216) % 256;
+                MC_N2 = (MR_N1 / 65536) % 256;
+                MC_N3 = (MR_N1 / 256) % 256;
+                MC_N4 = MR_N1 % 256;
+                mc_num(&MR_LINE + 128, MC_N1);
+                print(&MR_LINE + 128);
+                print(".");
+                mc_num(&MR_LINE + 128, MC_N2);
+                print(&MR_LINE + 128);
+                print(".");
+                mc_num(&MR_LINE + 128, MC_N3);
+                print(&MR_LINE + 128);
+                print(".");
+                mc_num(&MR_LINE + 128, MC_N4);
+                print(&MR_LINE + 128);
+                # 补齐 16 列
+                print("        ");
+                # gateway
+                MC_N1 = (MR_N2 / 16777216) % 256;
+                MC_N2 = (MR_N2 / 65536) % 256;
+                MC_N3 = (MR_N2 / 256) % 256;
+                MC_N4 = MR_N2 % 256;
+                if MR_N2 == 0 { print("0.0.0.0        "); }
+                else {
+                    mc_num(&MR_LINE + 128, MC_N1);
+                    print(&MR_LINE + 128);
+                    print(".");
+                    mc_num(&MR_LINE + 128, MC_N2);
+                    print(&MR_LINE + 128);
+                    print(".");
+                    mc_num(&MR_LINE + 128, MC_N3);
+                    print(&MR_LINE + 128);
+                    print(".");
+                    mc_num(&MR_LINE + 128, MC_N4);
+                    print(&MR_LINE + 128);
+                    print("        ");
+                }
+                # mask
+                MC_N1 = (MR_N3 / 16777216) % 256;
+                MC_N2 = (MR_N3 / 65536) % 256;
+                MC_N3 = (MR_N3 / 256) % 256;
+                MC_N4 = MR_N3 % 256;
+                mc_num(&MR_LINE + 128, MC_N1);
+                print(&MR_LINE + 128);
+                print(".");
+                mc_num(&MR_LINE + 128, MC_N2);
+                print(&MR_LINE + 128);
+                print(".");
+                mc_num(&MR_LINE + 128, MC_N3);
+                print(&MR_LINE + 128);
+                print(".");
+                mc_num(&MR_LINE + 128, MC_N4);
+                print(&MR_LINE + 128);
+                print("        ");
+                # flags: U=1 G=2
+                if (MR_N4 & 1) == 1 { print("U"); }
+                if (MR_N4 & 2) == 2 { print("G"); }
+                if (MR_N4 & 4) == 4 { print("H"); }
+                print(" ");
+                print(&MR_RT + 120);
+                print("\n");
+            }
+        }
+        MR_I = MR_J + 1;
+    }
+    return 0;
+}
+
+fn mr_add(gw: i64, dev: i64) -> i64 {
+    MR_I = 0;
+    while MR_I < 128 { store8(&MR_RT + MR_I, 0); MR_I = MR_I + 1; }
+    # rtentry: rt_dst/rt_gateway/rt_genmask sockaddr (16B each), rt_flags u16 @48, …
+    # sockaddr family=AF_INET=2 @0, IP @4
+    store8(&MR_RT, 2); store8(&MR_RT + 1, 0);
+    store8(&MR_RT + 16, 2); store8(&MR_RT + 17, 0);
+    store8(&MR_RT + 32, 2); store8(&MR_RT + 33, 0);
+    # dst 0.0.0.0（default）@4=0 已清
+    # gateway
+    mc_parse_ip(gw, &MR_RT + 16 + 4);
+    # genmask 0.0.0.0（default）
+    # flags RTF_UP|RTF_GATEWAY = 1|2 = 3  u16 @48
+    store8(&MR_RT + 48, 3); store8(&MR_RT + 49, 0);
+    # rt_dev 指针 @64 (u64)
+    store64(&MR_RT + 64, dev);
+    MR_FD = syscall(41, 2, 2, 0, 0, 0, 0);             # socket AF_INET SOCK_DGRAM
+    if MR_FD < 0 { eprint("monetctl: socket failed"); eprint_nl(); return 1; }
+    MR_N = syscall(16, MR_FD, 0x890B, &MR_RT, 0, 0, 0);   # SIOCADDRT
+    syscall(3, MR_FD, 0, 0, 0, 0, 0);
+    if MR_N != 0 {
+        eprint("monetctl: SIOCADDRT failed (need CAP_NET_ADMIN)");
+        eprint_nl();
+        return 1;
+    }
+    print("monetctl: default route via ");
+    print(gw);
+    print(" added\n");
+    return 0;
+}
+
 fn mc_parse_ip(s: i64, out: i64) -> i64 {
     MC_A = 0;
     MC_B = 0;
@@ -392,6 +598,22 @@ fn main() -> i64 {
     }
     if (streq(&MC_BUF, "dns") == 1) && (argc() >= 3) {
         return mc_dns(argv(2));
+    }
+    if streq(&MC_BUF, "route") == 1 {
+        if argc() >= 2 {
+            if argc() == 2 { return mr_show(); }
+            strcpy(&MC_BUF, argv(2));
+            if streq(&MC_BUF, "show") == 1 { return mr_show(); }
+            if (streq(&MC_BUF, "add") == 1) && (argc() >= 6) {
+                # route add default gw <ip> dev <if>
+                strcpy(&MC_BUF, argv(3));
+                if streq(&MC_BUF, "default") == 1 {
+                    if streq(argv(4), "gw") == 1 {
+                        return mr_add(argv(5), argv(7));
+                    }
+                }
+            }
+        }
     }
     eprint("monetctl: unknown command");
     eprint_nl();

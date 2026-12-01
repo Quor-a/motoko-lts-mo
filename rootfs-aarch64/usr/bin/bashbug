@@ -29,9 +29,9 @@
 MACHINE="aarch64"
 OS="linux-gnu"
 CC="gcc"
-CFLAGS="-g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -mbranch-protection=standard -Wall"
+CFLAGS="-g -O2 -Werror=implicit-function-declaration -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -mbranch-protection=standard -Wall -std=gnu17"
 RELEASE="5.2"
-PATCHLEVEL="21"
+PATCHLEVEL="37"
 RELSTATUS="release"
 MACHTYPE="aarch64-unknown-linux-gnu"
 
