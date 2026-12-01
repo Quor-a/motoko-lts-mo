@@ -114,6 +114,23 @@ long long VG_K = ((long long)0);
 long long VS_K = ((long long)0);
 long long VK2 = ((long long)0);
 long long RD_J = ((long long)0);
+long long EF_K = ((long long)0);
+long long EF_W = ((long long)0);
+long long IF_TL = ((long long)0);
+long long R6_TP = ((long long)0);
+long long R6_C0 = ((long long)0);
+long long R6_C1 = ((long long)0);
+long long R6_C2 = ((long long)0);
+long long R6_C3 = ((long long)0);
+long long R6_PP = ((long long)0);
+long long R6_CUT = ((long long)0);
+long long R6_MM = ((long long)0);
+long long R6_FM = ((long long)0);
+long long R6_J = ((long long)0);
+long long R6_PN = ((long long)0);
+unsigned char R6_PB[2048] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+unsigned char R6_SN[2] = {10, 10};
+unsigned char R6_SP[2] = {32, 32};
 long long RD_G = ((long long)0);
 long long RD_C = ((long long)0);
 long long RMI_K = ((long long)0);
@@ -270,6 +287,7 @@ static long long find_seg(long long a, long long b, long long w);
 static long long has_word(long long buf, long long w);
 static long long skipsp(long long p);
 static long long seg_split(long long buf);
+static long long exec_after(long long a, long long b);
 static long long exec_body(long long a, long long b);
 static long long join_segs(long long a, long long b);
 static long long run_segs(long long a, long long b);
@@ -1156,6 +1174,21 @@ n = n + 1;
 }
 return ((long long)(n));
 }
+static long long exec_after(long long a, long long b) {
+EF_K = a + 1;
+while (EF_K < b) {
+EF_W = seg_word((long long)(SEGT[mo_oob(XC_SD * 128 - 128 + EF_K,1024)]));
+if ((load8(EF_W) == 102) && (load8(EF_W + 1) == 105) && (load8(EF_W + 2) == 0)) {
+break;
+}
+if ((load8(EF_W) == 100) && (load8(EF_W + 1) == 111) && (load8(EF_W + 2) == 110) && (load8(EF_W + 3) == 101)) {
+break;
+}
+dispatch_line((long long)(SEGT[mo_oob(XC_SD * 128 - 128 + EF_K,1024)]));
+EF_K = EF_K + 1;
+}
+return ((long long)(0));
+}
 static long long exec_body(long long a, long long b) {
 EB_A = a;
 EB_B = b;
@@ -1313,9 +1346,9 @@ store64((unsigned char*)&G1S + XC_SD * 8 - 8,find_seg((long long)(0),(long long)
 store64((unsigned char*)&G2S + XC_SD * 8 - 8,find_seg((long long)(0),(long long)(ns),(long long)((unsigned char*)"else")));
 store64((unsigned char*)&G3S + XC_SD * 8 - 8,find_seg_last((long long)(0),(long long)(ns),(long long)((unsigned char*)"fi")));
 if ((load64((unsigned char*)&G1S + XC_SD * 8 - 8) > 0) && (load64((unsigned char*)&G3S + XC_SD * 8 - 8) > load64((unsigned char*)&G1S + XC_SD * 8 - 8))) {
+IF_TL = load64((unsigned char*)&G3S + XC_SD * 8 - 8);
 run_segs((long long)(0),(long long)(load64((unsigned char*)&G1S + XC_SD * 8 - 8)));
 if (LAST == 0) {
-store64((unsigned char*)&G3S + XC_SD * 8 - 8,load64((unsigned char*)&G3S + XC_SD * 8 - 8));
 if (load64((unsigned char*)&G2S + XC_SD * 8 - 8) > load64((unsigned char*)&G1S + XC_SD * 8 - 8)) {
 store64((unsigned char*)&G3S + XC_SD * 8 - 8,load64((unsigned char*)&G2S + XC_SD * 8 - 8));
 }
@@ -1326,7 +1359,13 @@ if (load64((unsigned char*)&G2S + XC_SD * 8 - 8) > load64((unsigned char*)&G1S +
 XC_SD = load64((unsigned char*)&CMT + CSP * 8 - 8) + 1;
 exec_body((long long)(load64((unsigned char*)&G2S + XC_SD * 8 - 8)),(long long)(load64((unsigned char*)&G3S + XC_SD * 8 - 8)));
 }
+if (load64((unsigned char*)&G2S + XC_SD * 8 - 8) <= load64((unsigned char*)&G1S + XC_SD * 8 - 8)) {
+LAST = 0;
 }
+}
+}
+if (IF_TL + 1 < ns) {
+exec_after((long long)(IF_TL),(long long)(ns));
 }
 XC_SD = load64((unsigned char*)&CMT + CSP * 8 - 8);
 CSP = CSP - 1;
@@ -1360,6 +1399,7 @@ continue;
 w = w + 1;
 }
 }
+LAST = 0;
 XC_SD = load64((unsigned char*)&CMT + CSP * 8 - 8);
 CSP = CSP - 1;
 return ((long long)(LAST));
@@ -1389,6 +1429,7 @@ continue;
 guard = guard + 1;
 }
 }
+LAST = 0;
 XC_SD = load64((unsigned char*)&CMT + CSP * 8 - 8);
 CSP = CSP - 1;
 return ((long long)(LAST));
@@ -1664,6 +1705,73 @@ mo_syscall((long)35,(long)-100,(long)TFN[mo_oob(k2,8)],(long)0,(long)0,(long)0,(
 k2 = k2 + 1;
 }
 return ((long long)(0));
+}
+i = 0;
+while (i < n) {
+R6_TP = load64((unsigned char*)&TOKS + i * 8);
+R6_C0 = load8(R6_TP);
+R6_C1 = load8(R6_TP + 1);
+R6_C2 = load8(R6_TP + 2);
+R6_C3 = load8(R6_TP + 3);
+R6_PP = 0 - 1;
+R6_CUT = 0;
+R6_FM = 0;
+if (R6_C0 == 50) {
+if (R6_C1 == 62) {
+if (R6_C2 == 62) {
+if (R6_C3 != 0) {
+R6_FM = 3;
+}
+} else {
+if ((R6_C2 != 0) && (R6_C2 != 62)) {
+R6_FM = 2;
+}
+}
+}
+}
+if (R6_C0 == 62) {
+if (R6_C1 == 62) {
+if ((R6_C2 != 0) && (R6_C2 != 62)) {
+R6_FM = 2;
+}
+} else {
+if ((R6_C1 != 62) && (R6_C1 != 0)) {
+R6_FM = 1;
+}
+}
+}
+if (R6_FM == 3) {
+R6_PP = R6_TP + 3;
+R6_CUT = 3;
+}
+if (R6_FM == 2) {
+R6_PP = R6_TP + 2;
+R6_CUT = 2;
+}
+if (R6_FM == 1) {
+R6_PP = R6_TP + 1;
+R6_CUT = 1;
+}
+if (R6_PP >= 0) {
+if (n < 60) {
+R6_J = 0;
+while (load8(R6_PP + R6_J) != 0) {
+store8((unsigned char*)&R6_PB + R6_PN * 1024 + R6_J,load8(R6_PP + R6_J));
+R6_J = R6_J + 1;
+}
+store8((unsigned char*)&R6_PB + R6_PN * 1024 + R6_J,0);
+store8(R6_TP + R6_CUT,0);
+R6_MM = n;
+while (R6_MM > i + 1) {
+store64((unsigned char*)&TOKS + R6_MM * 8,load64((unsigned char*)&TOKS + (R6_MM - 1) * 8));
+R6_MM = R6_MM - 1;
+}
+store64((unsigned char*)&TOKS + (i + 1) * 8,(unsigned char*)&R6_PB + R6_PN * 1024);
+R6_PN = 1 - R6_PN;
+n = n + 1;
+}
+}
+i = i + 1;
 }
 long long red = ((long long)0 - 1);
 long long ered = ((long long)0 - 1);
@@ -2334,6 +2442,16 @@ long long rb = ((long long)sh_wait((long long)(p2)));
 return ((long long)(rb));
 }
 static long long sh_run_fds(long long argv, long long infd, long long outfd) {
+long long bname = ((long long)load64(argv));
+if ((load8(bname) == 58) && (load8(bname + 1) == 0)) {
+return ((long long)(0));
+}
+if ((load8(bname) == 116) && (load8(bname + 1) == 114) && (load8(bname + 2) == 117) && (load8(bname + 3) == 101) && (load8(bname + 4) == 0)) {
+return ((long long)(0));
+}
+if ((load8(bname) == 102) && (load8(bname + 1) == 97) && (load8(bname + 2) == 108) && (load8(bname + 3) == 115) && (load8(bname + 4) == 101) && (load8(bname + 5) == 0)) {
+return ((long long)(1));
+}
 long long p = ((long long)sh_fork());
 if (p == 0) {
 if (infd >= 0) {
@@ -2350,6 +2468,16 @@ sh_exit((long long)(127));
 return ((long long)(sh_wait((long long)(p))));
 }
 static long long sh_run(long long argv) {
+long long bname2 = ((long long)load64(argv));
+if ((load8(bname2) == 58) && (load8(bname2 + 1) == 0)) {
+return ((long long)(0));
+}
+if ((load8(bname2) == 116) && (load8(bname2 + 1) == 114) && (load8(bname2 + 2) == 117) && (load8(bname2 + 3) == 101) && (load8(bname2 + 4) == 0)) {
+return ((long long)(0));
+}
+if ((load8(bname2) == 102) && (load8(bname2 + 1) == 97) && (load8(bname2 + 2) == 108) && (load8(bname2 + 3) == 115) && (load8(bname2 + 4) == 101) && (load8(bname2 + 5) == 0)) {
+return ((long long)(1));
+}
 long long pid = ((long long)sh_fork());
 if (pid == 0) {
 sh_execvp((long long)(argv));

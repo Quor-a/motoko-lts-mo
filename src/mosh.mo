@@ -29,7 +29,23 @@ var DBG1: [16] byte = 0;
 var VG_K: i64 = 0;   # vget 下标（局部被破坏 → 全局）
 var VS_K: i64 = 0;   # vset 下标
 var VK2: i64 = 0;    # debug 遍历下标
-var RD_J: i64 = 0;   # read 内建游标（局部被破坏 → 全局）
+var RD_J: i64 = 0;
+var EF_K: i64 = 0;
+var EF_W: i64 = 0;
+var IF_TL: i64 = 0;
+var R6_TP: i64 = 0;
+var R6_C0: i64 = 0;
+var R6_C1: i64 = 0;
+var R6_C2: i64 = 0;
+var R6_C3: i64 = 0;
+var R6_PP: i64 = 0;
+var R6_CUT: i64 = 0;
+var R6_MM: i64 = 0;
+var R6_FM: i64 = 0;
+var R6_J: i64 = 0;
+var R6_PN: i64 = 0;
+var R6_PB: [2048] byte = 0;
+var R6_SN: [2] byte = 10; var R6_SP: [2] byte = 32;   # read 内建游标（局部被破坏 → 全局）   # read 内建游标（局部被破坏 → 全局）
 var RD_G: i64 = 0;   # read 是否读到字节
 var RD_C: i64 = 0;
 var RMI_K: i64 = 0;
@@ -630,6 +646,18 @@ fn seg_split(buf: i64) -> i64 {
     return n;
 }
 
+fn exec_after(a: i64, b: i64) -> i64 {
+    EF_K = a + 1;
+    while EF_K < b {
+        EF_W = seg_word(SEGT[XC_SD * 128 - 128 + EF_K]);
+        if (load8(EF_W) == 102) && (load8(EF_W + 1) == 105) && (load8(EF_W + 2) == 0) { break; }
+        if (load8(EF_W) == 100) && (load8(EF_W + 1) == 111) && (load8(EF_W + 2) == 110) && (load8(EF_W + 3) == 101) { break; }
+        dispatch_line(SEGT[XC_SD * 128 - 128 + EF_K]);
+        EF_K = EF_K + 1;
+    }
+    return 0;
+}
+
 fn exec_body(a: i64, b: i64) -> i64 {
     EB_A = a;
     EB_B = b;
@@ -760,16 +788,18 @@ fn exec_compound(buf: i64) -> i64 {
         store64(&G2S + XC_SD * 8 - 8, find_seg(0, ns, "else"));
         store64(&G3S + XC_SD * 8 - 8, find_seg_last(0, ns, "fi"));
         if (load64(&G1S + XC_SD * 8 - 8) > 0) && (load64(&G3S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8)) {
+            IF_TL = load64(&G3S + XC_SD * 8 - 8);
             run_segs(0, load64(&G1S + XC_SD * 8 - 8));
             if LAST == 0 {
-                store64(&G3S + XC_SD * 8 - 8, load64(&G3S + XC_SD * 8 - 8));
                 if load64(&G2S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8) { store64(&G3S + XC_SD * 8 - 8, load64(&G2S + XC_SD * 8 - 8)); }
                 XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
                 exec_body(load64(&G1S + XC_SD * 8 - 8), load64(&G3S + XC_SD * 8 - 8));
             } else {
                 if load64(&G2S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8) { XC_SD = load64(&CMT + CSP * 8 - 8) + 1; exec_body(load64(&G2S + XC_SD * 8 - 8), load64(&G3S + XC_SD * 8 - 8)); }
+                if load64(&G2S + XC_SD * 8 - 8) <= load64(&G1S + XC_SD * 8 - 8) { LAST = 0; }
             }
         }
+        if IF_TL + 1 < ns { exec_after(IF_TL, ns); }
         XC_SD = load64(&CMT + CSP * 8 - 8);
         CSP = CSP - 1;
         return LAST;
@@ -793,6 +823,7 @@ fn exec_compound(buf: i64) -> i64 {
                 w = w + 1;
             }
         }
+        LAST = 0;
         XC_SD = load64(&CMT + CSP * 8 - 8);
         CSP = CSP - 1;
         return LAST;
@@ -813,6 +844,7 @@ fn exec_compound(buf: i64) -> i64 {
                 guard = guard + 1;
             }
         }
+        LAST = 0;
         XC_SD = load64(&CMT + CSP * 8 - 8);
         CSP = CSP - 1;
         return LAST;
@@ -1015,7 +1047,42 @@ fn run_line(seg: i64) -> i64 {
             return 0;
         }
 
-        # 重定向：> >> 2> 2>>（可并用）
+        # 紧贴重定向拆分：2>>path / 2>path / >>path / >path（bash 也接受）
+        i = 0;
+        while i < n {
+            R6_TP = load64(&TOKS + i * 8);
+            R6_C0 = load8(R6_TP);
+            R6_C1 = load8(R6_TP + 1);
+            R6_C2 = load8(R6_TP + 2);
+            R6_C3 = load8(R6_TP + 3);
+            R6_PP = 0 - 1;
+            R6_CUT = 0;
+            R6_FM = 0;
+            if R6_C0 == 50 { if R6_C1 == 62 {
+                if R6_C2 == 62 { if R6_C3 != 0 { R6_FM = 3; } }
+                else { if (R6_C2 != 0) && (R6_C2 != 62) { R6_FM = 2; } }
+            } }
+            if R6_C0 == 62 { if R6_C1 == 62 { if (R6_C2 != 0) && (R6_C2 != 62) { R6_FM = 2; } }
+            else { if (R6_C1 != 62) && (R6_C1 != 0) { R6_FM = 1; } } }
+            if R6_FM == 3 { R6_PP = R6_TP + 3; R6_CUT = 3; }
+            if R6_FM == 2 { R6_PP = R6_TP + 2; R6_CUT = 2; }
+            if R6_FM == 1 { R6_PP = R6_TP + 1; R6_CUT = 1; }
+            if R6_PP >= 0 {
+                if n < 60 {
+                    R6_J = 0;
+                    while load8(R6_PP + R6_J) != 0 { store8(&R6_PB + R6_PN * 1024 + R6_J, load8(R6_PP + R6_J)); R6_J = R6_J + 1; }
+                    store8(&R6_PB + R6_PN * 1024 + R6_J, 0);
+                    store8(R6_TP + R6_CUT, 0);
+                    R6_MM = n;
+                    while R6_MM > i + 1 { store64(&TOKS + R6_MM * 8, load64(&TOKS + (R6_MM - 1) * 8)); R6_MM = R6_MM - 1; }
+                    store64(&TOKS + (i + 1) * 8, &R6_PB + R6_PN * 1024);
+                    R6_PN = 1 - R6_PN;
+                    n = n + 1;
+                }
+            }
+            i = i + 1;
+        }
+# 重定向：> >> 2> 2>>（可并用）
         let red: i64 = 0 - 1;
         let ered: i64 = 0 - 1;
         let app: i64 = 0;

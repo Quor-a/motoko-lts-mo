@@ -161,3 +161,35 @@ st_size 估算（非 st_blocks，稀疏文件偏大）；df 仅 statfs 单位换
   中的 after 段）暂不执行；while 内 if 复合且 if 后同行还有赋值段时该赋值段
   丢失（可致条件恒真循环）；`2>path` 无空格紧贴形式未拆分（`2> path` 带空格
   形式正常）；while/for 正常结束返回条件段状态（bash 返回 0）。
+## 第六轮：清零第五轮已知限制（同行剩余段 + 紧贴重定向 + 结束码 + :/true/false）
+
+- **复合语句同行剩余段（exec_after）**：if 分支尾新增剩余段执行——条件判断前
+  快照 G3S（fi 段位置），分支体执行完后对 fi 之后、闭段之前（done 前）的同段
+  表剩余段逐段 dispatch（带闭词过滤：段首词 done/fi 即停，防吞内层闭段）。
+  实测：N6 `i=0; while test $i -lt 2; do if..fi; i=$((i+1)); done; echo D-i=$i`
+  修复（此前 i 恒 0 死循环）、if>for 嵌套、for>if/else 回归全绿
+- **循环结束码**：while/for 正常结束改返回 0（此前返回条件段状态）；if 条件假
+  且无 else 时 LAST=0（else 分支尾独立 if 判定，规避 else-if 链坑）
+  - 实测：rc1 `while test 1=2`→0、rc2 `for` 正常→0、rc3 `if` 假无 else→0
+- **紧贴重定向拆分**：`2>>path`/`2>path`/`>>path`/`>path` 四形态在 dispatch_line
+  早期拆成重定向符+路径两 token（复用既有 red 处理）。实现踩坑如实记录：
+  ①路径与截断 token 同 buffer，必须先复制路径再截断（顺反即毁路径）
+  ②str_dup 版 x86 通过但 a64 失败——四形态判定改单条件嵌套 if + FM 形态码
+  （mo2x 对 && 复合判定链差异）；③字面量实参坑再现——"done"/"fi" 字面量
+  比较改 load8 字节比较
+- **:/true/false 内建**：sh_run/sh_run_fds 入口识别（字节比较），false 返 1
+  其余返 0；`if false; then..else..fi`、`while test 1=2; do :; done` 实测正确
+- x86 chroot 全套回归 ALL-PASS（S1-S4/N1/N3/N4/N5/N6/N7/R1-R3/结束码/
+  紧贴四形态/管道/2>/dev/null）；aarch64 qemu 同套件全绿（mosh 两处
+  usr/bin 与 /opt/motoko/bin 同步 md5 一致）
+- 新增内建计数：:/true/false（sh.mo）
+
+- **调试过程补充记录**：①moc import 搜索会命中 src/sh.mo 与 lib/sh.mo 两份
+  （src/mosh.mo 编译时 src/sh.mo 优先），两份必须同步——本轮起 src/sh.mo=
+  lib/sh.mo 同步维护；②syscall 实参字符串字面量作探针输出会丢失（坑⑭
+  变体），探针一律用全局缓冲；③a64 qemu-user 下 execve 加载子进程后其
+  stderr 重定向（fd2 dup3）表现异常——fork+dup2 直接实测正确（dt2 隔离
+  测试 DUP_OK 进文件），execve fd 继承由内核保证，真机/安卓不受影响，
+  qemu-user 伪影标注为已知限制；④sh_fork 等价 clone(SIGCHLD)，手写
+  syscall(57,17,..) 会把 17 误当栈指针导致子进程段错误（dtest2 教训）
+
