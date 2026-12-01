@@ -66,6 +66,15 @@ var SV_DI: i64 = 0;
 var SV_DK: i64 = 0;
 var SV_DJ: i64 = 0;
 var SV_SN: i64 = 0;
+var SV_SOCK: [32] i64 = 0;          # 激活端口（0=无）
+var SV_MEM: [32] i64 = 0;           # memory.max（MB，0=无）
+var SV_PIDSL: [32] i64 = 0;         # pids.max（0=无）
+var SV_WPID: [32] i64 = 0;          # watcher pid
+var SV_WS: i64 = 0;                 # watcher listen fd
+var SV_WC: i64 = 0;                 # watcher conn fd
+var SV_WL: [16] byte = 0;           # watcher sockaddr 缓冲
+var SV_WL2: [128] byte = 0;         # 通用
+var SV_WN: i64 = 0;
 var SV_SI: i64 = 0;
 var SV_RN: i64 = 0;
 var SV_VK: [40] i64 = 0;
@@ -189,6 +198,19 @@ fn sv_parse(i: i64) -> i64 {
                         } else {
                             if streq(&SV_BUF, "order") == 1 {
                                 SV_NORD[i] = parse_base(&SV_BUF2, 10);
+                            } else {
+                                if streq(&SV_BUF, "socket") == 1 {
+                                    SV_J = str_find(&SV_BUF2, ":");
+                                    if SV_J >= 0 { SV_SOCK[i] = parse_base(&SV_BUF2 + SV_J + 1, 10); }
+                                } else {
+                                    if streq(&SV_BUF, "mem") == 1 {
+                                        SV_MEM[i] = parse_base(&SV_BUF2, 10);
+                                    } else {
+                                        if streq(&SV_BUF, "pids") == 1 {
+                                            SV_PIDSL[i] = parse_base(&SV_BUF2, 10);
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -313,6 +335,7 @@ fn sv_write_pid(name: i64, pid: i64) -> i64 {
 fn sv_itoa(v: i64, buf: i64) -> i64 {
     SV_A = 0;
     if v == 0 { store8(buf, 48); store8(buf + 1, 0); return 0; }
+    if v < 0 { store8(buf, 45); sv_itoa(0 - v, buf + 1); return 0; }
     SV_A2 = v;
     while SV_A2 > 0 {
         SV_A2 = SV_A2 / 10;
@@ -330,6 +353,67 @@ fn sv_itoa(v: i64, buf: i64) -> i64 {
 }
 
 # 启动一个服务：fork → setpgid → 日志 dup2 → exec
+fn sv_cgroup_setup(i: i64) -> i64 {
+    if (SV_MEM[i] == 0) && (SV_PIDSL[i] == 0) { return 0; }
+    strcpy(&SV_WL2, "/sys/fs/cgroup/motoko-");
+    strcat(&SV_WL2, sv_name_ptr(i));
+    sv_mkdir(&SV_WL2);
+    if SV_PIDSL[i] > 0 {
+        strcat(&SV_WL2, "/pids.max");
+        SV_WN = syscall(2, &SV_WL2, 1, 438, 0, 0, 0);
+        if SV_WN >= 0 {
+            strcpy(&SV_BUF, "+");
+            sv_itoa(SV_PIDSL[i], &SV_BUF2);
+            strcat(&SV_BUF, &SV_BUF2);
+            store8(&SV_BUF + strlen(&SV_BUF), 10);
+            store8(&SV_BUF + strlen(&SV_BUF), 0);
+            syscall(1, SV_WN, &SV_BUF, strlen(&SV_BUF), 0, 0, 0);
+            syscall(3, SV_WN, 0, 0, 0, 0, 0);
+        }
+        # 路径回退到组根
+        strcpy(&SV_WL2, "/sys/fs/cgroup/motoko-");
+        strcat(&SV_WL2, sv_name_ptr(i));
+    }
+    if SV_MEM[i] > 0 {
+        # memory.max 常因容器权限写失败：EPERM 如实忽略
+        strcat(&SV_WL2, "/memory.max");
+        SV_WN = syscall(2, &SV_WL2, 1, 438, 0, 0, 0);
+        if SV_WN >= 0 {
+            strcpy(&SV_BUF, "+");
+            sv_itoa(SV_MEM[i] * 1048576, &SV_BUF2);
+            strcat(&SV_BUF, &SV_BUF2);
+            store8(&SV_BUF + strlen(&SV_BUF), 10);
+            store8(&SV_BUF + strlen(&SV_BUF), 0);
+            syscall(1, SV_WN, &SV_BUF, strlen(&SV_BUF), 0, 0, 0);
+            syscall(3, SV_WN, 0, 0, 0, 0, 0);
+        }
+        strcpy(&SV_WL2, "/sys/fs/cgroup/motoko-");
+        strcat(&SV_WL2, sv_name_ptr(i));
+    }
+    return 0;
+}
+
+fn sv_cgroup_add_pid(name: i64, pid: i64) -> i64 {
+    strcpy(&SV_WL2, "/sys/fs/cgroup/motoko-");
+    strcat(&SV_WL2, name);
+    strcat(&SV_WL2, "/cgroup.procs");
+    SV_WN = syscall(2, &SV_WL2, 577, 438, 0, 0, 0);
+    if SV_WN < 0 { return 0; }
+    sv_itoa(pid, &SV_BUF);
+    store8(&SV_BUF + strlen(&SV_BUF), 10);
+    store8(&SV_BUF + strlen(&SV_BUF), 0);
+    syscall(1, SV_WN, &SV_BUF, strlen(&SV_BUF), 0, 0, 0);
+    syscall(3, SV_WN, 0, 0, 0, 0, 0);
+    return 0;
+}
+
+fn sv_cgroup_clean(name: i64) -> i64 {
+    strcpy(&SV_WL2, "/sys/fs/cgroup/motoko-");
+    strcat(&SV_WL2, name);
+    syscall(84, &SV_WL2, 512, 0, 0, 0, 0);
+    return 0;
+}
+
 fn sv_spawn(name: i64, idx: i64) -> i64 {
     SV_SN = name;
     SV_SI = idx;
@@ -366,6 +450,7 @@ fn sv_spawn(name: i64, idx: i64) -> i64 {
             if SV_RC >= 0 { sh_dup2(SV_RC, 1); sh_dup2(SV_RC, 2); sh_close(SV_RC); }
         }
         # 切词 exec
+        sv_cgroup_add_pid(SV_SN, syscall(39, 0, 0, 0, 0, 0, 0));
         SV_TOKN = sh_split(sv_exe_ptr(idx), &SV_TOK);
         if SV_TOKN <= 0 { sh_exit(126); }
         store64(&SV_TOK + SV_TOKN * 8, 0);
@@ -373,6 +458,8 @@ fn sv_spawn(name: i64, idx: i64) -> i64 {
         sh_exit(126);
     }
     if SV_P < 0 { return 0 - 1; }
+    sv_cgroup_setup(SV_SI);
+    sv_cgroup_add_pid(SV_SN, SV_P);
     sv_write_pid(SV_SN, SV_P);
     return SV_P;
 }
@@ -415,7 +502,25 @@ fn sv_stop(name: i64) -> i64 {
     # kill 进程组（负 pid）再补 kill pid
     syscall(62, 0 - SV_RC, 15, 0, 0, 0, 0);
     syscall(62, SV_RC, 15, 0, 0, 0, 0);
-    syscall(3, 0, 0, 0, 0, 0, 0);   # 占位无操作
+    # 杀 socket watcher（.wpid 文件）
+    strcpy(&SV_BUF, sv_path_run(SV_SN));
+    strcpy(&SV_BUF2, &SV_BUF);
+    strcat(&SV_BUF2, ".wpid");
+    SV_WN = syscall(2, &SV_BUF2, 0, 0, 0, 0, 0);
+    if SV_WN >= 0 {
+        SV_WN = syscall(13, SV_WN, &SV_WL2, 16, 0, 0, 0);
+        if SV_WN > 0 {
+            store8(&SV_WL2 + SV_WN, 0);
+            SV_WN = parse_base(&SV_WL2, 10);
+            if SV_WN > 0 { syscall(62, SV_WN, 15, 0, 0, 0, 0); syscall(62, 0 - SV_WN, 15, 0, 0, 0, 0); }
+        }
+        strcpy(&SV_BUF, sv_path_run(SV_SN));
+        strcpy(&SV_BUF2, &SV_BUF);
+        strcat(&SV_BUF2, ".wpid");
+        syscall(87, &SV_BUF2, 0, 0, 0, 0, 0);
+    }
+    # cgroup 组清理
+    sv_cgroup_clean(SV_SN);
     # 删 pid 文件
     strcpy(&SV_BUF, sv_path_run(SV_SN));
     syscall(87, &SV_BUF, 0, 0, 0, 0, 0);
@@ -426,6 +531,11 @@ fn sv_stop(name: i64) -> i64 {
 }
 
 fn sv_status_one(i: i64) -> i64 {
+    if SV_SOCK[i] > 0 {
+        print(" socket=TCP:");
+        sv_itoa(SV_SOCK[i], &SV_BUF2);
+        print(&SV_BUF2);
+    }
     print(sv_name_ptr(i));
     if sv_is_running(sv_name_ptr(i)) == 1 {
         print(" running pid=");
@@ -440,6 +550,46 @@ fn sv_status_one(i: i64) -> i64 {
 }
 
 # ---------------- daemon：收尸 + respawn ----------------
+fn sv_watch(i: i64) -> i64 {
+    # watcher：监听 SV_SOCK[i]，连接到达 fork 服务（fd3=conn，inetd 风格）
+    SV_WS = syscall(41, 2, 1, 0, 0, 0, 0);   # AF_INET SOCK_STREAM
+    if SV_WS < 0 { eprint("watcher: socket failed"); eprint_nl(); sh_exit(1); }
+    # SO_REUSEADDR
+    store64(&SV_WL2 + 112, 1);
+    syscall(54, SV_WS, 1, 2, &SV_WL2 + 112, 4, 0);
+    # sockaddr: family=2 port 大端 sin_port @2, addr 0.0.0.0 @4
+    store8(&SV_WL, 2); store8(&SV_WL + 1, 0);
+    store8(&SV_WL + 2, SV_SOCK[i] / 256); store8(&SV_WL + 3, SV_SOCK[i] % 256);
+    store8(&SV_WL + 4, 0); store8(&SV_WL + 5, 0); store8(&SV_WL + 6, 0); store8(&SV_WL + 7, 0);
+    store8(&SV_WL + 8, 0); store8(&SV_WL + 9, 0); store8(&SV_WL + 10, 0); store8(&SV_WL + 11, 0);
+    store8(&SV_WL + 12, 0); store8(&SV_WL + 13, 0); store8(&SV_WL + 14, 0); store8(&SV_WL + 15, 0);
+    if syscall(49, SV_WS, &SV_WL, 16, 0, 0, 0) != 0 { eprint("watcher: bind failed"); eprint_nl(); sh_exit(2); }
+    SV_WN = syscall(50, SV_WS, 16, 0, 0, 0, 0);
+    if SV_WN != 0 { eprint("watcher: listen failed rc="); sv_itoa(SV_WN, &SV_BUF); eprint(&SV_BUF); eprint_nl(); sh_exit(3); }
+    eprint("watcher: listening on ");
+    sv_itoa(SV_SOCK[i], &SV_BUF);
+    eprint(&SV_BUF);
+    eprint(" listenfd="); eprint_i64(SV_WS); eprint_nl();
+    while 1 {
+        store64(&SV_WL2 + 120, 128);
+        SV_WC = syscall(43, SV_WS, &SV_WL2, &SV_WL2 + 120, 0, 0, 0);
+        if SV_WC < 0 { syscall(35, &SV_TS, 0, 0, 0, 0, 0); continue; }
+        SV_P = sh_fork();
+        if SV_P == 0 {
+            # conn 直接以 fork 继承的 fd 号（SV_WC，实测=4）传给服务；只关 listen fd
+            sh_close(SV_WS);
+            sv_cgroup_add_pid(sv_name_ptr(i), syscall(39, 0, 0, 0, 0, 0, 0));
+            SV_TOKN = sh_split(sv_exe_ptr(i), &SV_TOK);
+            if SV_TOKN <= 0 { sh_exit(126); }
+            store64(&SV_TOK + SV_TOKN * 8, 0);
+            sh_execvp(&SV_TOK);
+            sh_exit(126);
+        }
+        sh_close(SV_WC);
+    }
+    return 0;
+}
+
 fn sv_daemon() -> i64 {
     # daemon 自己 fork 全部服务，wait4 才能收尸 respawn
     SV_RC = sv_toposort();
@@ -455,6 +605,25 @@ fn sv_daemon() -> i64 {
     eprint(&SV_BUF2);
     eprint(" services");
     eprint_nl();
+    SV_LI = 0;
+    while SV_LI < SV_N {
+        if SV_SOCK[SV_LI] > 0 {
+            sv_cgroup_setup(SV_LI);
+            SV_P = sh_fork();
+            if SV_P == 0 { sv_watch(SV_LI); sh_exit(0); }
+            SV_WPID[SV_LI] = SV_P;
+            strcpy(&SV_BUF, sv_path_run(sv_name_ptr(SV_LI)));
+            strcpy(&SV_BUF2, &SV_BUF);
+            strcat(&SV_BUF2, ".wpid");
+            SV_WN = syscall(2, &SV_BUF2, 577, 438, 0, 0, 0);
+            if SV_WN >= 0 {
+                sv_itoa(SV_P, &SV_BUF);
+                syscall(1, SV_WN, &SV_BUF, strlen(&SV_BUF), 0, 0, 0);
+                syscall(3, SV_WN, 0, 0, 0, 0, 0);
+            }
+        }
+        SV_LI = SV_LI + 1;
+    }
     while 1 {
         # wait4(-1) 收任意子进程
         SV_P = syscall(61, 0 - 1, &SV_ST, 0, 0, 0, 0);

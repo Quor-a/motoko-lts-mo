@@ -1,5 +1,29 @@
 # 变更记录
 
+## 第十一轮：服务按需启动（socket activation）+ cgroup 资源控制
+
+- **svcctl socket activation**（conf 新字段 `socket: TCP:<port>`）：daemon 为声明
+  socket 的服务 fork watcher 子进程——bind/listen（SO_REUSEADDR）+ accept 循环，
+  连接到达即 fork 服务进程、连接 fd 直接传递（fork 继承，conf `exec` 指向的
+  服务用 fd4 收发——svc-demo inetd 模式实测 banner+回显端到端全绿）；stop
+  时读 /run/svc/<name>.wpid 杀 watcher（实测端口释放）
+- **svcctl cgroup 资源控制**（conf 新字段 `mem: <MB>` / `pids: <N>`）：spawn/watcher
+  前 mkdir /sys/fs/cgroup/motoko-<name>/，写 pids.max（+N）与 memory.max（MB→
+  字节），子进程 exec 前与 spawn 后各写一次 cgroup.procs；stop 时 rmdir 清组
+- **svc-demo** 新增 inetd 模式（fd4 recvfrom/sendto 回显），验证 socket-activated
+  服务生命周期（激活→服务→回显→退出→下个连接再次激活）
+- **moc native 后端坑（新）**：socket fd 上 read(13) 返回 EINVAL（实测对照：
+  read(4)=-22 而 recvfrom(4) 同 fd 返回 30 字节完整数据）——**socket fd 一律
+  用 recvfrom(45)/sendto(44)**，禁 read/write
+- **socket 传 fd 的顺序铁律**：子进程先关 listen fd 再处理连接 fd（dup2 覆盖
+  listen fd 后再 close 它=把连接关掉）；conn 传递最终采用 fork 直接继承（零
+  dup2，最稳）；SO_REUSEADDR optval 必须指向值 1 的内存（垃圾指针会翻车）
+- **sv_itoa 返回 0 非 buf**——新代码不能写 strcpy(dst, sv_itoa(...))（野指针），
+  必须 sv_itoa(v, buf) 后用 &buf
+- 已知如实限制：本容器 cgroup2 bind 进 chroot 受 namespace 限制，pids.max/
+  memory.max 的内核落地无法在 chroot 内端到端验证（宿主侧手动验证 cgroupfs
+  写权限：mkdir+echo pids.max 成功）；svcctl 诊断输出（watcher listening
+  listenfd=）保留在 daemon 日志
 ## 第十轮：DHCP 客户端（modhcp）+ 路由管理（monetctl route）
 
 - **modhcp**（RFC2131 DHCP 客户端，全真实现）：DISCOVER→OFFER→REQUEST→ACK
