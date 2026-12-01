@@ -1,5 +1,38 @@
 # 变更记录
 
+## 第九轮：mosh 语法扩展（函数定义 + $() 命令替换 + $1..$9 位置参数）
+
+补齐差距清单 shell 层（第①项）剩余语法：函数定义、命令替换、位置参数。
+
+### mosh 函数定义（src/mosh.mo + src/sh.mo）
+- `name() { body }` 定义（引号感知解析，池容量 8）；定义前/后的同行残余命令
+  （PREP/TAILP 指针续跑）均正确执行。
+- 调用：命令位置匹配函数名 → `$1..$9` 设为调用参数（调用前快照、返回后恢复，
+  支持嵌套调用）；函数体 dispatch_text 执行（POSIX 无子 shell 语义）。
+- LINE 全局快照/恢复（1024B）：函数体执行会覆盖 LINE，外层 SEGS 段指针依赖它。
+- 实测：定义+调用、嵌套调用、函数内 $()、函数|管道、$1/$2、脚本文件模式、
+  无参调用、与 &&/||/for/while 组合 —— x86 与 a64（qemu）双架构全绿。
+
+### $() 命令替换（expand_tok）
+- `$(cmd)` 在 token 内完整保留（sh_split 增加 SH_PD 括号深度：`$()` 内空格不切分）。
+- 子 shell 捕获 stdout（sh_capture），去尾换行拼入 token。
+- 子 shell exec 自身 argv0（此前硬编码 "mosh" 依赖 PATH）。
+- 实测：`v=$(echo sub)`、`$(echo a b c)` 含空格、`$(pwd)`、嵌套引号 `"a b"`。
+
+### -c 多行支持
+- `mosh -c` 从单行改为 dispatch_text 逐行 dispatch（函数定义多行脚本可用）。
+
+### 新抓坑（第九轮）
+21. **moc 嵌套 if 内 break 失效**——循环终止改用条件变量（FN_RUN）+ 循环条件单变量；
+    while 双条件含 `&&` 与嵌套 if 组合在 fn_try_def 首版段错误，全部单条件化后通过。
+22. **moc while 条件双比较+嵌套 if 段错误**——fn_try_def 全函数单条件+标志位重写后正常。
+23. **全局 LINE 被函数体覆盖**——SEGS 段指针指向 LINE 内存，函数调用前必须快照、
+    返回后恢复，否则外层多段命令丢段。
+
+### 已知限制
+- $() 子 shell 与函数体依赖 exec 自身：qemu-user 下 execve 自身 ENOEXEC（无 binfmt）
+  属测试伪影；真机与 x86 chroot 实测正常（/usr/bin/mosh 在 PATH）。
+
 ## 第八轮：网络底座（montp 时间同步 + monetctl 网络管理器，全真实现）
 
 补齐差距清单"时间同步""网络管理器"两项（Mo 网络栈可及部分），并修 mo2x a64 号表。

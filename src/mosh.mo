@@ -17,6 +17,7 @@ var LAST: i64 = 0;
 var PP: [16] i64 = 0;      # 管道符 token 下标（多级管道）
 var RB: [4096] byte = 0;   # 管道右侧复合段拼接文本
 var CSA: [8] i64 = 0;      # 子 shell argv
+var AV0: [256] byte = 0;    # 自身 argv[0]（子 shell exec 用，第九轮）
 var PC_I: i64 = 0; var PC_J: i64 = 0; var PC_C: i64 = 0; var PC_Q: i64 = 0;  # pipe_compound 游标
 var PX_C: i64 = 0; var PX_R: i64 = 0; var PX_T: i64 = 0; var PX_L: i64 = 0; var PX_P: i64 = 0;  # 管道右复合
 var PF_FDS: [2] i64 = 0;   # 管道右复合 fd
@@ -79,6 +80,8 @@ fn scat2(dst: i64, src: i64) -> i64 {
 var RB2: [4096] byte = 0;  # read 内建行缓冲
 var TFN: [8] i64 = 0;      # 级间临时文件路径（堆）
 var LINE: [1024] byte = 0;
+var FN_LB: [1024] byte = 0;    # 函数调用前 LINE 快照（函数体执行覆盖 LINE）
+var FN_LK: i64 = 0;
 var TOKS: [64] i64 = 0;
 var OUT: [262144] byte = 0;
 
@@ -466,6 +469,31 @@ fn ae_expr() -> i64 {
     return v;
 }
 
+# ---- 函数定义 + 位置参数（第九轮）----
+var FN_NM: [8] i64 = 0;
+var FN_BD: [8] i64 = 0;
+var FN_N: i64 = 0;
+var FNARGS: [10] i64 = 0;
+var FN_SAVE: [10] i64 = 0;
+var FN_NB: [128] byte = 0;
+var FN_CS: [4096] byte = 0;
+var FN_CP: i64 = 0;
+var FN_CI: i64 = 0;
+var FN_MJ: i64 = 0;
+var FN_SW: i64 = 0;
+var FN_SI2: i64 = 0;
+var FN_ST: i64 = 0;
+var FN_DI: i64 = 0;
+var FN_DQ: i64 = 0;
+var FN_DP: i64 = 0;
+var FN_VP: i64 = 0;
+var FN_TAILP: i64 = 0;
+var FN_PREP: i64 = 0;
+var FN_RUN: i64 = 0;
+var FN_MK: [16] byte = 0;
+var FN_Q2: i64 = 0;
+
+# 识别 "name() { body }" 并存池；是定义返回 1
 fn expand_tok(t: i64) -> i64 {
     let o: i64 = &CTMP;
     let i: i64 = 0;
@@ -479,6 +507,18 @@ fn expand_tok(t: i64) -> i64 {
                 j = j + num2s(LAST, o + j);
                 i = i + 1;
             } else {
+                if (c2 >= 49) && (c2 <= 57) {
+                    FN_VP = load64(&FNARGS + ((c2 - 48) * 8));
+                    if FN_VP != 0 {
+                        FN_Q2 = 0;
+                        while load8(FN_VP + FN_Q2) != 0 {
+                            store8(o + j, load8(FN_VP + FN_Q2));
+                            j = j + 1;
+                            FN_Q2 = FN_Q2 + 1;
+                        }
+                    }
+                    i = i + 1;
+                } else {
                 if c2 == 40 {
                     # $(()) 算术展开
                     if load8(t + i + 1) == 40 {
@@ -498,9 +538,44 @@ fn expand_tok(t: i64) -> i64 {
                         let v: i64 = ae_expr();
                         j = j + num2s(v, o + j);
                     } else {
-                        store8(o + j, 40);
-                        j = j + 1;
                         i = i + 1;
+                        FN_CP = 1;
+                        FN_MJ = 0;
+                        FN_SW = 0;
+                        while (load8(t + i) != 0) && (FN_CP > 0) {
+                            FN_ST = load8(t + i);
+                            if FN_ST == 40 { FN_CP = FN_CP + 1; }
+                            if FN_ST == 41 {
+                                FN_CP = FN_CP - 1;
+                                if FN_CP == 0 { FN_SW = 1; }
+                            }
+                            if FN_SW == 0 {
+                                if FN_MJ < 3000 {
+                                    store8(&FN_CS + FN_MJ, FN_ST);
+                                    FN_MJ = FN_MJ + 1;
+                                }
+                                i = i + 1;
+                            }
+                        }
+                        if FN_SW == 1 { i = i + 1; }
+                        store8(&FN_CS + FN_MJ, 0);
+                        CSA[0] = str_dup(&AV0);
+                        CSA[1] = str_dup("-c");
+                        CSA[2] = str_dup(&FN_CS);
+                        CSA[3] = 0;
+                        sh_capture(&CSA);
+                        FN_SI2 = 0;
+                        while load8(SH_OUT + FN_SI2) != 0 { FN_SI2 = FN_SI2 + 1; }
+                        while (FN_SI2 > 0) && (load8(SH_OUT + FN_SI2 - 1) == 10) {
+                            FN_SI2 = FN_SI2 - 1;
+                            store8(SH_OUT + FN_SI2, 0);
+                        }
+                        FN_MJ = 0;
+                        while FN_MJ < FN_SI2 {
+                            store8(o + j, load8(SH_OUT + FN_MJ));
+                            j = j + 1;
+                            FN_MJ = FN_MJ + 1;
+                        }
                     }
                 } else {
                 if c2 == 123 { i = i + 1; }   # ${VAR}
@@ -516,6 +591,7 @@ fn expand_tok(t: i64) -> i64 {
                 if vp != 0 {
                     let q: i64 = 0;
                     while load8(vp + q) != 0 { store8(o + j, load8(vp + q)); j = j + 1; q = q + 1; }
+                }
                 }
                 }
             }
@@ -854,6 +930,138 @@ fn exec_compound(buf: i64) -> i64 {
     return 0;
 }
 
+fn fn_try_def(seg: i64) -> i64 {
+    # 找 "()"（引号感知，单条件+标志）
+    FN_DI = 0;
+    FN_DQ = 0;
+    FN_DP = 0 - 1;
+    FN_RUN = 1;
+    while FN_RUN == 1 {
+        FN_ST = load8(seg + FN_DI);
+        if FN_ST == 0 {
+            FN_RUN = 0;
+        } else {
+            if FN_ST == 34 { if FN_DQ == 0 { FN_DQ = 1; } else { FN_DQ = 0; } }
+            if FN_ST == 39 { if FN_DQ == 0 { FN_DQ = 2; } else { FN_DQ = 0; } }
+            if FN_DQ == 0 {
+                if FN_ST == 40 {
+                    if load8(seg + FN_DI + 1) == 41 {
+                        FN_DP = FN_DI;
+                        FN_RUN = 0;
+                    }
+                }
+            }
+            FN_DI = FN_DI + 1;
+        }
+    }
+    if FN_DP < 1 { return 0; }
+    # "(" 后跳空格必须 '{'
+    FN_SW = FN_DP + 2;
+    while load8(seg + FN_SW) == 32 { FN_SW = FN_SW + 1; }
+    if load8(seg + FN_SW) != 123 { return 0; }
+    # 名字 = [FN_SI2+1, FN_DP)
+    FN_SI2 = FN_DP - 1;
+    FN_RUN = 1;
+    while FN_RUN == 1 {
+        if FN_SI2 < 0 {
+            FN_RUN = 0;
+        } else {
+            if isname(load8(seg + FN_SI2)) == 0 {
+                FN_RUN = 0;
+            } else {
+                FN_SI2 = FN_SI2 - 1;
+            }
+        }
+    }
+    if FN_DP - FN_SI2 - 1 < 1 { return 0; }
+    # 拷名字
+    FN_MJ = 0;
+    FN_SW = FN_SI2 + 1;
+    while FN_SW < FN_DP {
+        store8(&FN_NB + FN_MJ, load8(seg + FN_SW));
+        FN_MJ = FN_MJ + 1;
+        FN_SW = FN_SW + 1;
+    }
+    store8(&FN_NB + FN_MJ, 0);
+    # body 收集：从 '{' 后到配对 '}'
+    FN_SW = FN_DP + 2;
+    while load8(seg + FN_SW) == 32 { FN_SW = FN_SW + 1; }
+    FN_SI2 = FN_SW + 1;
+    FN_DQ = 0;
+    FN_CP = 1;
+    FN_MJ = 0;
+    FN_RUN = 1;
+    while FN_RUN == 1 {
+        FN_ST = load8(seg + FN_SI2);
+        if FN_ST == 0 {
+            FN_RUN = 0;
+        } else {
+            if FN_ST == 34 { if FN_DQ == 0 { FN_DQ = 1; } else { FN_DQ = 0; } }
+            if FN_ST == 39 { if FN_DQ == 0 { FN_DQ = 2; } else { FN_DQ = 0; } }
+            FN_SW = 0;
+            if FN_DQ == 0 {
+                if FN_ST == 123 { FN_CP = FN_CP + 1; }
+                if FN_ST == 125 {
+                    FN_CP = FN_CP - 1;
+                    if FN_CP == 0 {
+                        FN_SW = 1;
+                        FN_RUN = 0;
+                    }
+                }
+            }
+            if FN_SW == 0 {
+                if FN_MJ < 3000 {
+                    store8(&FN_CS + FN_MJ, FN_ST);
+                    FN_MJ = FN_MJ + 1;
+                }
+                FN_SI2 = FN_SI2 + 1;
+            }
+        }
+    }
+    # 尾空格剥离
+    while (FN_MJ > 0) && (load8(&FN_CS + FN_MJ - 1) == 32) {
+        FN_MJ = FN_MJ - 1;
+    }
+    store8(&FN_CS + FN_MJ, 0);
+    # } 之后残余
+    FN_TAILP = 0;
+    if load8(seg + FN_SI2) == 125 {
+        FN_SW = FN_SI2 + 1;
+        while load8(seg + FN_SW) == 32 { FN_SW = FN_SW + 1; }
+        if load8(seg + FN_SW) != 0 { FN_TAILP = seg + FN_SW; }
+    }
+    # 名字前残余
+    FN_PREP = 0;
+    FN_SW = 0;
+    FN_RUN = 1;
+    while FN_RUN == 1 {
+        if FN_SW > FN_SI2 {
+            FN_RUN = 0;
+        } else {
+            if load8(seg + FN_SW) == 32 {
+                FN_SW = FN_SW + 1;
+            } else {
+                FN_RUN = 0;
+            }
+        }
+    }
+    FN_RUN = 1;
+    if FN_SW > 0 {
+        if FN_SW <= FN_SI2 {
+            FN_RUN = 0;
+        }
+    }
+    if FN_RUN == 0 {
+        FN_PREP = seg + FN_SW;
+        store8(seg + FN_SW, 0);
+    }
+    if FN_N >= 8 { return 1; }
+    FN_NM[FN_N] = str_dup(&FN_NB);
+    FN_BD[FN_N] = str_dup(&FN_CS);
+    FN_N = FN_N + 1;
+    return 1;
+}
+
 # && / || 连接（引号感知，短路语义）：在 ; 切段后、run_line 前做操作符级切分
 var AO_P: [64] i64 = 0;
 var AO_O: [64] i64 = 0;   # 0=&& 1=||
@@ -927,6 +1135,44 @@ fn run_line(seg: i64) -> i64 {
             n = n - 1;
         }
     }
+    # 函数调用：TOKS[0] 匹配已定义函数 → 设置 $1..$9 并执行函数体
+    if n >= 1 {
+        FN_CI = 0;
+        while FN_CI < FN_N {
+            if streq(TOKS[0], load64(&FN_NM + FN_CI * 8)) == 1 {
+                FN_MJ = 0;
+                while FN_MJ < 10 {
+                    FN_SAVE[FN_MJ] = FNARGS[FN_MJ];
+                    FNARGS[FN_MJ] = 0;
+                    FN_MJ = FN_MJ + 1;
+                }
+                FN_MJ = 1;
+                while (FN_MJ < n) && (FN_MJ < 10) {
+                    FNARGS[FN_MJ] = str_dup(TOKS[FN_MJ]);
+                    FN_MJ = FN_MJ + 1;
+                }
+                # 保存 LINE：函数体 dispatch_text 会覆盖它（外层 SEGS 指针指向 LINE）
+                FN_LK = 0;
+                while FN_LK < 1024 {
+                    FN_LB[FN_LK] = load8(&LINE + FN_LK);
+                    FN_LK = FN_LK + 1;
+                }
+                dispatch_text(load64(&FN_BD + FN_CI * 8));
+                FN_LK = 0;
+                while FN_LK < 1024 {
+                    store8(&LINE + FN_LK, FN_LB[FN_LK]);
+                    FN_LK = FN_LK + 1;
+                }
+                FN_MJ = 0;
+                while FN_MJ < 10 {
+                    FNARGS[FN_MJ] = FN_SAVE[FN_MJ];
+                    FN_MJ = FN_MJ + 1;
+                }
+                return LAST;
+            }
+            FN_CI = FN_CI + 1;
+        }
+    }
     # 参数展开：$VAR ${VAR} $?
     # 管道右侧复合 = 子 shell：该段 token 不在本进程展开（父进程展开会把未定义变量展开成空）
     i = 0;
@@ -993,7 +1239,7 @@ fn run_line(seg: i64) -> i64 {
                         sh_close(PF_FDS[1]);
                         sh_dup2(PF_FDS[0], 0);
                         sh_close(PF_FDS[0]);
-                        CSA[0] = str_dup("mosh");
+                        CSA[0] = str_dup(&AV0);
                         CSA[1] = str_dup("-c");
                         CSA[2] = str_dup(&RB);
                         CSA[3] = 0;
@@ -1160,6 +1406,13 @@ fn dispatch_line(lp: i64) -> i64 {
         k = k + 1;
     }
     store8(&LINE + k, 0);
+    # 函数定义检测（切段前整行判断：name() { body }，第九轮）
+    if fn_try_def(&LINE) == 1 {
+        LAST = 0;
+        if FN_PREP > 0 { dispatch_line(FN_PREP); }
+        if FN_TAILP > 0 { dispatch_line(FN_TAILP); }
+        return LAST;
+    }
     # ; 切段（引号感知）→ 复合段合并：管道右侧的 while/for/if 与其 do...done/fi 段
     # 属同一复合语句，不能被 ; 拆开执行（GNU 语义）
     let seg: i64 = &LINE;
@@ -1278,11 +1531,40 @@ fn run_script(path: i64) -> i64 {
     return LAST;
 }
 
+# 文本逐行 dispatch（-c 多行支持，第九轮）
+var DT_N: i64 = 0;
+var DT_I: i64 = 0;
+var DT_E: i64 = 0;
+var DT_K: i64 = 0;
+fn dispatch_text(text: i64) -> i64 {
+    DT_N = strlen(text);
+    DT_I = 0;
+    while DT_I < DT_N {
+        DT_E = DT_I;
+        while DT_E < DT_N {
+            if load8(text + DT_E) == 10 { break; }
+            DT_E = DT_E + 1;
+        }
+        if DT_E > DT_I {
+            DT_K = 0;
+            while DT_K < DT_E - DT_I {
+                store8(&LINE + DT_K, load8(text + DT_I + DT_K));
+                DT_K = DT_K + 1;
+            }
+            store8(&LINE + (DT_E - DT_I), 0);
+            dispatch_line(&LINE);
+        }
+        DT_I = DT_E + 1;
+    }
+    return LAST;
+}
+
 fn main() -> i64 {
     # 必须先 heap_init()：str_dup / dir_list 走的都是 mem.mo 的 bump 分配器，
     # 而 hp 初值是 0 —— 不初始化就 alloc 会返回地址 0，一写就段错误。
     # 这类"忘了初始化"的错误在墨语言里没有运行时提示，只能靠记住。
     heap_init();
+    strcpy(&AV0, argv(0));
     SH_OUT = &OUT;
     sh_setenv("PATH=/usr/local/bin:/usr/bin:/bin");
     sh_setenv("HOME=/root");
@@ -1291,7 +1573,7 @@ fn main() -> i64 {
     # 脚本模式：mosh script.sh —— 逐行执行，退出码 = 最后一条命令状态
     if argc() > 1 {
         if streq(argv(1), "-c") == 1 {
-            if argc() > 2 { dispatch_line(argv(2)); }
+            if argc() > 2 { dispatch_text(argv(2)); }
             sh_exit(LAST);
         }
         run_script(argv(1));

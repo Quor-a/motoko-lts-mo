@@ -84,6 +84,7 @@ fn sh_getcwd() -> i64 {
 var SH_ENV: [64] i64 = 0;
 var SH_NENV: i64 = 0;
 var SH_QUOT: [64] i64 = 0;   # 每 token 是否含引号（含引号不做通配展开）
+var SH_PD: i64 = 0;           # $() 括号深度（token 内空格不切分，第九轮）
 var SH_QFLAG: i64 = 0;
 
 fn sh_envp() -> i64 { return &SH_ENV; }
@@ -212,6 +213,20 @@ fn sh_split(line: i64, toks: i64) -> i64 {
                 let j: i64 = 0;
                 while load8(line + i) != 0 {
                     let d: i64 = load8(line + i);
+                    if (SH_PD > 0) && (d != 36) {
+                        if d == 40 { SH_PD = SH_PD + 1; }
+                        if d == 41 { SH_PD = SH_PD - 1; }
+                        store8(&buf + j, d);
+                        j = j + 1;
+                        i = i + 1;
+                    } else {
+                    if (d == 36) && (load8(line + i + 1) == 40) {
+                        SH_PD = 1;
+                        store8(&buf + j, 36);
+                        store8(&buf + j + 1, 40);
+                        j = j + 2;
+                        i = i + 2;
+                    } else {
                     if d == 32 { break; }
                     if d == 9 { break; }
                     if d == 34 {                      # 双引号
@@ -247,6 +262,8 @@ fn sh_split(line: i64, toks: i64) -> i64 {
                                 i = i + 1;
                             }
                         }
+                    }
+                    }
                     }
                 }
                 store8(&buf + j, 0);
