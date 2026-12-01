@@ -1,5 +1,23 @@
 # 变更记录
 
+## 第十二轮：用户认证（login/passwd）+ mo2x a64 号表修正（mpkg 段错误根治）
+
+- **login/passwd 认证板块**（src/cmds/login.mo / passwd.mo）：/etc/passwd
+  （user:uid:gid:home:shell）+ /etc/shadow（user:salthex:hashhex，hash=
+  sha256_hex(盐 8 字节原始值 || 密码)，盐=16 hex 字符/urandom 8 字节）；
+  passwd 支持非 root 验旧密码、root 可 `passwd <user>` 改他人；login 三次
+  失败锁定、验证通过 setgid/setuid+chdir+exec shell
+- **双架构端到端实测全绿**：x86 chroot（root 设密→错密码拒→对密码 welcome→
+  user 设密登录 welcome）+ a64 qemu chroot 同套全绿；mpkg a64 install 复测
+  段错误消除（busybox.static 落地执行 OK、mpkg list 正常）——第十二轮悬案关闭
+- **mo2x a64 号表修正**（root cause of a64 段错误）：x86 号 105/106 实为
+  setuid/setgid（原误标 getgid/getegid）——修正映射 getuid 102→174、
+  geteuid 104/107→175、setuid 105→146、setgid 106→144、getegid 108→177、
+  getgid 120→176；id/setuid/setgid 双架构回归全绿；mo2x 重编+双仓 bin/ 同步
+- **shadow 写入直写化**：moc codegen 对长段字符串拼接/append 依赖布局不稳定
+  （hash 段写坏为 0x2a...）——shadow 行改 syscall(1) 分段直写（4x16 hash 段），
+  strace 证实内核写入内容正确、文件 od 校验完整
+
 ## 第十一轮：服务按需启动（socket activation）+ cgroup 资源控制
 
 - **svcctl socket activation**（conf 新字段 `socket: TCP:<port>`）：daemon 为声明
@@ -12,9 +30,15 @@
   字节），子进程 exec 前与 spawn 后各写一次 cgroup.procs；stop 时 rmdir 清组
 - **svc-demo** 新增 inetd 模式（fd4 recvfrom/sendto 回显），验证 socket-activated
   服务生命周期（激活→服务→回显→退出→下个连接再次激活）
-- **moc native 后端坑（新）**：socket fd 上 read(13) 返回 EINVAL（实测对照：
-  read(4)=-22 而 recvfrom(4) 同 fd 返回 30 字节完整数据）——**socket fd 一律
-  用 recvfrom(45)/sendto(44)**，禁 read/write
+- **moc native 后端坑（新，第十二轮补正）**：当时定为"socket fd read(13) 返回
+  EINVAL"实为**号表误用**——x86_64 read=0、13=rt_sigaction（r12 用 rtest.mo 隔离
+  实验对照 cat 锁定）。结论修正：socket fd 用 recvfrom(45)/sendto(44) 的做法保留
+  （fd 直接收发更稳），但"socket fd 禁 read"不成立，read(0,fd,...) 正常
+- **moc native 后端坑（新增，第十二轮）**：`&&` 复合条件作 while 循环判定失效
+  （login/passwd 行解析 `while (load8(..)!=58) && (load8(..)!=0)` 读空）——拆单
+  条件+break；`store8(dst+i, load8(...))` 嵌套调用实参错位；sha256_hex 局部数组
+  `d[i]` 下标后期错读（v 越界读出 0x2a '*'，摘要缓冲改全局+load8 显式寻址修复，
+  lib/sha256.mo 已同步）
 - **socket 传 fd 的顺序铁律**：子进程先关 listen fd 再处理连接 fd（dup2 覆盖
   listen fd 后再 close 它=把连接关掉）；conn 传递最终采用 fork 直接继承（零
   dup2，最稳）；SO_REUSEADDR optval 必须指向值 1 的内存（垃圾指针会翻车）

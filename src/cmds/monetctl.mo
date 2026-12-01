@@ -301,7 +301,7 @@ fn mr_ip4str(v: i64) -> i64 {      # 打点分十进制
 fn mr_show() -> i64 {
     MR_FD = syscall(2, "/proc/net/route", 0, 0);
     if MR_FD < 0 { eprint("monetctl: cannot open /proc/net/route"); eprint_nl(); return 1; }
-    MR_N = syscall(13, MR_FD, &MR_LINE, 255, 0, 0, 0);   # read
+    MR_N = syscall(0, MR_FD, &MR_LINE, 255, 0, 0, 0);   # read
     syscall(3, MR_FD, 0, 0, 0, 0, 0);
     MR_I = 0;
     print("destination     gateway         genmask         flags");

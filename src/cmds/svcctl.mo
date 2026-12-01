@@ -508,7 +508,7 @@ fn sv_stop(name: i64) -> i64 {
     strcat(&SV_BUF2, ".wpid");
     SV_WN = syscall(2, &SV_BUF2, 0, 0, 0, 0, 0);
     if SV_WN >= 0 {
-        SV_WN = syscall(13, SV_WN, &SV_WL2, 16, 0, 0, 0);
+        SV_WN = syscall(0, SV_WN, &SV_WL2, 16, 0, 0, 0);
         if SV_WN > 0 {
             store8(&SV_WL2 + SV_WN, 0);
             SV_WN = parse_base(&SV_WL2, 10);

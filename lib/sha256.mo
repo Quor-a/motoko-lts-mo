@@ -135,16 +135,21 @@ fn sha256(msg: ptr, mlen: i64, out: i64) -> i64 {
     return 0;
 }
 
-fn sha256_hex(msg: ptr, mlen: i64, out: i64) -> i64 {
-    let d: [32] byte = 0;
-    sha256(msg, mlen, &d);
-    let D: ptr = "0123456789abcdef";
-    let i: i64 = 0;
-    while i < 32 {
-        let v: i64 = d[i] & 255;
-        store8(out + i * 2, load8(D + (v >> 4)));
-        store8(out + i * 2 + 1, load8(D + (v & 15)));
-        i = i + 1;
+# r12 修正：局部数组 d[i] 下标在 moc codegen 下后期错读（v 越界读出 0x2a '*'），
+# 摘要缓冲改全局 + 下标/移位拆全局变量
+var SH_D: [32] byte = 0;
+var SH_I: i64 = 0;
+var SH_V: i64 = 0;
+var SH_DD: i64 = 0;
+fn sha256_hex(msg: i64, mlen: i64, out: i64) -> i64 {
+    sha256(msg, mlen, &SH_D);
+    SH_DD = "0123456789abcdef";
+    SH_I = 0;
+    while SH_I < 32 {
+        SH_V = load8(&SH_D + SH_I) & 255;
+        store8(out + SH_I * 2, load8(SH_DD + (SH_V >> 4)));
+        store8(out + SH_I * 2 + 1, load8(SH_DD + (SH_V & 15)));
+        SH_I = SH_I + 1;
     }
     store8(out + 64, 0);
     return 0;
