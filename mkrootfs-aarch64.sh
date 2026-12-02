@@ -33,8 +33,11 @@ for f in "$HERE"/src/cmds/*.mo "$HERE"/src/mpkg.mo "$HERE"/src/mosh.mo; do
   ok=$((ok+1))
 done
 find "$TARGET/opt/motoko/bin" -name '*.c' -delete
-# mosh 双处同步（第六轮铁律：/opt/motoko/bin 与 /usr/bin md5 一致）
-[ -f "$TARGET/opt/motoko/bin/mosh" ] && cp "$TARGET/opt/motoko/bin/mosh" "$TARGET/usr/bin/mosh"
+# Mo 组件双处同步（第六轮铁律：/opt/motoko/bin 与 /usr/bin 一致；r15 修
+# "重建后 usr/bin 缺组件需手动补齐"）
+for b in "$TARGET"/opt/motoko/bin/*; do
+  [ -f "$b" ] && cp "$b" "$TARGET/usr/bin/"
+done
 echo "Mo 组件: $ok"
 
 # hashsum 一源双名

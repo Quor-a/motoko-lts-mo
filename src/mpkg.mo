@@ -81,6 +81,7 @@ var HEXB: [130] byte;
 var F_URL: [512] byte;
 var F_SHA: [80] byte;
 var F_SIZE: i64 = 0;
+var F_VER: [128] byte = 0;   # r15: 索引版本字段（源升级语义）
 var SPB: [2] byte = 32;
 
 # ---------------------------------------------------------------- ar 归档
@@ -798,6 +799,7 @@ fn index_find(name: ptr) -> i64 {
     return 0;
 }
 fn index_parse(ls: i64, le: i64, t1: i64) -> i64 {
+    # r15 格式：name\tversion\tsize\tsha256\tfilename（5 段 4 tab）
     let t2: i64 = t1 + 1;
     while t2 < le {
         if load8(IDX + t2) == 9 { break; }
@@ -813,6 +815,22 @@ fn index_parse(ls: i64, le: i64, t1: i64) -> i64 {
         if load8(IDX + t4) == 9 { break; }
         t4 = t4 + 1;
     }
+    # 数 tab 判格式：4 tab=5 段新格式（name\tver\tsize\tsha\tfile）
+    let tabs: i64 = 0;
+    let j: i64 = ls;
+    while j < le {
+        if load8(IDX + j) == 9 { tabs = tabs + 1; }
+        j = j + 1;
+    }
+    if tabs == 4 {
+        # name<t1>ver<t2>size<t3>sha<t4>URL（t1..t4 均停在 tab 处）
+        scpy(&F_VER, IDX + t1 + 1, t2 - t1 - 1);
+        F_SIZE = dec_read(IDX + t2 + 1, t3 - t2 - 1);
+        scpy(&F_SHA, IDX + t3 + 1, t4 - t3 - 1);
+        scpy(&F_URL, IDX + t4 + 1, le - t4 - 1);
+        return 1;
+    }
+    # 兼容旧 4 段格式（name\tsize\tsha\tfile，无版本）
     F_SIZE = dec_read(IDX + t2 + 1, t3 - t2 - 1);
     scpy(&F_SHA, IDX + t3 + 1, t4 - t3 - 1);
     scpy(&F_URL, IDX + t4 + 1, le - t4 - 1);
@@ -1565,6 +1583,17 @@ fn main() -> i64 {
         idx_load();
         if IDX_N == 0 { eputs("mpkg: no index — run 'mpkg update' first\n"); return 1; }
         if index_find(f) != 1 { eputs("mpkg: not found in index: "); eputs(f); eputs("\n"); return 1; }
+        # r15: 源升级语义——已装且版本不更新则跳过/拒绝
+        let ivs: i64 = installed_ver(f, &V_OLDV);
+        if ivs == 0 {
+            if load8(&F_VER) != 0 {
+                let cvs: i64 = ver_cmp(&F_VER, &V_OLDV);
+                if cvs == 0 { eputs("mpkg: "); eputs(f); eputs(" "); eputs(&F_VER); eputs(" already installed\n"); return 0; }
+                if cvs < 0 {
+                    if V_FORCE == 0 { eputs("mpkg: index version "); eputs(&F_VER); eputs(" is older than installed "); eputs(&V_OLDV); eputs("\n"); return 1; }
+                }
+            }
+        }
         eputs("Fetching "); eputs(&F_URL); eputs("\n");
         scpy(&DL_PATH, "/tmp/mpkg_dl.mo", 16);
         let ul2: i64 = strlen(&F_URL);

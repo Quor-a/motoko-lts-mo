@@ -400,4 +400,12 @@ st_size 估算（非 st_blocks，稀疏文件偏大）；df 仅 statfs 单位换
   测试 DUP_OK 进文件），execve fd 继承由内核保证，真机/安卓不受影响，
   qemu-user 伪影标注为已知限制；④sh_fork 等价 clone(SIGCHLD)，手写
   syscall(57,17,..) 会把 17 误当栈指针导致子进程段错误（dtest2 教训）
+## v1.0-mo-r15 — 第十五轮：mpkg 软件源接入 2.0 + 工具链修复（2026-12-02）
+- **Packages 索引 5 字段格式**：`name\tversion\tsize\tsha256\tfilename`（兼容旧 4 段：按 tab 计数判定）——index_parse 填 F_VER。
+- **源安装接入版本策略**：`mpkg install NAME` 现在比较索引版本与已装版本——高→Upgrading（下载→sha256 校验→Ed25519 验签→安装）、同→"already installed" 跳过、低→拒绝（--force 可降级）。
+- **端到端实测**（python http.server 源）：update 抓索引 / available 显示版本 / install demo 1.2.0→1.3.0 签名 OK 升级 / 重复安装跳过 / sha 篡改 mismatch 拒绝。
+- **mkrootfs-aarch64.sh**：Mo 组件全部双处同步 usr/bin（修"重建后 usr/bin 缺组件需手动补齐"）。
+- **mo2x 排查结论**：未知 syscall 号原本就有完整报错（含号与位置），此前"静默截断"系测试时丢弃 stderr——非代码缺陷，不修改；写进文档教训。
+- a64：mpkg.a64 78728B，双 rootfs 四处部署。
+
 
