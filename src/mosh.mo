@@ -26,7 +26,6 @@ var RS_N: i64 = 0;         # run_script 读入长度
 var RS_I: i64 = 0; var RS_E: i64 = 0; var RK_K: i64 = 0;  # run_script 游标
 var DLJ: [8192] byte = 0;  # dispatch 复合段合并缓冲
 var SEGS: [32] i64 = 0;    # ; 切段指针表
-var DBG1: [16] byte = 0;
 var VG_K: i64 = 0;   # vget 下标（局部被破坏 → 全局）
 var VS_K: i64 = 0;   # vset 下标
 var VK2: i64 = 0;    # debug 遍历下标
@@ -116,10 +115,21 @@ fn compound_kw(t: i64) -> i64 {
     return 0;
 }
 
+var LSEG: [2048] byte = 0;   # 第十六轮：切段副本缓冲（LINE 保持完整）
+var BLK: [131072] byte = 0;   # 第十六轮：多行复合块累积缓冲
+var BLK_N: i64 = 0;
+var BLK_K: i64 = 0;
+var FN_IN: i64 = 0;    # 第十六轮：函数体执行中标志
+var FNR_ET: i64 = 0;   # return 触发的提前退出标志
 fn builtin(n: i64) -> i64 {
     let a0: i64 = TOKS[0];
     if streq(a0, "break") == 1 { BRKF = BRKF + 1; LAST = 0; return 1; }
     if streq(a0, "continue") == 1 { CTNF = CTNF + 1; LAST = 0; return 1; }
+    if streq(a0, "return") == 1 {   # 第十六轮：函数返回（仅函数体内生效；LAST=返回值）
+        if n > 1 { LAST = atoi(TOKS[1]); } else { LAST = 0; }
+        if FN_IN > 0 { FNR_ET = 1; }
+        return 1;
+    }
     if streq(a0, "read") == 1 {
         if n > 1 {
             RD_J = 0;
@@ -470,6 +480,7 @@ fn ae_expr() -> i64 {
 }
 
 # ---- 函数定义 + 位置参数（第九轮）----
+var FN_BRP: i64 = 0;   # 第十六轮：fn 体 '{' 位置（FN_SW 被拷名字段复用，不可跨段依赖）
 var FN_NM: [8] i64 = 0;
 var FN_BD: [8] i64 = 0;
 var FN_N: i64 = 0;
@@ -955,10 +966,29 @@ fn fn_try_def(seg: i64) -> i64 {
         }
     }
     if FN_DP < 1 { return 0; }
-    # "(" 后跳空格必须 '{'
+    # "(" 后跳空格与 "-> type" 返回标注，必须遇 '{'（第十六轮：Mo 风格 fn name() -> i64 {）
     FN_SW = FN_DP + 2;
     while load8(seg + FN_SW) == 32 { FN_SW = FN_SW + 1; }
+    FN_RUN = 1;
+    FN_DQ = 0;
+    while FN_RUN == 1 {
+        FN_ST = load8(seg + FN_SW);
+        if FN_ST == 0 { FN_RUN = 0; }
+        else {
+            if FN_ST == 34 { if FN_DQ == 0 { FN_DQ = 1; } else { FN_DQ = 0; } }
+            if FN_ST == 39 { if FN_DQ == 0 { FN_DQ = 2; } else { FN_DQ = 0; } }
+            if FN_DQ == 0 {
+                if FN_ST == 123 { FN_RUN = 0; }
+                else {
+                    if FN_ST == 32 { FN_SW = FN_SW + 1; }
+                    else { FN_SW = FN_SW + 1; }
+                }
+            }
+            else { FN_SW = FN_SW + 1; }
+        }
+    }
     if load8(seg + FN_SW) != 123 { return 0; }
+    FN_BRP = FN_SW;
     # 名字 = [FN_SI2+1, FN_DP)
     FN_SI2 = FN_DP - 1;
     FN_RUN = 1;
@@ -983,10 +1013,8 @@ fn fn_try_def(seg: i64) -> i64 {
         FN_SW = FN_SW + 1;
     }
     store8(&FN_NB + FN_MJ, 0);
-    # body 收集：从 '{' 后到配对 '}'
-    FN_SW = FN_DP + 2;
-    while load8(seg + FN_SW) == 32 { FN_SW = FN_SW + 1; }
-    FN_SI2 = FN_SW + 1;
+    # body 收集：从 '{'（FN_BRP）后到配对 '}'
+    FN_SI2 = FN_BRP + 1;
     FN_DQ = 0;
     FN_CP = 1;
     FN_MJ = 0;
@@ -1157,7 +1185,9 @@ fn run_line(seg: i64) -> i64 {
                     FN_LB[FN_LK] = load8(&LINE + FN_LK);
                     FN_LK = FN_LK + 1;
                 }
+                            FN_IN = FN_IN + 1;   # 第十六轮：深度计数（嵌套函数各自持有执行态）
                 dispatch_text(load64(&FN_BD + FN_CI * 8));
+                FN_IN = FN_IN - 1;
                 FN_LK = 0;
                 while FN_LK < 1024 {
                     store8(&LINE + FN_LK, FN_LB[FN_LK]);
@@ -1415,21 +1445,26 @@ fn dispatch_line(lp: i64) -> i64 {
     }
     # ; 切段（引号感知）→ 复合段合并：管道右侧的 while/for/if 与其 do...done/fi 段
     # 属同一复合语句，不能被 ; 拆开执行（GNU 语义）
-    let seg: i64 = &LINE;
+    # 第十六轮：切段工作在 LSEG 副本上——LINE 保持完整；函数调用（run_line 内
+    # dispatch_text）覆盖 LINE 时不再毁掉外层段指针（嵌套函数调用根治）
+    scopy(&LSEG, &LINE, strlen(&LINE));
+    store8(&LSEG + strlen(&LINE), 0);   # scopy 不补 NUL——残留垃圾会污染切段
+    let seg: i64 = &LSEG;
+    let sg: [32] i64 = 0;   # 第十六轮：段表局部化——嵌套 dispatch_line（函数调用）互不覆盖 SEGS
     let si: i64 = 0;
     let inq: i64 = 0;
     let sn: i64 = 0;
     while 1 == 1 {
-        let ch: i64 = load8(&LINE + si);
+        let ch: i64 = load8(&LSEG + si);
         if ch == 34 { if inq == 0 { inq = 1; } else { inq = 0; } }
         if ch == 39 { if inq == 0 { inq = 2; } else { inq = 0; } }
         if (ch == 59) && (inq == 0) {
-            store8(&LINE + si, 0);
-            if sn < 32 { SEGS[sn] = seg; sn = sn + 1; }
-            seg = &LINE + si + 1;
+            store8(&LSEG + si, 0);
+            if sn < 32 { sg[sn] = str_dup(seg); sn = sn + 1; }   # 第十六轮：堆副本（嵌套 dispatch_line 的 LSEG 覆盖隔离）
+            seg = &LSEG + si + 1;
         }
         if ch == 0 {
-            if load8(seg) != 0 { if sn < 32 { SEGS[sn] = seg; sn = sn + 1; } }
+            if load8(seg) != 0 { if sn < 32 { sg[sn] = str_dup(seg); sn = sn + 1; } }
             break;
         }
         si = si + 1;
@@ -1437,7 +1472,7 @@ fn dispatch_line(lp: i64) -> i64 {
     # 合并执行
     let gi: i64 = 0;
     while gi < sn {
-        let w0: i64 = seg_word(SEGS[gi]);
+        let w0: i64 = seg_word(sg[gi]);
         if compound_kw(w0) == 1 {
             # 复合头段：吞并后续段直到首词为 done/fi（含）
             let gj: i64 = gi + 1;
@@ -1446,18 +1481,18 @@ fn dispatch_line(lp: i64) -> i64 {
             DG_E = 0 - 1;
             DG_K = sn - 1;
             while DG_K > gi {
-                DG_W = seg_word(SEGS[DG_K]);
+                DG_W = seg_word(sg[DG_K]);
                 if (streq(DG_W, "done") == 1) || (streq(DG_W, "fi") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
                 DG_K = DG_K - 1;
             }
             while gj <= DG_E {
-                let w2: i64 = seg_word(SEGS[gj]);
+                let w2: i64 = seg_word(sg[gj]);
                 if (streq(w2, "for") == 1) || (streq(w2, "while") == 1) || (streq(w2, "if") == 1) { DG_DP = DG_DP + 1; }
                 # 用 DLJ 拼接：段间补 "; "
-                if joined == 0 { scopy(&DLJ, SEGS[gi], strlen(SEGS[gi])); joined = 1; }
+                if joined == 0 { scopy(&DLJ, sg[gi], strlen(sg[gi])); joined = 1; }
                 store8(&DLJ + strlen(&DLJ), 59);
                 store8(&DLJ + strlen(&DLJ), 32);
-                scat2(&DLJ, SEGS[gj]);
+                scat2(&DLJ, sg[gj]);
 
                 gj = gj + 1;
             }
@@ -1466,32 +1501,32 @@ fn dispatch_line(lp: i64) -> i64 {
             }
             gi = DG_E + 1;
         } else {
-            if load8(SEGS[gi]) != 0 {
-                if pipe_compound(SEGS[gi]) == 1 {
+            if load8(sg[gi]) != 0 {
+                if pipe_compound(sg[gi]) == 1 {
                     # 管道右侧复合：吞并后续段直到 done/fi（含），整段交给 run_andor
                     let gj2: i64 = gi + 1;
-                    scopy(&DLJ, SEGS[gi], strlen(SEGS[gi]));
+                    scopy(&DLJ, sg[gi], strlen(sg[gi]));
                     DG_DP = 1;
                     DG_E = 0 - 1;
                     DG_K = sn - 1;
                     while DG_K > gi {
-                        DG_W = seg_word(SEGS[DG_K]);
+                        DG_W = seg_word(sg[DG_K]);
                         if (streq(DG_W, "done") == 1) || (streq(DG_W, "fi") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
                         DG_K = DG_K - 1;
                     }
                     while gj2 <= DG_E {
-                        let w3: i64 = seg_word(SEGS[gj2]);
+                        let w3: i64 = seg_word(sg[gj2]);
                         if (streq(w3, "for") == 1) || (streq(w3, "while") == 1) || (streq(w3, "if") == 1) { DG_DP = DG_DP + 1; }
                         store8(&DLJ + strlen(&DLJ), 59);
                         store8(&DLJ + strlen(&DLJ), 32);
-                        scat2(&DLJ, SEGS[gj2]);
+                        scat2(&DLJ, sg[gj2]);
 
                         gj2 = gj2 + 1;
                     }
                     run_andor(&DLJ);
                     gi = gj2;
                 } else {
-                    run_andor(SEGS[gi]);
+                    run_andor(sg[gi]);
                     gi = gi + 1;
                 }
             } else { gi = gi + 1; }
@@ -1501,6 +1536,34 @@ fn dispatch_line(lp: i64) -> i64 {
 }
 
 # 脚本模式：逐行执行文件，退出码 = 最后一条命令状态
+fn dispatch_text(text: i64) -> i64 {
+    # 第十六轮：游标全局部化——函数嵌套调用递归进入本函数时互不毁
+    let dn: i64 = strlen(text);
+    let di: i64 = 0;
+    let de: i64 = 0;
+    let dk: i64 = 0;
+    while di < dn {
+        de = di;
+        while de < dn {
+            if load8(text + de) == 10 { break; }
+            de = de + 1;
+        }
+        if de > di {
+            dk = 0;
+            while dk < de - di {
+                store8(&LINE + dk, load8(text + di + dk));
+                dk = dk + 1;
+            }
+            store8(&LINE + (de - di), 0);
+            dispatch_line(&LINE);
+        }
+        di = de + 1;
+        if (FN_IN > 0) && (FNR_ET == 1) { break; }
+    }
+    FNR_ET = 0;
+    return LAST;
+}
+
 fn run_script(path: i64) -> i64 {
     RS_N = read_file(path, SBUF, 262144);
     if RS_N < 0 {
@@ -1530,35 +1593,6 @@ fn run_script(path: i64) -> i64 {
     }
     return LAST;
 }
-
-# 文本逐行 dispatch（-c 多行支持，第九轮）
-var DT_N: i64 = 0;
-var DT_I: i64 = 0;
-var DT_E: i64 = 0;
-var DT_K: i64 = 0;
-fn dispatch_text(text: i64) -> i64 {
-    DT_N = strlen(text);
-    DT_I = 0;
-    while DT_I < DT_N {
-        DT_E = DT_I;
-        while DT_E < DT_N {
-            if load8(text + DT_E) == 10 { break; }
-            DT_E = DT_E + 1;
-        }
-        if DT_E > DT_I {
-            DT_K = 0;
-            while DT_K < DT_E - DT_I {
-                store8(&LINE + DT_K, load8(text + DT_I + DT_K));
-                DT_K = DT_K + 1;
-            }
-            store8(&LINE + (DT_E - DT_I), 0);
-            dispatch_line(&LINE);
-        }
-        DT_I = DT_E + 1;
-    }
-    return LAST;
-}
-
 fn main() -> i64 {
     # 必须先 heap_init()：str_dup / dir_list 走的都是 mem.mo 的 bump 分配器，
     # 而 hp 初值是 0 —— 不初始化就 alloc 会返回地址 0，一写就段错误。

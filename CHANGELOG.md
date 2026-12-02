@@ -405,6 +405,14 @@ st_size 估算（非 st_blocks，稀疏文件偏大）；df 仅 statfs 单位换
 - **发现并修复**：Release 的两个 Android 包（motoko-android.tar.gz / fullrootfs）停留在 r14 前内容——xbuild-aarch64.sh 重建 dist-aarch64（含 r15 mpkg）后重打，r15 Release 两 asset 已替换（DEL 204→re-upload，9/9）。
 - **实锤待开发缺口（下轮候选）**：① mosh 文件模式不语义化（直接跑 .mo 文件被逐行当命令）——需脚本执行模式；② mosh 缺 print 字符串输出内建（仅 print_i64）；③ rootfs-aarch64 Ubuntu deb 依赖跟齐不全（usr/bin/ls 缺 libselinux.so.1，busybox ls 兜底）；④ svcctl list 在 qemu 下挂起（daemon socket 等待，未定位）。
 
+## v1.0-mo-r16 — 第十六轮：mosh 函数体系（2026-12-02）
+- **fn 函数定义+调用（Mo 风格）**：`fn name() -> i64 { body }` 与 `fn name() { body }` 双风格；定义注册 FN_NM/FN_BD 表，调用首词匹配→$1..$9 参数→体执行。
+- **return 内建**：`return N` 设 LAST=N 并提前终止函数体（FN_IN 深度计数+FNR_ET 标志，出口清理防泄漏）。
+- **根治三类全局态递归互毁（本轮核心 bug 链）**：① dispatch_text 游标 DT_* 全局→局部化（嵌套调用递归互毁是"段错位/跳段"总根因）；② dispatch_line 切段改 LSEG 副本（scopy 不补 NUL 的残留垃圾另修）+段表 SEGS 全局→局部 sg（嵌套覆盖）+段堆 strdup 隔离；③ 函数定义 fn_try_def 支持 "-> type" 返回标注扫描（FN_BRP 独立保存 '{' 位，原 FN_SW 被拷名字段复用覆盖）。
+- **实测全绿**：定义两风格/调用/嵌套（函数内调函数）/参数 $1/return 值短路（&&/|| 语义正确）/管道变量回归。
+- **已知限制（如实）**：多行 while/for/if 块在脚本模式静默吞行（吞并逻辑需单行复合形态）——`mosh -c 'for w in a b; do echo $w; done'` 单行复合全绿；多行块累积器已试装并回退，下轮用显式块解释器实现。
+- mosh.a64 74704B，双 rootfs 四处部署（usr/bin+opt/motoko/bin md5 一致）。
+
 ## v1.0-mo-r15 — 第十五轮：mpkg 软件源接入 2.0 + 工具链修复（2026-12-02）
 - **Packages 索引 5 字段格式**：`name\tversion\tsize\tsha256\tfilename`（兼容旧 4 段：按 tab 计数判定）——index_parse 填 F_VER。
 - **源安装接入版本策略**：`mpkg install NAME` 现在比较索引版本与已装版本——高→Upgrading（下载→sha256 校验→Ed25519 验签→安装）、同→"already installed" 跳过、低→拒绝（--force 可降级）。
