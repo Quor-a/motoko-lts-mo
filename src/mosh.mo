@@ -433,6 +433,15 @@ var CS_K: i64 = 0;
 var CS_FW: i64 = 0;
 var CS_L: i64 = 0;
 var CS_VP: i64 = 0;
+var CWH: [64] byte = 0;
+var CWH_J: i64 = 0;
+var CS_MJ: i64 = 0;
+var CS_MP: i64 = 0;
+var CS_MN: i64 = 0;
+var CS_MR: i64 = 0;
+var CS_TB: i64 = 0;
+var CS_TV: i64 = 0;
+var CS_TP: i64 = 0;
 var EN_B: [24] byte = 0;   # 通用 load8/store8 两步化暂存
 var EC_T2P: i64 = 0;   # 段指针暂存
 var EC_C2: [2048] byte = 0;
@@ -1286,7 +1295,30 @@ fn exec_compound(buf: i64) -> i64 {
                     store8(&CS_P + pj, 0);
                     let m: i64 = 0;
                     if streq(&CS_P, "*") == 1 { m = 1; }
-                    if streq(&CS_P, &CS_V) == 1 { m = 1; }
+                    CS_TP = &CS_P; CS_TV = &CS_V; if streq(CS_TP, CS_TV) == 1 { m = 1; }
+                    # r25: 多模式 "a|b|c)"——按 '|' 切分逐个比较
+                    if m == 0 {
+                        CS_MJ = 0;
+                        CS_MP = 0;
+                        while CS_MJ < CS_L - 1 {
+                            if load8(&CS_P + CS_MJ) == 124 {
+                                CS_MN = CS_MJ - CS_MP;
+                                CS_MR = 0;
+                                while CS_MR < CS_MN { store8(&CS_B + CS_MR, load8(&CS_P + CS_MP + CS_MR)); CS_MR = CS_MR + 1; }
+                                store8(&CS_B + CS_MN, 0);
+                                CS_TB = &CS_B; CS_TV = &CS_V; if streq(CS_TB, CS_TV) == 1 { m = 1; }
+                                CS_MP = CS_MJ + 1;
+                            }
+                            if m == 1 { CS_MJ = CS_L; } else { CS_MJ = CS_MJ + 1; }
+                        }
+                        if m == 0 {
+                            CS_MN = CS_L - 1 - CS_MP;
+                            CS_MR = 0;
+                            while CS_MR < CS_MN { store8(&CS_B + CS_MR, load8(&CS_P + CS_MP + CS_MR)); CS_MR = CS_MR + 1; }
+                            store8(&CS_B + CS_MN, 0);
+                            CS_TB = &CS_B; CS_TV = &CS_V; if streq(CS_TB, CS_TV) == 1 { m = 1; }
+                        }
+                    }
                     if m == 1 {
                         hit = 1;
                         let bp: i64 = skipsp(CS_FW + CS_L);
@@ -1969,10 +2001,16 @@ fn dispatch_line(lp: i64) -> i64 {
             let joined: i64 = 0;
             DG_DP = 1;
             DG_E = 0 - 1;
+            CWH_J = 0;
+            while (load8(w0 + CWH_J) != 0) && (CWH_J < 63) { store8(&CWH + CWH_J, load8(w0 + CWH_J)); CWH_J = CWH_J + 1; }
+            store8(&CWH + CWH_J, 0);
             DG_K = sn - 1;
             while DG_K > gi {
                 DG_W = seg_word(sg[DG_K]);
-                if (streq(DG_W, "done") == 1) || (streq(DG_W, "fi") == 1) || (streq(DG_W, "esac") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
+                # r25: 终止词按块头匹配（word_is 词边界感知；seg_word 返回整段指针不可 streq）
+                if (word_is(&CWH, "case") == 1) && (word_is(DG_W, "esac") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
+                if (word_is(&CWH, "if") == 1) && (word_is(DG_W, "fi") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
+                if (word_is(&CWH, "case") != 1) && (word_is(&CWH, "if") != 1) && (word_is(DG_W, "done") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
                 DG_K = DG_K - 1;
             }
             while gj <= DG_E {
