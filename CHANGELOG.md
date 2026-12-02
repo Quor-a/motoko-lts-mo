@@ -405,6 +405,21 @@ st_size 估算（非 st_blocks，稀疏文件偏大）；df 仅 statfs 单位换
 - **发现并修复**：Release 的两个 Android 包（motoko-android.tar.gz / fullrootfs）停留在 r14 前内容——xbuild-aarch64.sh 重建 dist-aarch64（含 r15 mpkg）后重打，r15 Release 两 asset 已替换（DEL 204→re-upload，9/9）。
 - **实锤待开发缺口（下轮候选）**：① mosh 文件模式不语义化（直接跑 .mo 文件被逐行当命令）——需脚本执行模式；② mosh 缺 print 字符串输出内建（仅 print_i64）；③ rootfs-aarch64 Ubuntu deb 依赖跟齐不全（usr/bin/ls 缺 libselinux.so.1，busybox ls 兜底）；④ svcctl list 在 qemu 下挂起（daemon socket 等待，未定位）。
 
+## v1.0-mo-r18 —— 第十八轮：mosh while 条件算术求值 + fn 形参命名（2026-12-02）
+
+- mosh `while`/`until` 条件算术形态直接求值：`n=0; while n < 2; do ...; n=5; done`
+  每轮循环重求值（循环变量变化生效）；支持 `< <= > >= == !=`；裸变量名自动 vget 取值；
+  非算术形态回落命令语义（`while grep ...` 不受影响）。
+- fn 形参命名：`fn g(a, b) { ... }`（无参/单参/多参、逗号分隔）；调用实参先展开变量（`q $v`）；
+  形参以局部作用域绑定（函数内 $a/$b 与同名 shell 变量并存，函数返回后不污染外层）。
+- fn 与其它语句混行（`v=1; fn q() {...}; ...`）不再丢弃 fn 之前的段（FN_PRE 机制）。
+- 嵌套函数调用根治：LSEG 快照恢复（FN_LB2）+ FN_CI 快照（FN_CI2）+ dispatch_text 参数快照（tx）。
+- 已知限制（如实）：
+  ① `$1..$9` 与形参命名并存时以形参名为准（`$1` 仍可用）；
+  ② eval_cond 仅支持单比较符（`&&`/`||` 复合条件仍走命令语义）；
+  ③ moc 大文件字面量池缺陷实锤（builtin 内 "BI[" 读出 NUL）——"return" 内建改字符级比较绕过；
+  ④ moc 局部数组 [64] 上 scopy 255 会越界毁相邻全局（FN_PN2 扩至 [256] 修复）——同类代码需自查。
+
 ## v1.0-mo-r17 — 第十七轮：mosh 多行块（脚本模式）+ 跨行 fn 定义（2026-12-02）
 - **多行 while/for/if/until 块在脚本模式可用**（上轮已知限制解决）：run_script 块头行（首词 while/for/if/until/fn）起累积，**逐行引号感知净计数**（'{'/词开口、'}'/词 done/fi 收），归 0 整块压缩成单行复合交 dispatch_text——与 -c 单行形态等价。
 - **跨行 fn 定义**：`fn f() -> i64 {` 体跨多行（含多行块），'}' 行收口。

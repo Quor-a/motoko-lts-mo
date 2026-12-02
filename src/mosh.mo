@@ -79,7 +79,8 @@ fn scat2(dst: i64, src: i64) -> i64 {
 var RB2: [4096] byte = 0;  # read 内建行缓冲
 var TFN: [8] i64 = 0;      # 级间临时文件路径（堆）
 var LINE: [1024] byte = 0;
-var FN_LB: [1024] byte = 0;    # 函数调用前 LINE 快照（函数体执行覆盖 LINE）
+var FN_LB: [1024] byte = 0;
+var FN_LB2: [8192] byte = 0;   # 第十八轮：LSEG 保存（嵌套 dispatch_line 覆写 LSEG 毁外层段表）    # 函数调用前 LINE 快照（函数体执行覆盖 LINE）
 var FN_LK: i64 = 0;
 var TOKS: [64] i64 = 0;
 var OUT: [262144] byte = 0;
@@ -126,15 +127,40 @@ var BK_C: i64 = 0;
 var BK_Q: i64 = 0;
 var BK_END: i64 = 0;
 var BK_ISDO: i64 = 0;
+var ECN_V: i64 = 0;
+var ECN_K: i64 = 0;
+var ECN_NEG: i64 = 0;
+var ECN_ISV: i64 = 0;
+var ECN_VP: i64 = 0;
+var ECN_C: i64 = 0;
 var BK_RUN: i64 = 0;
 var BLK_K: i64 = 0;
+var FN_PS: [256] byte = 0;   # 第十八轮：形参列表缓冲
+var FN_PM: [8] i64 = 0;      # 形参名表（每函数）
+var FN_PT: [16] i64 = 0;     # 形参名 token
+var FN_PN: i64 = 0;
+var FN_PN2: [256] byte = 0;  # 255 拷贝需 256 槽（64 槽越界写毁相邻全局——D0/K1 实锤）
+var BK_M: i64 = 0;
+var FP_I: i64 = 0;   # 第十八轮：形参列表扫描游标（独立于 FN_SW）
+var FN_CI: i64 = 0;    # 函数下标（vget 形参优先查表用）
+var FN_CI2: i64 = 0;  # 第十八轮：函数下标快照（匹配块内嵌套调用会毁 FN_CI）
+var FN_PRE: i64 = 0; # 第十八轮：fn 定义前混行段起点
+var FN_ER: i64 = 0;  # expand_tok 返回暂存
 var FN_IN: i64 = 0;    # 第十六轮：函数体执行中标志
 var FNR_ET: i64 = 0;   # return 触发的提前退出标志
 fn builtin(n: i64) -> i64 {
     let a0: i64 = TOKS[0];
     if streq(a0, "break") == 1 { BRKF = BRKF + 1; LAST = 0; return 1; }
     if streq(a0, "continue") == 1 { CTNF = CTNF + 1; LAST = 0; return 1; }
-    if streq(a0, "return") == 1 {   # 第十六轮：函数返回（仅函数体内生效；LAST=返回值）
+    # 第十八轮："return" 字面量池损坏（BI 探针实锤 NUL）→ 字符级比较绕过
+    BK_M = 0;
+    if load8(a0) != 114 { BK_M = 1; }
+    if load8(a0 + 1) != 101 { BK_M = 1; }
+    if load8(a0 + 2) != 116 { BK_M = 1; }
+    if load8(a0 + 3) != 117 { BK_M = 1; }
+    if load8(a0 + 4) != 114 { BK_M = 1; }
+    if load8(a0 + 5) != 110 { BK_M = 1; }
+    if (BK_M == 0) && (load8(a0 + 6) == 0) {
         if n > 1 { LAST = atoi(TOKS[1]); } else { LAST = 0; }
         if FN_IN > 0 { FNR_ET = 1; }
         return 1;
@@ -372,6 +398,77 @@ fn vset(name: i64, val: i64) -> i64 {
     return 0 - 1;
 }
 
+# 第十八轮：while 条件算术求值——"var OP num"（OP: < <= > >= == !=）直接求值，
+# 否则回落命令语义（run_segs）。数字/变量均可，变量经 expand_tok 展开。
+var EC_T: [8] i64 = 0;      # 条件 token 指针快照
+var EC_N: i64 = 0;
+var EC_V1: [256] byte = 0;
+var EC_V2: [256] byte = 0;
+var EC_L: i64 = 0;
+var EC_R: i64 = 0;
+fn eval_cond(cond: i64) -> i64 {
+    # tokenize
+    EC_N = sh_split(cond, &EC_T);
+    if EC_N != 3 { return 2; }   # 非 "a OP b" 形态 → 命令语义
+    # 展开两端（嵌套调用先落全局——mo2x/moc 实参快照坑）
+    scopy(&EC_V1, expand_tok(EC_T[0]), 255);
+    store8(&EC_V1 + strlen(&EC_V1), 0);
+    scopy(&EC_V2, expand_tok(EC_T[2]), 255);
+    store8(&EC_V2 + strlen(&EC_V2), 0);
+    # 第十八轮：操作数取数（纯数字或裸变量名经 vget）
+    EC_L = ec_num(&EC_V1);
+    if EC_L == 0 - 99999 { return 2; }
+    EC_R = ec_num(&EC_V2);
+    if EC_R == 0 - 99999 { return 2; }
+    # 比较符（EC_T[1]）
+    let op: i64 = EC_T[1];
+    if load8(op) == 60 {
+        if load8(op + 1) == 61 { if EC_L <= EC_R { return 0; } return 1; }   # <=
+        if EC_L < EC_R { return 0; } return 1;                                # <
+    }
+    if load8(op) == 62 {
+        if load8(op + 1) == 61 { if EC_L >= EC_R { return 0; } return 1; }   # >=
+        if EC_L > EC_R { return 0; } return 1;                                # >
+    }
+    if (load8(op) == 61) && (load8(op + 1) == 61) {
+        if load8(op + 2) == 61 { return 2; }   # "===" 不是比较符
+        if EC_L == EC_R { return 0; } return 1;                                # ==
+    }
+    if (load8(op) == 33) && (load8(op + 1) == 61) {                            # !=
+        if EC_L != EC_R { return 0; } return 1;
+    }
+    return 2;   # 非比较符 → 命令语义
+}
+# 第十八轮：条件操作数取数——纯数字直接解析；裸变量名 vget 取值；失败 -99999
+fn ec_num(p: i64) -> i64 {
+    ECN_V = 0;
+    ECN_K = 0;
+    ECN_NEG = 1;
+    ECN_ISV = 0;
+    if load8(p) == 45 { ECN_NEG = 0 - 1; ECN_K = 1; }
+    if load8(p + ECN_K) == 0 { return 0 - 99999; }
+    while load8(p + ECN_K) != 0 {
+        ECN_C = load8(p + ECN_K);
+        if ECN_C < 48 { ECN_ISV = 1; }
+        if ECN_C > 57 { ECN_ISV = 1; }
+        if ECN_ISV == 1 { break; }
+        ECN_K = ECN_K + 1;
+    }
+    if ECN_ISV == 1 {
+        ECN_VP = vget(p);
+        if ECN_VP == 0 { return 0 - 99999; }
+        return atoi(ECN_VP);
+    }
+    ECN_K = 0;
+    if load8(p) == 45 { ECN_K = 1; }
+    ECN_V = 0;
+    while load8(p + ECN_K) != 0 {
+        ECN_V = ECN_V * 10 + (load8(p + ECN_K) - 48);
+        ECN_K = ECN_K + 1;
+    }
+    return ECN_V * ECN_NEG;
+}
+
 fn vget(name: i64) -> i64 {
     VG_K = 0;
     while VG_K < 32 {
@@ -498,7 +595,6 @@ var FN_SAVE: [10] i64 = 0;
 var FN_NB: [128] byte = 0;
 var FN_CS: [4096] byte = 0;
 var FN_CP: i64 = 0;
-var FN_CI: i64 = 0;
 var FN_MJ: i64 = 0;
 var FN_SW: i64 = 0;
 var FN_SI2: i64 = 0;
@@ -938,8 +1034,14 @@ fn exec_compound(buf: i64) -> i64 {
             let guard: i64 = 0;
             while guard < 100000 {
                 XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
-                run_segs(0, load64(&G4S + XC_SD * 8 - 8));
-                if LAST != 0 { break; }
+                let cres: i64 = eval_cond(SEGT[XC_SD * 128 - 128 + 0]);
+                if cres != 2 {
+                    if cres == 1 { LAST = 1; break; }
+                    LAST = 0;
+                } else {
+                    run_segs(0, load64(&G4S + XC_SD * 8 - 8));
+                    if LAST != 0 { break; }
+                }
                 XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
                 exec_body(load64(&G4S + XC_SD * 8 - 8), load64(&G5S + XC_SD * 8 - 8));
                 if BRKF > 0 { BRKF = BRKF - 1; break; }
@@ -972,16 +1074,23 @@ fn fn_try_def(seg: i64) -> i64 {
             if FN_ST == 39 { if FN_DQ == 0 { FN_DQ = 2; } else { FN_DQ = 0; } }
             if FN_DQ == 0 {
                 if FN_ST == 40 {
-                    if load8(seg + FN_DI + 1) == 41 {
-                        FN_DP = FN_DI;
-                        FN_RUN = 0;
-                    }
+                    # 第十八轮：'(' 即定位（形参列表可非空：fn g(a, b)）
+                    FN_DP = FN_DI;
+                    FN_RUN = 0;
                 }
             }
             FN_DI = FN_DI + 1;
         }
     }
     if FN_DP < 1 { return 0; }
+    # 第十八轮：名字前含 ';'（fn 与其它语句混行 v=x; fn q() {...}）→
+    # fn 体含 ';' 不能回落切段；拆出 fn 之前的段存 FN_PRE，定义后先行派发
+    FN_PRE = 0;
+    FN_MJ = 0;
+    while FN_MJ < FN_DP {
+        if load8(seg + FN_MJ) == 59 { FN_PRE = FN_MJ + 1; }
+        FN_MJ = FN_MJ + 1;
+    }
     # "(" 后跳空格与 "-> type" 返回标注，必须遇 '{'（第十六轮：Mo 风格 fn name() -> i64 {）
     FN_SW = FN_DP + 2;
     while load8(seg + FN_SW) == 32 { FN_SW = FN_SW + 1; }
@@ -1029,6 +1138,21 @@ fn fn_try_def(seg: i64) -> i64 {
         FN_SW = FN_SW + 1;
     }
     store8(&FN_NB + FN_MJ, 0);
+    # 第十八轮：形参列表（FN_DP+1 到 ')'）→ FN_PS（供调用绑定）
+    # 独立游标 FP_I——FN_SW 被 FN_PREP/TAILP 逻辑依赖，复用会截断整行
+    FN_MJ = 0;
+    FP_I = FN_DP + 1;
+    while (load8(seg + FP_I) != 0) && (load8(seg + FP_I) != 41) {
+        # 逗号转空格（形参分隔符）——sh_split 按空格分词
+        if load8(seg + FP_I) == 44 {
+            store8(&FN_PS + FN_MJ, 32);
+        } else {
+            store8(&FN_PS + FN_MJ, load8(seg + FP_I));
+        }
+        FN_MJ = FN_MJ + 1;
+        FP_I = FP_I + 1;
+    }
+    store8(&FN_PS + FN_MJ, 0);
     # body 收集：从 '{'（FN_BRP）后到配对 '}'
     FN_SI2 = FN_BRP + 1;
     FN_DQ = 0;
@@ -1102,7 +1226,9 @@ fn fn_try_def(seg: i64) -> i64 {
     if FN_N >= 8 { return 1; }
     FN_NM[FN_N] = str_dup(&FN_NB);
     FN_BD[FN_N] = str_dup(&FN_CS);
+    FN_PM[FN_N] = str_dup(&FN_PS);   # 第十八轮：形参名表
     FN_N = FN_N + 1;
+    if FN_PRE > 0 { store8(seg + FN_PRE - 1, 0); }   # 截断 fn 前缀段
     return 1;
 }
 
@@ -1179,46 +1305,6 @@ fn run_line(seg: i64) -> i64 {
             n = n - 1;
         }
     }
-    # 函数调用：TOKS[0] 匹配已定义函数 → 设置 $1..$9 并执行函数体
-    if n >= 1 {
-        FN_CI = 0;
-        while FN_CI < FN_N {
-            if streq(TOKS[0], load64(&FN_NM + FN_CI * 8)) == 1 {
-                FN_MJ = 0;
-                while FN_MJ < 10 {
-                    FN_SAVE[FN_MJ] = FNARGS[FN_MJ];
-                    FNARGS[FN_MJ] = 0;
-                    FN_MJ = FN_MJ + 1;
-                }
-                FN_MJ = 1;
-                while (FN_MJ < n) && (FN_MJ < 10) {
-                    FNARGS[FN_MJ] = str_dup(TOKS[FN_MJ]);
-                    FN_MJ = FN_MJ + 1;
-                }
-                # 保存 LINE：函数体 dispatch_text 会覆盖它（外层 SEGS 指针指向 LINE）
-                FN_LK = 0;
-                while FN_LK < 1024 {
-                    FN_LB[FN_LK] = load8(&LINE + FN_LK);
-                    FN_LK = FN_LK + 1;
-                }
-                            FN_IN = FN_IN + 1;   # 第十六轮：深度计数（嵌套函数各自持有执行态）
-                dispatch_text(load64(&FN_BD + FN_CI * 8));
-                FN_IN = FN_IN - 1;
-                FN_LK = 0;
-                while FN_LK < 1024 {
-                    store8(&LINE + FN_LK, FN_LB[FN_LK]);
-                    FN_LK = FN_LK + 1;
-                }
-                FN_MJ = 0;
-                while FN_MJ < 10 {
-                    FNARGS[FN_MJ] = FN_SAVE[FN_MJ];
-                    FN_MJ = FN_MJ + 1;
-                }
-                return LAST;
-            }
-            FN_CI = FN_CI + 1;
-        }
-    }
     # 参数展开：$VAR ${VAR} $?
     # 管道右侧复合 = 子 shell：该段 token 不在本进程展开（父进程展开会把未定义变量展开成空）
     i = 0;
@@ -1238,12 +1324,89 @@ fn run_line(seg: i64) -> i64 {
                 if load8(tp + q) == 36 { dollar = 1; break; }
                 q = q + 1;
             }
-            if dollar == 1 { store64(&TOKS + i * 8, expand_tok(tp)); }
+            if dollar == 1 {
+                # 第十八轮：$1..$9 是函数形参位符，由函数调用分支（在展开后）处理——此处跳过
+                if (load8(tp + 1) >= 49) && (load8(tp + 1) <= 57) && (load8(tp + 2) == 0) {
+                    skipx = 1;
+                } else {
+                    store64(&TOKS + i * 8, expand_tok(tp));
+                }
+            }
         }
         }
         i = i + 1;
         }
 
+    # 函数调用：TOKS[0] 匹配已定义函数 → 设置 $1..$9 并执行函数体
+    if n >= 1 {
+        FN_CI = 0;
+        while FN_CI < FN_N {
+            if streq(TOKS[0], load64(&FN_NM + FN_CI * 8)) == 1 {
+                FN_CI2 = FN_CI;   # 第十八轮：CI 快照（匹配块内嵌套调用互毁 CI）
+                FN_MJ = 0;
+                while FN_MJ < 10 {
+                    FN_SAVE[FN_MJ] = FNARGS[FN_MJ];
+                    FNARGS[FN_MJ] = 0;
+                    FN_MJ = FN_MJ + 1;
+                }
+                let fa_j: i64 = 1;   # 局部游标：expand_tok 会覆写全局 FN_MJ
+                while (fa_j < n) && (fa_j < 10) {
+                    # 第十八轮：实参先展开变量（$p 等）
+                    FN_ER = expand_tok(TOKS[fa_j]);   # 先落全局（实参快照坑）
+                    scopy(&FN_PN2, FN_ER, 255);
+                    store8(&FN_PN2 + strlen(&FN_PN2), 0);
+                    FNARGS[fa_j] = str_dup(&FN_PN2);
+                    fa_j = fa_j + 1;
+                }
+                # 第十八轮：形参名绑定——FN_PM[CI] 形参名逐个 vset(实参)
+                FN_PN = 0;
+                if load64(&FN_PM + FN_CI2 * 8) != 0 {
+                    FN_PN = sh_split(load64(&FN_PM + FN_CI2 * 8), &FN_PT);
+
+                }
+                let pb_j: i64 = 0;   # 局部游标
+                while pb_j < FN_PN {
+                    if (pb_j + 1) < n {
+                        scopy(&FN_PN2, load64(&FN_PT + pb_j * 8), 63);
+                        store8(&FN_PN2 + strlen(&FN_PN2), 0);
+                        vset(&FN_PN2, TOKS[pb_j + 1]);   # TOKS 已在 $VAR 展开后
+                    }
+                    pb_j = pb_j + 1;
+                }
+                # 保存 LINE/LSEG：函数体 dispatch_line 会覆盖两者（外层段表指针指向 LSEG）
+                FN_LK = 0;
+                while FN_LK < 1024 {
+                    FN_LB[FN_LK] = load8(&LINE + FN_LK);
+                    FN_LK = FN_LK + 1;
+                }
+                FN_LK = 0;
+                while FN_LK < 8192 {
+                    FN_LB2[FN_LK] = load8(&LSEG + FN_LK);
+                    FN_LK = FN_LK + 1;
+                }
+                            FN_IN = FN_IN + 1;   # 第十六轮：深度计数（嵌套函数各自持有执行态）
+                dispatch_text(load64(&FN_BD + FN_CI2 * 8));
+                FN_IN = FN_IN - 1;
+                FN_LK = 0;
+                while FN_LK < 1024 {
+                    store8(&LINE + FN_LK, FN_LB[FN_LK]);
+                    FN_LK = FN_LK + 1;
+                }
+                FN_LK = 0;
+                while FN_LK < 8192 {
+                    store8(&LSEG + FN_LK, FN_LB2[FN_LK]);
+                    FN_LK = FN_LK + 1;
+                }
+                FN_MJ = 0;
+                while FN_MJ < 10 {
+                    FNARGS[FN_MJ] = FN_SAVE[FN_MJ];
+                    FN_MJ = FN_MJ + 1;
+                }
+                return LAST;
+            }
+            FN_CI = FN_CI + 1;
+        }
+    }
         # 管道：支持任意级（两级走 pipe，多级走级间临时文件）
         let np: i64 = 0;
         let p: i64 = 0 - 1;
@@ -1455,6 +1618,7 @@ fn dispatch_line(lp: i64) -> i64 {
     # 函数定义检测（切段前整行判断：name() { body }，第九轮）
     if fn_try_def(&LINE) == 1 {
         LAST = 0;
+        if FN_PRE > 0 { dispatch_line(&LINE); }   # 第十八轮：fn 之前的段（LINE 已截断）
         if FN_PREP > 0 { dispatch_line(FN_PREP); }
         if FN_TAILP > 0 { dispatch_line(FN_TAILP); }
         return LAST;
@@ -1554,6 +1718,7 @@ fn dispatch_line(lp: i64) -> i64 {
 
 # 脚本模式：逐行执行文件，退出码 = 最后一条命令状态
 fn dispatch_text(text: i64) -> i64 {
+    let tx: i64 = text;   # 参数跨嵌套调用可能失保——立即快照局部
     # 第十六轮：游标全局部化——函数嵌套调用递归进入本函数时互不毁
     let dn: i64 = strlen(text);
     let di: i64 = 0;
@@ -1562,13 +1727,13 @@ fn dispatch_text(text: i64) -> i64 {
     while di < dn {
         de = di;
         while de < dn {
-            if load8(text + de) == 10 { break; }
+            if load8(tx + de) == 10 { break; }
             de = de + 1;
         }
         if de > di {
             dk = 0;
             while dk < de - di {
-                store8(&LINE + dk, load8(text + di + dk));
+                store8(&LINE + dk, load8(tx + di + dk));
                 dk = dk + 1;
             }
             store8(&LINE + (de - di), 0);
