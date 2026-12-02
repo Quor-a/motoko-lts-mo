@@ -1,5 +1,35 @@
 # 变更记录
 
+## 第二十七章：mosh case 嵌套（三重嵌套 + case 内复合块 + 复合块内 case）
+
+- **嵌套 case 全形态实测绿**：三重嵌套（外/中/内各自命中 default）、
+  case 内 while/if、if 内 case、while 内 case（K0/K1 迭代）、case 内
+  未命中走内层 `*)` 默认、多模式模式段 `a|z)` 体含嵌套 case
+- **根治四处底层缺陷**：
+  ① **exec_body 预加层**——嵌套复合块调用 exec_compound 前手动
+  `XC_SD+1`，而 exec_compound 内部又自管 CMT/XC_SD 加层，双重加层致
+  返回后 XC_SD 残留内层值，SEGT 索引错位野指针 SEGV（影响所有嵌套
+  复合块的历史隐患）——删除预加层
+  ② **esac 吞尾**——exec_compound 的 case 分支遇 esac 直接 return，
+  esac 后同块剩余段（如 case 后的赋值）被丢弃——ESACF 标志 + esac 后
+  剩余段照常 dispatch（bash 语义）
+  ③ **模式段提前 break**——case hit 后 bk 循环遇下一模式段（多模式
+  `1)` 形态）按 ')' 规则无条件 break，永远到不了 esac——hit==1 时改
+  为跳过模式段继续
+  ④ **词前边界**——seg_split 关键词切段与 run_script 块净计数加
+  sprev ∈ {空格/分号/换行/NUL} 前边界，"inner-done" 类连字符词的
+  done 不再误切；seg_word 全空格段返回 NULL 的三处调用点加保护
+- **新增 cs_blk_end 嵌套感知块终止查找**：case/if/while/for/until
+  深度计数定位本层 esac/fi/done，整块 exec_body 分发
+- **moc 代码形态坑（新）**：`if 局部 > 0 { f(局部) }` 形态静默失效
+  （加一行无关探针即修复）——ESACF 尾部段指针提全局 ES_P 绕开，与
+  r21 `f()!=0` 坑同族，记坑㉗
+- **回归**：s1-s27 与基线一致（s4 为 mo 语言脚本需 mo 解释器，mosh
+  报 not found 属预期）；tc/tu/ta/tp 套件 rc=0
+- 限制（如实）：eval_cond 裸 `==` 条件（无 [ ]/test 包裹）仍回落命令
+  执行为历史既有限制（r25 行为一致，非本轮引入）
+- mosh x86 1226999B / a64 77448B，双架构冒烟绿
+
 ## 第二十三轮：Android 缺口收尾
 
 - **① Android 传输包补全**：deploy-android.sh tar 清单补 logger/login/

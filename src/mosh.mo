@@ -445,6 +445,14 @@ var CS_TP: i64 = 0;
 var RK_EP: i64 = 0;
 var AE_VP: i64 = 0;
 var AE_N2: [64] byte = 0;
+var BE_K: i64 = 0;
+var BE_D: i64 = 0;
+var BE_W: i64 = 0;
+var CS_BE: i64 = 0;
+var ESACF: i64 = 0;
+var ES_P: i64 = 0;
+var BK_PB: i64 = 32;
+var BK_OK: i64 = 0;
 var EN_B: [24] byte = 0;   # 通用 load8/store8 两步化暂存
 var EC_T2P: i64 = 0;   # 段指针暂存
 var EC_C2: [2048] byte = 0;
@@ -949,6 +957,7 @@ fn skipsp(p: i64) -> i64 {
 fn seg_split(buf: i64) -> i64 {
     let n: i64 = 0;
     let inq: i64 = 0;
+    let sprev: i64 = 10;
     let seg: i64 = skipsp(buf);
     SEGT[XC_SD * 128 - 128 + 0] = seg;
     let i: i64 = 0;
@@ -959,6 +968,8 @@ fn seg_split(buf: i64) -> i64 {
         if inq == 0 {
 
             if 1 == 1 {
+                # r27: 词首前边界检查（"inner-done" 的 done 前是 '-'，不得误切）
+                if (sprev == 32) || (sprev == 59) || (sprev == 10) || (sprev == 0) {
                 let kl: i64 = 0 - 1;
                 if word_at(buf, i, "then") == 1 { kl = 4; }
                 if word_at(buf, i, "else") == 1 { kl = 4; }
@@ -972,6 +983,7 @@ fn seg_split(buf: i64) -> i64 {
                     seg = skipsp(buf + i + kl + 1);
                     i = i + kl;
                 }
+                }
             }
         }
         if (inq == 0) && ((ch == 59) || (ch == 10)) {
@@ -981,6 +993,7 @@ fn seg_split(buf: i64) -> i64 {
             seg = SEGT[XC_SD * 128 - 128 + n];
         }
         if ch == 0 { break; }
+        sprev = ch;
         i = i + 1;
     }
     if n < 128 {
@@ -989,10 +1002,30 @@ fn seg_split(buf: i64) -> i64 {
     return n;
 }
 
+# r27: 嵌套感知块终止查找——从 start 段（复合头）起，case→esac / if→fi / while|for|until→done
+fn cs_blk_end(start: i64, ns: i64) -> i64 {
+    BE_K = start;
+    BE_D = 0;
+    while BE_K < ns {
+        BE_W = seg_word(SEGT[XC_SD * 128 - 128 + BE_K]);
+        if BE_W != 0 {
+            if word_is(BE_W, "case") == 1 { BE_D = BE_D + 1; }
+            if word_is(BE_W, "esac") == 1 { BE_D = BE_D - 1; if BE_D == 0 { return BE_K; } }
+            if word_is(BE_W, "if") == 1 { BE_D = BE_D + 1; }
+            if word_is(BE_W, "fi") == 1 { BE_D = BE_D - 1; if BE_D == 0 { return BE_K; } }
+            if (word_is(BE_W, "while") == 1) || (word_is(BE_W, "for") == 1) || (word_is(BE_W, "until") == 1) { BE_D = BE_D + 1; }
+            if word_is(BE_W, "done") == 1 { BE_D = BE_D - 1; if BE_D == 0 { return BE_K; } }
+        }
+        BE_K = BE_K + 1;
+    }
+    return 0 - 1;
+}
+
 fn exec_after(a: i64, b: i64) -> i64 {
     EF_K = a + 1;
     while EF_K < b {
         EF_W = seg_word(SEGT[XC_SD * 128 - 128 + EF_K]);
+        if EF_W == 0 { EF_K = EF_K + 1; continue; }
         if (load8(EF_W) == 102) && (load8(EF_W + 1) == 105) && (load8(EF_W + 2) == 0) { break; }
         if (load8(EF_W) == 100) && (load8(EF_W + 1) == 111) && (load8(EF_W + 2) == 110) && (load8(EF_W + 3) == 101) { break; }
         dispatch_line(SEGT[XC_SD * 128 - 128 + EF_K]);
@@ -1005,8 +1038,8 @@ fn exec_body(a: i64, b: i64) -> i64 {
     EB_A = a;
     EB_B = b;
     join_segs(EB_A, EB_B);
-    if (first_is(&DLJ, "if") == 1) || (first_is(&DLJ, "for") == 1) || (first_is(&DLJ, "while") == 1) || (first_is(&DLJ, "until") == 1) {
-        XC_SD = XC_SD + 1;
+    if (first_is(&DLJ, "if") == 1) || (first_is(&DLJ, "for") == 1) || (first_is(&DLJ, "while") == 1) || (first_is(&DLJ, "until") == 1) || (first_is(&DLJ, "case") == 1) {
+        # r27: 删预加层——exec_compound 内部自管 CMT/XC_SD（预加导致返回后 XC_SD 残留错层）
         exec_compound(&DLJ);
     } else {
         EB_K = EB_A + 1;
@@ -1339,20 +1372,41 @@ fn exec_compound(buf: i64) -> i64 {
                     }
                     if m == 1 {
                         hit = 1;
+                        ESACF = 0;
                         let bp: i64 = skipsp(CS_FW + CS_L);
                         if load8(bp) != 0 { dispatch_line(bp); }
                         let bk: i64 = ck + 1;
                         while bk < ns {
                             let bsp: i64 = SEGT[XC_SD * 128 - 128 + bk];
+                            if bsp <= 0 { bk = bk + 1; continue; }   # r27: 野/空段防御
                             if load8(bsp) != 0 {
                                 let bw: i64 = seg_word(bsp);
-                                if (load8(bw) == 101) && (load8(bw + 1) == 115) && (load8(bw + 2) == 97) && (load8(bw + 3) == 99) && (load8(bw + 4) == 0) { bk = ns; break; }
+                                if (load8(bw) == 101) && (load8(bw + 1) == 115) && (load8(bw + 2) == 97) && (load8(bw + 3) == 99) && (load8(bw + 4) == 0) { ESACF = 1; break; }
+                                # r27: 复合头段（嵌套 case/if/while/for/until）→ 嵌套感知整块 exec_body
+                                if (word_is(bw, "case") == 1) || (word_is(bw, "if") == 1) || (word_is(bw, "while") == 1) || (word_is(bw, "for") == 1) || (word_is(bw, "until") == 1) {
+                                    let cbel: i64 = cs_blk_end(bk, ns);
+                                    if cbel > 0 {
+                                        exec_body(bk - 1, cbel + 1);
+                                        bk = cbel + 1;
+                                        continue;
+                                    }
+                                }
                                 let bl: i64 = 0;
                                 while (load8(bw + bl) != 0) && (load8(bw + bl) != 32) { bl = bl + 1; }
-                                if (bl > 1) && (load8(bw + bl - 1) == 41) { bk = ns; break; }
+                                if (bl > 1) && (load8(bw + bl - 1) == 41) { if hit == 0 { bk = ns; break; } bk = bk + 1; continue; }
                                 dispatch_line(bsp);
                             }
                             bk = bk + 1;
+                        }
+                        # r27: bash 语义——esac 后同块剩余段照常 dispatch
+                        if ESACF == 1 {
+                            ESACF = 0;
+                            bk = bk + 1;
+                            while bk < ns {
+                                ES_P = SEGT[XC_SD * 128 - 128 + bk];
+                                if ES_P > 0 { dispatch_line(ES_P); }
+                                bk = bk + 1;
+                            }
                         }
                     }
                 } else {
@@ -2037,14 +2091,17 @@ fn dispatch_line(lp: i64) -> i64 {
             DG_K = sn - 1;
             while DG_K > gi {
                 DG_W = seg_word(sg[DG_K]);
+                if DG_W != 0 {
                 # r25: 终止词按块头匹配（word_is 词边界感知；seg_word 返回整段指针不可 streq）
                 if (word_is(&CWH, "case") == 1) && (word_is(DG_W, "esac") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
                 if (word_is(&CWH, "if") == 1) && (word_is(DG_W, "fi") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
                 if (word_is(&CWH, "case") != 1) && (word_is(&CWH, "if") != 1) && (word_is(DG_W, "done") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
+                }
                 DG_K = DG_K - 1;
             }
             while gj <= DG_E {
                 let w2: i64 = seg_word(sg[gj]);
+                if w2 == 0 { gj = gj + 1; continue; }
                 if (streq(w2, "for") == 1) || (streq(w2, "while") == 1) || (streq(w2, "if") == 1) || (streq(w2, "until") == 1) { DG_DP = DG_DP + 1; }
                 # 用 DLJ 拼接：段间补 "; "
                 if joined == 0 {
@@ -2062,7 +2119,7 @@ fn dispatch_line(lp: i64) -> i64 {
             if joined == 1 {
                 exec_compound(&DLJ);
             }
-            gi = DG_E + 1;
+            if DG_E < 0 { gi = gi + 1; } else { gi = DG_E + 1; }   # r27: 找不到终止词不回环死循环
         } else {
             if load8(sg[gi]) != 0 {
                 if pipe_compound(sg[gi]) == 1 {
@@ -2092,7 +2149,7 @@ fn dispatch_line(lp: i64) -> i64 {
                         gj2 = gj2 + 1;
                     }
                     run_andor(&DLJ);
-                    gi = gj2;
+                    if DG_E < 0 { gi = gi + 1; } else { gi = gj2; }   # r27: 同上保护
                 } else {
                     run_andor(sg[gi]);
                     gi = gi + 1;
@@ -2223,19 +2280,24 @@ fn run_script(path: i64) -> i64 {
                     if BK_C == 34 { if BK_Q == 0 { BK_Q = 1; } else { BK_Q = 0; } }
                     if BK_C == 39 { if BK_Q == 0 { BK_Q = 2; } else { BK_Q = 0; } }
                     if BK_Q == 0 {
-                        if BK_C == 123 { BLK_D = BLK_D + 1; }
-                        if BK_C == 125 { BLK_D = BLK_D - 1; }
-                        if (BK_C == 119) && (first_is(&LINE + BK_J, "while") == 1) { BLK_D = BLK_D + 1; }
-                        if BK_C == 102 {
+                        # r27: 词首前边界——前字符须为分隔符且非 '-'（"inner-done" 不误扣 done）
+                        BK_PB = 32;
+                        if BK_J > 0 { BK_PB = load8(&LINE + BK_J - 1); }
+                        BK_OK = 0;
+                        if (BK_PB == 32) || (BK_PB == 59) || (BK_PB == 123) || (BK_PB == 125) || (BK_PB == 41) || (BK_PB == 10) || (BK_PB == 38) { BK_OK = 1; }
+                        if (BK_C == 123) { BLK_D = BLK_D + 1; }
+                        if (BK_C == 125) { BLK_D = BLK_D - 1; }
+                        if (BK_OK == 1) && (BK_C == 119) && (first_is(&LINE + BK_J, "while") == 1) { BLK_D = BLK_D + 1; }
+                        if (BK_OK == 1) && (BK_C == 102) {
                             if first_is(&LINE + BK_J, "for") == 1 {
                                 BLK_D = BLK_D + 1;
                             }
                         }
-                        if (BK_C == 105) && (first_is(&LINE + BK_J, "if") == 1) { BLK_D = BLK_D + 1; }
-                        if (BK_C == 117) && (first_is(&LINE + BK_J, "until") == 1) { BLK_D = BLK_D + 1; }
-                        if (BK_C == 99) && (first_is(&LINE + BK_J, "case") == 1) { BLK_D = BLK_D + 1; }
-                        if (BK_C == 101) && (first_is(&LINE + BK_J, "esac") == 1) { BLK_D = BLK_D - 1; }
-                        if BK_C == 100 {
+                        if (BK_OK == 1) && (BK_C == 105) && (first_is(&LINE + BK_J, "if") == 1) { BLK_D = BLK_D + 1; }
+                        if (BK_OK == 1) && (BK_C == 117) && (first_is(&LINE + BK_J, "until") == 1) { BLK_D = BLK_D + 1; }
+                        if (BK_OK == 1) && (BK_C == 99) && (first_is(&LINE + BK_J, "case") == 1) { BLK_D = BLK_D + 1; }
+                        if (BK_OK == 1) && (BK_C == 101) && (first_is(&LINE + BK_J, "esac") == 1) { BLK_D = BLK_D - 1; }
+                        if (BK_OK == 1) && (BK_C == 100) {
                             if first_is(&LINE + BK_J, "done") == 1 {
                                 BLK_D = BLK_D - 1;
                             }
