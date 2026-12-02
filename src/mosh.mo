@@ -442,6 +442,9 @@ var CS_MR: i64 = 0;
 var CS_TB: i64 = 0;
 var CS_TV: i64 = 0;
 var CS_TP: i64 = 0;
+var RK_EP: i64 = 0;
+var AE_VP: i64 = 0;
+var AE_N2: [64] byte = 0;
 var EN_B: [24] byte = 0;   # 通用 load8/store8 两步化暂存
 var EC_T2P: i64 = 0;   # 段指针暂存
 var EC_C2: [2048] byte = 0;
@@ -675,6 +678,21 @@ fn ae_primary() -> i64 {
     if c == 45 { AE_P = AE_P + 1; return 0 - ae_primary(); }
     if c >= 48 {
         if c <= 57 { return ae_number(); }
+    }
+    if c == 36 {
+        # r26: $var / ${var} 形态——展开后取值（展开结果须为纯数字）
+        AE_P = AE_P + 1;
+        let k2: i64 = 0;
+        if load8(&AE_S + AE_P) == 123 { AE_P = AE_P + 1; }
+        while isname(load8(&AE_S + AE_P)) == 1 {
+            store8(&AE_N2 + k2, load8(&AE_S + AE_P));
+            k2 = k2 + 1;
+            AE_P = AE_P + 1;
+        }
+        store8(&AE_N2 + k2, 0);
+        if (k2 > 0) && (load8(&AE_S + AE_P) == 125) { AE_P = AE_P + 1; }
+        if k2 == 0 { return 0; }
+        return ae_var(&AE_N2);
     }
     let name: [64] byte = 0;
     let k: i64 = 0;
@@ -1612,12 +1630,24 @@ fn run_line(seg: i64) -> i64 {
                     RK_RI = 2;
                     while RK_RI < n {
                         RK_T2P2 = TOKS[RK_RI];
+                        if load8(RK_T2P2) == 36 {
+                            # r26: RHS token 含 $ 形态（$((..))/$var）先展开再拼
+                            RK_EP = expand_tok(RK_T2P2);
+                            RK_RK = 0;
+                            while (load8(RK_EP + RK_RK) != 0) && (load8(RK_EP + RK_RK) != 59) {
+                                store8(&AE_S + RK_RJ, load8(RK_EP + RK_RK));
+                                RK_RJ = RK_RJ + 1;
+                                RK_RK = RK_RK + 1;
+                            }
+                            if load8(RK_EP + RK_RK) == 59 { RK_SEMI = RK_RI; break; }
+                        } else {
                         RK_RK = 0;
                         while load8(RK_T2P2 + RK_RK) != 0 {
                             if load8(RK_T2P2 + RK_RK) == 59 { RK_SEMI = RK_RI; break; }
                             store8(&AE_S + RK_RJ, load8(RK_T2P2 + RK_RK));
                             RK_RJ = RK_RJ + 1;
                             RK_RK = RK_RK + 1;
+                        }
                         }
                         if RK_SEMI >= 0 { break; }
                         store8(&AE_S + RK_RJ, 32);
