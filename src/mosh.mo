@@ -118,6 +118,15 @@ fn compound_kw(t: i64) -> i64 {
 var LSEG: [2048] byte = 0;   # 第十六轮：切段副本缓冲（LINE 保持完整）
 var BLK: [131072] byte = 0;   # 第十六轮：多行复合块累积缓冲
 var BLK_N: i64 = 0;
+var BLK_D: i64 = 0;   # 第十七轮：块深度（嵌套复合）
+var BK_T: i64 = 0;
+var BK_K: i64 = 0;
+var BK_J: i64 = 0;
+var BK_C: i64 = 0;
+var BK_Q: i64 = 0;
+var BK_END: i64 = 0;
+var BK_ISDO: i64 = 0;
+var BK_RUN: i64 = 0;
 var BLK_K: i64 = 0;
 var FN_IN: i64 = 0;    # 第十六轮：函数体执行中标志
 var FNR_ET: i64 = 0;   # return 触发的提前退出标志
@@ -624,7 +633,14 @@ fn first_is(buf: i64, w: i64) -> i64 {
         let wc: i64 = load8(w + j);
         if wc == 0 {
             let nc: i64 = load8(buf + i + j);
-            if (nc == 0) || (nc == 32) || (nc == 10) { return 1; }
+            # 第十七轮：边界加 ';'/'}'/')'——词后紧跟分隔符（如 "done;"）此前不认，
+            # 是脚本内联 done/fi 判定失败的根因
+            if nc == 0 { return 1; }
+            if nc == 32 { return 1; }
+            if nc == 10 { return 1; }
+            if nc == 59 { return 1; }
+            if nc == 125 { return 1; }
+            if nc == 41 { return 1; }
             return 0;
         }
         if load8(buf + i + j) != wc { return 0; }
@@ -1460,11 +1476,12 @@ fn dispatch_line(lp: i64) -> i64 {
         if ch == 39 { if inq == 0 { inq = 2; } else { inq = 0; } }
         if (ch == 59) && (inq == 0) {
             store8(&LSEG + si, 0);
-            if sn < 32 { sg[sn] = str_dup(seg); sn = sn + 1; }   # 第十六轮：堆副本（嵌套 dispatch_line 的 LSEG 覆盖隔离）
+            # 第十七轮：空段不入表——seg_word("") 返回 0，吞并搜索 streq(0,..) 解引用崩溃
+            if (sn < 32) && (load8(seg) != 0) { sg[sn] = str_dup(seg); sn = sn + 1; }
             seg = &LSEG + si + 1;
         }
         if ch == 0 {
-            if load8(seg) != 0 { if sn < 32 { sg[sn] = str_dup(seg); sn = sn + 1; } }
+            if (load8(seg) != 0) { if sn < 32 { sg[sn] = str_dup(seg); sn = sn + 1; } }
             break;
         }
         si = si + 1;
@@ -1574,6 +1591,10 @@ fn run_script(path: i64) -> i64 {
         return 127;
     }
     RS_I = 0;
+    # 第十七轮：多行块统一净计数——每行引号感知扫描：'{'/词(while,for,if,until) 开，
+    # '}'/词(done,fi) 收；BLK_D 从 0 变正开始累积，归 0 整块 dispatch_text（压缩成单行复合形态）
+    BLK_N = 0;
+    BLK_D = 0;
     while RS_I < RS_N {
         RS_E = RS_I;
         while RS_E < RS_N {
@@ -1587,7 +1608,93 @@ fn run_script(path: i64) -> i64 {
                 RK_K = RK_K + 1;
             }
             store8(&LINE + (RS_E - RS_I), 0);
-            dispatch_line(&LINE);
+            if BLK_D > 0 {
+                # 拼接：尾是 do/then 则续空格，否则 "; "
+                BK_T = BLK_N;
+                BK_RUN = 1;
+                while BK_RUN == 1 {
+                    if BK_T > 0 {
+                        if load8(&BLK + BK_T - 1) == 32 { BK_T = BK_T - 1; } else { BK_RUN = 0; }
+                    } else { BK_RUN = 0; }
+                }
+                BK_ISDO = 0;
+                if BK_T >= 2 {
+                    if load8(&BLK + BK_T - 2) == 100 {
+                        if load8(&BLK + BK_T - 1) == 111 { BK_ISDO = 1; }
+                    }
+                }
+                if BK_ISDO == 0 {
+                    if BK_T >= 4 {
+                        if load8(&BLK + BK_T - 4) == 116 {
+                            if load8(&BLK + BK_T - 3) == 104 {
+                                if load8(&BLK + BK_T - 2) == 101 {
+                                    if load8(&BLK + BK_T - 1) == 110 { BK_ISDO = 1; }
+                                }
+                            }
+                        }
+                    }
+                }
+                if BK_ISDO == 1 {
+                    store8(&BLK + BLK_N, 32);
+                    BLK_N = BLK_N + 1;
+                } else {
+                    store8(&BLK + BLK_N, 59);
+                    store8(&BLK + BLK_N + 1, 32);
+                    BLK_N = BLK_N + 2;
+                }
+            } else {
+                # 潜在块头：首词 while/for/if/until/fn 才开始累积
+                BK_ISDO = 0;
+                if first_is(&LINE, "while") == 1 { BK_ISDO = 1; }
+                if first_is(&LINE, "for") == 1 { BK_ISDO = 1; }
+                if first_is(&LINE, "if") == 1 { BK_ISDO = 1; }
+                if first_is(&LINE, "until") == 1 { BK_ISDO = 1; }
+                if first_is(&LINE, "fn") == 1 { BK_ISDO = 1; }
+                if BK_ISDO == 0 { dispatch_line(&LINE); }
+            }
+            # 拼接当前行（BLK_D>0 或刚判为块头）
+            if (BLK_D > 0) || (BK_ISDO == 1) {
+                BK_K = 0;
+                while BK_K < RS_E - RS_I {
+                    store8(&BLK + BLK_N, load8(&LINE + BK_K));
+                    BLK_N = BLK_N + 1;
+                    BK_K = BK_K + 1;
+                }
+                # 行间分隔（下轮拼接时使用；此处记录行尾）
+                # 引号感知净计数：'{'++ '}'-- 词(while,for,if,until)++ 词(done,fi)--
+                BK_J = 0;
+                BK_Q = 0;
+                while BK_J < RS_E - RS_I {
+                    BK_C = load8(&LINE + BK_J);
+                    if BK_C == 34 { if BK_Q == 0 { BK_Q = 1; } else { BK_Q = 0; } }
+                    if BK_C == 39 { if BK_Q == 0 { BK_Q = 2; } else { BK_Q = 0; } }
+                    if BK_Q == 0 {
+                        if BK_C == 123 { BLK_D = BLK_D + 1; }
+                        if BK_C == 125 { BLK_D = BLK_D - 1; }
+                        if (BK_C == 119) && (first_is(&LINE + BK_J, "while") == 1) { BLK_D = BLK_D + 1; }
+                        if BK_C == 102 {
+                            if first_is(&LINE + BK_J, "for") == 1 {
+                                BLK_D = BLK_D + 1;
+                            }
+                        }
+                        if (BK_C == 105) && (first_is(&LINE + BK_J, "if") == 1) { BLK_D = BLK_D + 1; }
+                        if (BK_C == 117) && (first_is(&LINE + BK_J, "until") == 1) { BLK_D = BLK_D + 1; }
+                        if BK_C == 100 {
+                            if first_is(&LINE + BK_J, "done") == 1 {
+                                BLK_D = BLK_D - 1;
+                            }
+                        }
+                        if (BK_C == 102) && (first_is(&LINE + BK_J, "fi") == 1) { BLK_D = BLK_D - 1; }
+                    }
+                    BK_J = BK_J + 1;
+                }
+                store8(&BLK + BLK_N, 0);
+                if BLK_D == 0 {
+                    dispatch_text(&BLK);
+                    BLK_N = 0;
+                }
+                if BLK_N > 130000 { BLK_N = 0; BLK_D = 0; }
+            }
         }
         RS_I = RS_E + 1;
     }

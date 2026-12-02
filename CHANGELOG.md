@@ -405,6 +405,15 @@ st_size 估算（非 st_blocks，稀疏文件偏大）；df 仅 statfs 单位换
 - **发现并修复**：Release 的两个 Android 包（motoko-android.tar.gz / fullrootfs）停留在 r14 前内容——xbuild-aarch64.sh 重建 dist-aarch64（含 r15 mpkg）后重打，r15 Release 两 asset 已替换（DEL 204→re-upload，9/9）。
 - **实锤待开发缺口（下轮候选）**：① mosh 文件模式不语义化（直接跑 .mo 文件被逐行当命令）——需脚本执行模式；② mosh 缺 print 字符串输出内建（仅 print_i64）；③ rootfs-aarch64 Ubuntu deb 依赖跟齐不全（usr/bin/ls 缺 libselinux.so.1，busybox ls 兜底）；④ svcctl list 在 qemu 下挂起（daemon socket 等待，未定位）。
 
+## v1.0-mo-r17 — 第十七轮：mosh 多行块（脚本模式）+ 跨行 fn 定义（2026-12-02）
+- **多行 while/for/if/until 块在脚本模式可用**（上轮已知限制解决）：run_script 块头行（首词 while/for/if/until/fn）起累积，**逐行引号感知净计数**（'{'/词开口、'}'/词 done/fi 收），归 0 整块压缩成单行复合交 dispatch_text——与 -c 单行形态等价。
+- **跨行 fn 定义**：`fn f() -> i64 {` 体跨多行（含多行块），'}' 行收口。
+- **嵌套块**（if 内 for）✓；**函数内多行块** ✓；块后语句（echo after）✓。
+- **根治三个底层缺陷**：① first_is 词边界只认空格/NUL/换行——"done;" 的 ';' 边界不认（**内联 done/fi 判定失败总根因**），边界加 ';'/'}'/')'；② 切段空段（";;"）入段表 → seg_word("")=0 → 吞并搜索 streq(0,..) 解引用 SEGV——空段不入表；③ 老坑㉖复发实录：新代码 `&&` 复合作 while/if 条件静默失效（BK_T 剥空格循环/BK_END 判定全错位），全部拆嵌套 if。
+- **实测全绿**：多行 for（a b c）/多行 if（then-branch）/嵌套（if 内 for）/函数内多行块/跨行 fn+内联块/单行复合/-c 全形态/函数体系回归（r16 套件）。
+- **已知限制（如实）**：① while 条件算术求值（`i < 3` 直接比较）未支持——需条件求值语义，独立板块（脚本赋值 `i=0`、`X=42` 正常）；② fn 形参命名 `fn g(a)` 未支持（用 $1..$9 已验证）；③ 变量替换在字符串中只支持简单 $var（$(( )) 算术展开未做）。
+- mosh.a64 74976B；双 rootfs 四处部署；x86 rootfs r14 测试残留（control/dtool/status）清净。
+
 ## v1.0-mo-r16 — 第十六轮：mosh 函数体系（2026-12-02）
 - **fn 函数定义+调用（Mo 风格）**：`fn name() -> i64 { body }` 与 `fn name() { body }` 双风格；定义注册 FN_NM/FN_BD 表，调用首词匹配→$1..$9 参数→体执行。
 - **return 内建**：`return N` 设 LAST=N 并提前终止函数体（FN_IN 深度计数+FNR_ET 标志，出口清理防泄漏）。
