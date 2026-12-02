@@ -45,7 +45,10 @@ tar)
            "$DIST"/mkdir "$DIST"/mv "$DIST"/ps "$DIST"/pwd "$DIST"/rm \
            "$DIST"/rmdir "$DIST"/seq "$DIST"/sleep "$DIST"/tail "$DIST"/touch \
            "$DIST"/true "$DIST"/uname "$DIST"/uniq "$DIST"/which \
-           "$DIST"/mpkg "$DIST"/mosh; do
+           "$DIST"/mpkg "$DIST"/mosh \
+           "$DIST"/logger "$DIST"/login "$DIST"/monetctl "$DIST"/montp \
+           "$DIST"/mos "$DIST"/mosd "$DIST"/mosyslogd "$DIST"/passwd \
+           "$DIST"/svcctl "$DIST"/su; do
     cp "$f" "$STAGE/motoko/bin/"
   done
   cat > "$STAGE/motoko/install.sh" <<'EOF'

@@ -1,5 +1,18 @@
 # 变更记录
 
+## 第二十三轮：Android 缺口收尾
+
+- **① Android 传输包补全**：deploy-android.sh tar 清单补 logger/login/
+  monetctl/montp/mos/mosd/mosyslogd/passwd/svcctl/su——44 文件（原 34），
+  与 rootfs 路线对齐
+- **② deb libselinux.so.1**：apt/deb 路线不在本仓库交付物内（mpkg 多源
+  已覆盖），标注搁置；rootfs 内组件全静态 freestanding 无此依赖
+- **③ svcctl list qemu 挂起**：复测不复现——多服务/after 依赖/respawn=1/
+  status/无 stdout 各形态全部 rc=0，判定已在历轮修复，闭环
+- **qemu 端到端**：rootfs-aarch64 内 svcctl list（syslog/net/demo/two/
+  three）+ mosd -T ACL + mos put/get/403 全流程绿
+- 回归：mosh 24/25 不变
+
 ## 第二十二轮：mosd 多 token ACL（按 token 权限 + 按桶范围）
 
 - **-T TOKENFILE**：每行 `token rw|ro [bucket]`（# 注释、最多 16 条）；
