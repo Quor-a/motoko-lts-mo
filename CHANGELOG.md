@@ -1,5 +1,22 @@
 # 变更记录
 
+## 第二十二轮：mosd 多 token ACL（按 token 权限 + 按桶范围）
+
+- **-T TOKENFILE**：每行 `token rw|ro [bucket]`（# 注释、最多 16 条）；
+  -T 启用后回落 -t 单 token 模式仍兼容
+- 权限模型：写方法（PUT/POST/DELETE）需 rw → ro token 403；token 可限
+  单桶（第三字段）→ 跨桶 403；未知/缺失 token → 401
+- mos 客户端无需改动（-t 透传）
+- 实测：x86 全矩阵（admin rw 全桶 / ro GET ✓ PUT·DEL 403 / 限桶 token
+  本桶 ✓ 跨桶 403 / 401 / curl 403）+ a64 qemu ACL 冒烟；mosh 回归 24/25
+- **重大坑（本轮根治，影响所有 import mem.mo 且未调 heap_init 的程序）**：
+  `str_dup → alloc` 在 hb/hp=0 时 `brk(hp+4096)=brk(4096)` **收缩数据段**，
+  全局区被截 → SEGV；且第二次 alloc 才崩（首次 brk 收缩延迟生效），
+  独立探针可复现。修复：mosd main 开头补 heap_init()。
+  改进项（如实）：alloc 仍不检查 brk 失败（mem.mo 已知局限，注释在案）
+- 下轮候选：token 热重载、按前缀桶范围（b1/* 通配）、Android 缺口、
+  dbus-udev、PAM
+
 ## 第二十一轮：mos 对象存储深化（认证 / HEAD / 桶管理 / Last-Modified）
 
 - **认证**：mosd `-t TOKEN` 启用；请求须带 `Authorization: Bearer <TOKEN>`，

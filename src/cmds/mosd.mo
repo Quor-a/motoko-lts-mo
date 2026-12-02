@@ -62,6 +62,18 @@ var MD_SB: [128] byte = 0;      # stat 缓冲
 var MD_QK: [512] byte = 0;
 var MD_SB2: i64 = 0;
 var MD_RC2: i64 = 0;
+# 第二十二轮：多 token ACL
+var MD_TKS: [16] i64 = 0;   # token 字符串（str_dup 堆）
+var MD_TPM: [16] i64 = 0;   # 权限：0=rw 1=ro
+var MD_TKB: [16] i64 = 0;   # 限定桶（0=全部桶）
+var MD_TKN: i64 = 0;        # 条目数；>0 时启用 ACL 模式
+var MD_TFB: [4096] byte = 0;
+var MD_TFL: [128] byte = 0;
+var MD_I2: i64 = 0;
+var MD_J2: i64 = 0;
+var MD_TK0: i64 = 0;
+var MD_TK1: i64 = 0;
+var MD_TK2: i64 = 0;
       # query 前的 key 暂存
 
 fn mosd_e(s: i64) -> i64 { syscall(1, 2, s, net_strlen(s), 0, 0, 0); return 0; }
@@ -279,7 +291,44 @@ fn mosd_handle() -> i64 {
         MD_ISH = 1;
         net_scpy(&MD_METHOD, "GET");   # HEAD 复用 GET 逻辑，mosd_resp 只发头
     }
-    # 第二十轮：认证（MD_TOKEN 非空时校验 Authorization 头）
+    # 第二十二轮：多 token ACL（MD_TKN>0 时启用；否则回落单 token 模式）
+    if MD_TKN > 0 {
+        MD_I2 = 0;
+        MD_J2 = 0 - 1;
+        while MD_I2 < MD_TKN {
+            MD_TK0 = MD_TKS[MD_I2];
+            MD_SB2 = streq(&MD_AUTH, MD_TK0);
+            if MD_SB2 == 1 { MD_J2 = MD_I2; MD_I2 = MD_TKN; continue; }
+            MD_I2 = MD_I2 + 1;
+        }
+        if MD_J2 < 0 {
+            mosd_resp(401, "Unauthorized", "unauthorized\n", 13);
+            return 0;
+        }
+        # 权限：写方法（PUT/POST/DELETE）需 rw
+        MD_SB2 = streq(&MD_METHOD, "PUT");
+        if MD_SB2 != 1 { MD_SB2 = streq(&MD_METHOD, "POST"); }
+        if MD_SB2 != 1 { MD_SB2 = streq(&MD_METHOD, "DELETE"); }
+        if MD_SB2 == 1 {
+            MD_TK1 = MD_TPM[MD_J2];
+            if MD_TK1 == 1 {
+                mosd_resp(403, "Forbidden", "read-only token\n", 16);
+                return 0;
+            }
+        }
+        # 桶范围：MD_TKB 非空时限单桶
+        MD_TK2 = MD_TKB[MD_J2];
+        if MD_TK2 > 0 {
+            MD_SB2 = strlen(MD_TK2);
+            if MD_SB2 > 0 {
+                MD_SB2 = streq(&MD_BKT, MD_TK2);
+                if MD_SB2 != 1 {
+                    mosd_resp(403, "Forbidden", "bucket not allowed\n", 19);
+                    return 0;
+                }
+            }
+        }
+    }
     MD_SB2 = strlen(&MD_TOKEN);
     if MD_SB2 > 0 {
         MD_SB2 = streq(&MD_AUTH, &MD_TOKEN);
@@ -450,8 +499,67 @@ fn mosd_handle() -> i64 {
     return 0;
 }
 
+fn mosd_load_tokens(fp: i64) -> i64 {
+    # token 文件：每行 "token perm [bucket]"（perm: rw|ro）；# 开头注释
+    mosd_e("LT-0\n");
+    MD_FD2 = syscall(2, fp, 0, 0, 0, 0, 0);
+    mosd_e("LT-1\n");
+    if MD_FD2 < 0 { mosd_e("mosd: cannot open token file\n"); return 0 - 1; }
+    MD_BL = syscall(0, MD_FD2, &MD_TFB, 4000, 0, 0, 0);
+    syscall(3, MD_FD2, 0, 0, 0, 0, 0);
+    if MD_BL < 0 { return 0 - 1; }
+    store8(&MD_TFB + MD_BL, 0);
+    MD_OFF = 0;
+    while MD_OFF < MD_BL {
+        if MD_TKN >= 16 { break; }
+        if load8(&MD_TFB + MD_OFF) == 35 {   # '#' 注释行：跳到行尾
+            while (MD_OFF < MD_BL) && (load8(&MD_TFB + MD_OFF) != 10) { MD_OFF = MD_OFF + 1; }
+            MD_OFF = MD_OFF + 1;
+            continue;
+        }
+        if load8(&MD_TFB + MD_OFF) == 10 { MD_OFF = MD_OFF + 1; continue; }
+        # 字段 1：token
+        MD_J2 = 0;
+        while (MD_OFF < MD_BL) && (load8(&MD_TFB + MD_OFF) != 32) && (load8(&MD_TFB + MD_OFF) != 10) {
+            if MD_J2 < 126 { store8(&MD_TFL + MD_J2, load8(&MD_TFB + MD_OFF)); MD_J2 = MD_J2 + 1; }
+            MD_OFF = MD_OFF + 1;
+        }
+        store8(&MD_TFL + MD_J2, 0);
+        MD_TK0 = str_dup(&MD_TFL);
+        mosd_e("LT-2\n");
+        MD_TKS[MD_TKN] = MD_TK0;
+        MD_TPM[MD_TKN] = 0;
+        MD_TKB[MD_TKN] = 0;
+        # 字段 2：perm
+        while (MD_OFF < MD_BL) && (load8(&MD_TFB + MD_OFF) == 32) { MD_OFF = MD_OFF + 1; }
+        MD_J2 = 0;
+        while (MD_OFF < MD_BL) && (load8(&MD_TFB + MD_OFF) != 32) && (load8(&MD_TFB + MD_OFF) != 10) {
+            if MD_J2 < 6 { store8(&MD_TFL + MD_J2, load8(&MD_TFB + MD_OFF)); MD_J2 = MD_J2 + 1; }
+            MD_OFF = MD_OFF + 1;
+        }
+        store8(&MD_TFL + MD_J2, 0);
+        MD_SB2 = streq(&MD_TFL, "ro");
+        if MD_SB2 == 1 { MD_TPM[MD_TKN] = 1; }
+        # 字段 3：bucket（可选）
+        while (MD_OFF < MD_BL) && (load8(&MD_TFB + MD_OFF) == 32) { MD_OFF = MD_OFF + 1; }
+        MD_J2 = 0;
+        while (MD_OFF < MD_BL) && (load8(&MD_TFB + MD_OFF) != 32) && (load8(&MD_TFB + MD_OFF) != 10) {
+            if MD_J2 < 126 { store8(&MD_TFL + MD_J2, load8(&MD_TFB + MD_OFF)); MD_J2 = MD_J2 + 1; }
+            MD_OFF = MD_OFF + 1;
+        }
+        store8(&MD_TFL + MD_J2, 0);
+        MD_SB2 = strlen(&MD_TFL);
+        if MD_SB2 > 0 { MD_TKB[MD_TKN] = str_dup(&MD_TFL); }
+        MD_TKN = MD_TKN + 1;
+        while (MD_OFF < MD_BL) && (load8(&MD_TFB + MD_OFF) != 10) { MD_OFF = MD_OFF + 1; }
+        MD_OFF = MD_OFF + 1;
+    }
+    return MD_TKN;
+}
+
 fn main() -> i64 {
     net_heapinit();
+    heap_init();   # mem.mo 堆（str_dup/alloc 依赖；未初始化时 brk(hp+4096) 会收缩数据段→全局区 SEGV）
     net_scpy(&MD_ROOT, "/var/lib/mosd");
     MD_PORT = 7310;
     MD_I = 1;
@@ -474,7 +582,16 @@ fn main() -> i64 {
                 MD_I = MD_I + 2;
                 continue;
             }
-            mosd_e("usage: mosd [-r ROOT] [-p PORT] [-t TOKEN]\n");
+            MD_DH = load8(argv(MD_I) + 1);
+            if MD_DH == 84 {   # -T tokenfile
+                MD_DH = argc() - MD_I;
+                if MD_DH < 2 { mosd_e("mosd: -T needs file\n"); return 2; }
+                MD_DH = argv(MD_I + 1);
+                if mosd_load_tokens(MD_DH) < 0 { return 2; }
+                MD_I = MD_I + 2;
+                continue;
+            }
+            mosd_e("usage: mosd [-r ROOT] [-p PORT] [-t TOKEN] [-T TOKENFILE]\n");
             return 2;
         }
         MD_I = MD_I + 1;
