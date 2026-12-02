@@ -69,10 +69,16 @@ fn scopy(dst: i64, src: i64, n: i64) -> i64 {
     return 0;
 }
 
+var SC2_C: i64 = 0;
+var EC_T2P2: i64 = 0;   # scat2 两步化暂存（坑㉓：store8+load8 嵌套实参错位）
 fn scat2(dst: i64, src: i64) -> i64 {
     let d: i64 = strlen(dst);
     let s: i64 = 0;
-    while load8(src + s) != 0 { store8(dst + d + s, load8(src + s)); s = s + 1; }
+    while load8(src + s) != 0 {
+        SC2_C = load8(src + s);
+        store8(dst + d + s, SC2_C);
+        s = s + 1;
+    }
     store8(dst + d + s, 0);
     return 0;
 }
@@ -406,7 +412,100 @@ var EC_V1: [256] byte = 0;
 var EC_V2: [256] byte = 0;
 var EC_L: i64 = 0;
 var EC_R: i64 = 0;
+# 第二十轮：eval_cond = && / || 复合切分 + 短路求值；单段走 ec_one
+
+var EC_LC: i64 = 0;
+var EN_B: [24] byte = 0;   # 通用 load8/store8 两步化暂存
+var EC_T2P: i64 = 0;   # 段指针暂存
+var EC_C2: [2048] byte = 0;
+var EC_T2: [16] i64 = 0;
+var EC_SN: i64 = 0;
+var EC_AND: [16] i64 = 0;   # 段 i 与前段的连接符：1=&& 0=||
+var EC_I2: i64 = 0;
+var EC_K2: i64 = 0;
+var EC_D2: i64 = 0;
+var EC_ACC: i64 = 0;
+var EC_CMPX: i64 = 0;   # 本条条件含 &&/|| 复合
+var EC_R3: i64 = 0;
 fn eval_cond(cond: i64) -> i64 {
+    # 拷贝条件文本（精确）
+    EC_K2 = 0;
+    while load8(cond + EC_K2) != 0 {
+        if EC_K2 >= 2040 { break; }
+        EC_LC = load8(cond + EC_K2);
+        store8(&EC_C2 + EC_K2, EC_LC);
+        EC_K2 = EC_K2 + 1;
+    }
+    store8(&EC_C2 + EC_K2, 0);
+    # 扫描 " && " / " || " 切分
+    EC_SN = 0;
+    EC_T2[0] = &EC_C2;
+    EC_I2 = 0;
+    while EC_I2 < EC_K2 - 3 {
+        EC_D2 = load8(&EC_C2 + EC_I2);
+        if EC_D2 == 38 {
+            EC_LC = load8(&EC_C2 + EC_I2 + 1);
+            EC_D2 = load8(&EC_C2 + EC_I2 - 1);
+            if (EC_LC == 38) && (EC_D2 == 32) {
+                EC_D2 = load8(&EC_C2 + EC_I2 + 2);
+                if EC_D2 == 32 {
+                    if EC_SN < 15 {
+                        store8(&EC_C2 + EC_I2 - 1, 0);
+                        EC_AND[EC_SN + 1] = 1;
+                        EC_SN = EC_SN + 1;
+                        EC_T2[EC_SN] = &EC_C2 + EC_I2 + 3;
+                    }
+                    EC_I2 = EC_I2 + 3;
+                    continue;
+                }
+            }
+        }
+        if EC_D2 == 124 {
+            EC_LC = load8(&EC_C2 + EC_I2 + 1);
+            EC_D2 = load8(&EC_C2 + EC_I2 - 1);
+            if (EC_LC == 124) && (EC_D2 == 32) {
+                EC_D2 = load8(&EC_C2 + EC_I2 + 2);
+                if EC_D2 == 32 {
+                    if EC_SN < 15 {
+                        store8(&EC_C2 + EC_I2 - 1, 0);
+                        EC_AND[EC_SN + 1] = 0;
+                        EC_SN = EC_SN + 1;
+                        EC_T2[EC_SN] = &EC_C2 + EC_I2 + 3;
+                    }
+                    EC_I2 = EC_I2 + 3;
+                    continue;
+                }
+            }
+        }
+        EC_I2 = EC_I2 + 1;
+    }
+    if EC_SN == 0 { EC_CMPX = 0; return ec_one(&EC_C2); }
+    EC_CMPX = 1;
+    # 短路求值（acc 走全局，规避局部标量嵌套破坏）
+    EC_ACC = ec_one(EC_T2[0]);
+    if EC_ACC == 2 { return 2; }
+    EC_I2 = 1;
+    while EC_I2 <= EC_SN {
+        if EC_AND[EC_I2] == 1 {
+            if EC_ACC == 1 { return 1; }              # && 左假短路
+        } else {
+            if EC_ACC == 0 { return 0; }              # || 左真短路
+        }
+        EC_R3 = ec_one(EC_T2[EC_I2]);
+        if EC_R3 == 2 { return 2; }
+        if EC_AND[EC_I2] == 1 {
+            if EC_R3 == 1 { return 1; }
+            EC_ACC = 0;
+        } else {
+            if EC_R3 == 0 { return 0; }
+            EC_ACC = 1;
+        }
+        EC_I2 = EC_I2 + 1;
+    }
+    return EC_ACC;
+}
+
+fn ec_one(cond: i64) -> i64 {
     # tokenize
     EC_N = sh_split(cond, &EC_T);
     if EC_N != 3 { return 2; }   # 非 "a OP b" 形态 → 命令语义
@@ -883,12 +982,15 @@ fn join_segs(a: i64, b: i64) -> i64 {
             store8(&DLJ + pos + 1, 32);
             pos = pos + 2;
         }
+        EC_T2P = SEGT[XC_SD * 128 - 128 + k];   # 数组读落全局
         let q2: i64 = 0;
-        while load8(SEGT[XC_SD * 128 - 128 + k] + q2) != 0 {
-            store8(&DLJ + pos, load8(SEGT[XC_SD * 128 - 128 + k] + q2));
+        while load8(EC_T2P + q2) != 0 {
+            EC_LC = load8(EC_T2P + q2);
+            store8(&DLJ + pos, EC_LC);
             pos = pos + 1;
             q2 = q2 + 1;
         }
+        store8(&DLJ + pos, 0);
         k = k + 1;
     }
     store8(&DLJ + pos, 0);
@@ -904,15 +1006,17 @@ fn run_segs(a: i64, b: i64) -> i64 {
     return LAST;
 }
 
+var RL_ONE: [1] byte = 0;   # 循环内局部数组提全局（r5 坑）
+var RL_C: i64 = 0;
+var RL_R: i64 = 0;
 fn read_line(dst: i64) -> i64 {
     let i: i64 = 0;
     while 1 == 1 {
-        let one: [1] byte = 0;
-        let r: i64 = syscall(0, 0, &one, 1, 0, 0, 0);
-        if r <= 0 { return 0 - 1; }
-        let c: i64 = load8(&one);
-        if c == 10 { break; }
-        if i < 16000 { store8(dst + i, c); i = i + 1; }
+        RL_R = syscall(0, 0, &RL_ONE, 1, 0, 0, 0);
+        if RL_R <= 0 { return 0 - 1; }
+        RL_C = load8(&RL_ONE);
+        if RL_C == 10 { break; }
+        if i < 16000 { store8(dst + i, RL_C); i = i + 1; }
     }
     store8(dst + i, 0);
     return i;
@@ -988,6 +1092,41 @@ fn exec_compound(buf: i64) -> i64 {
         store64(&G3S + XC_SD * 8 - 8, find_seg_last(0, ns, "fi"));
         if (load64(&G1S + XC_SD * 8 - 8) > 0) && (load64(&G3S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8)) {
             IF_TL = load64(&G3S + XC_SD * 8 - 8);
+            # 第二十轮：仅条件含 &&/|| 才走 eval_cond 新路径（零副作用探测，单比较完全回落 r18）
+            XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
+            EC_D2 = 0;
+            EC_I2 = 0;
+            EC_K2 = strlen(SEGT[XC_SD * 128 - 128 + 0]);
+            while EC_I2 < EC_K2 - 2 {
+                EC_D2 = load8(SEGT[XC_SD * 128 - 128 + 0] + EC_I2);
+                if EC_D2 != 38 {
+                    if EC_D2 != 124 { EC_I2 = EC_I2 + 1; continue; }
+                }
+                EC_LC = load8(SEGT[XC_SD * 128 - 128 + 0] + EC_I2 + 1);
+                if EC_LC == EC_D2 { EC_CMPX = 1; EC_I2 = EC_K2; continue; }
+                EC_I2 = EC_I2 + 1;
+            }
+            if EC_CMPX == 1 {
+            let icres: i64 = eval_cond(SEGT[XC_SD * 128 - 128 + 0]);
+            XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
+            if (icres != 2) && (EC_CMPX == 1) {
+                LAST = 0;
+                if icres == 0 {
+                    if load64(&G2S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8) { store64(&G3S + XC_SD * 8 - 8, load64(&G2S + XC_SD * 8 - 8)); }
+                    exec_body(load64(&G1S + XC_SD * 8 - 8), load64(&G3S + XC_SD * 8 - 8));
+                } else {
+                    if load64(&G2S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8) {
+                        exec_body(load64(&G2S + XC_SD * 8 - 8), load64(&G3S + XC_SD * 8 - 8));
+                    }
+                }
+                if IF_TL + 1 < ns { exec_after(IF_TL, ns); }
+                XC_SD = load64(&CMT + CSP * 8 - 8);
+                CSP = CSP - 1;
+                return LAST;
+            }
+            EC_CMPX = 0;
+            }
+            XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
             run_segs(0, load64(&G1S + XC_SD * 8 - 8));
             if LAST == 0 {
                 if load64(&G2S + XC_SD * 8 - 8) > load64(&G1S + XC_SD * 8 - 8) { store64(&G3S + XC_SD * 8 - 8, load64(&G2S + XC_SD * 8 - 8)); }
@@ -1035,6 +1174,7 @@ fn exec_compound(buf: i64) -> i64 {
             while guard < 100000 {
                 XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
                 let cres: i64 = eval_cond(SEGT[XC_SD * 128 - 128 + 0]);
+                if cres == 2 { cres = ec_one(SEGT[XC_SD * 128 - 128 + 0]); }
                 if cres != 2 {
                     if cres == 1 { LAST = 1; break; }
                     LAST = 0;
@@ -1670,10 +1810,15 @@ fn dispatch_line(lp: i64) -> i64 {
                 let w2: i64 = seg_word(sg[gj]);
                 if (streq(w2, "for") == 1) || (streq(w2, "while") == 1) || (streq(w2, "if") == 1) { DG_DP = DG_DP + 1; }
                 # 用 DLJ 拼接：段间补 "; "
-                if joined == 0 { scopy(&DLJ, sg[gi], strlen(sg[gi])); joined = 1; }
-                store8(&DLJ + strlen(&DLJ), 59);
-                store8(&DLJ + strlen(&DLJ), 32);
-                scat2(&DLJ, sg[gj]);
+                if joined == 0 {
+                    EC_T2P = sg[gi]; EC_LC = strlen(EC_T2P); scopy(&DLJ, EC_T2P, EC_LC); store8(&DLJ + EC_LC, 0); joined = 1;
+                }
+                store8(&DLJ + EC_LC, 59);          # strlen(&DLJ) 会因残留漂移——用已知基址
+                store8(&DLJ + EC_LC + 1, 32);
+                store8(&DLJ + EC_LC + 2, 0);
+                EC_T2P = sg[gj];   # 数组读落全局（scat2 实参嵌套错位坑）
+                scat2(&DLJ, EC_T2P);
+                EC_LC = strlen(&DLJ);
 
                 gj = gj + 1;
             }
@@ -1686,7 +1831,10 @@ fn dispatch_line(lp: i64) -> i64 {
                 if pipe_compound(sg[gi]) == 1 {
                     # 管道右侧复合：吞并后续段直到 done/fi（含），整段交给 run_andor
                     let gj2: i64 = gi + 1;
-                    scopy(&DLJ, sg[gi], strlen(sg[gi]));
+                    EC_T2P = sg[gi];
+                    EC_LC = strlen(EC_T2P);
+                    scopy(&DLJ, EC_T2P, EC_LC);
+                    store8(&DLJ + EC_LC, 0);
                     DG_DP = 1;
                     DG_E = 0 - 1;
                     DG_K = sn - 1;
@@ -1698,9 +1846,11 @@ fn dispatch_line(lp: i64) -> i64 {
                     while gj2 <= DG_E {
                         let w3: i64 = seg_word(sg[gj2]);
                         if (streq(w3, "for") == 1) || (streq(w3, "while") == 1) || (streq(w3, "if") == 1) { DG_DP = DG_DP + 1; }
-                        store8(&DLJ + strlen(&DLJ), 59);
-                        store8(&DLJ + strlen(&DLJ), 32);
-                        scat2(&DLJ, sg[gj2]);
+                        EC_T2P = strlen(&DLJ);
+                        store8(&DLJ + EC_T2P, 59);
+                        store8(&DLJ + EC_T2P + 1, 32);
+                        EC_T2P2 = sg[gj2];
+                        scat2(&DLJ, EC_T2P2);
 
                         gj2 = gj2 + 1;
                     }
@@ -1733,7 +1883,8 @@ fn dispatch_text(text: i64) -> i64 {
         if de > di {
             dk = 0;
             while dk < de - di {
-                store8(&LINE + dk, load8(tx + di + dk));
+                EC_LC = load8(tx + di + dk);   # 坑㉓：store8+load8 嵌套实参错位——先落全局标量
+                store8(&LINE + dk, EC_LC);
                 dk = dk + 1;
             }
             store8(&LINE + (de - di), 0);
@@ -1915,3 +2066,5 @@ fn main() -> i64 {
     }
     return 0;
 }
+
+# ---- 第二十轮新全局（放文件尾，避免移位既有 BSS 布局暴露越界写）----

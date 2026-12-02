@@ -1,5 +1,27 @@
 # 变更记录
 
+## 第二十轮：mosh 条件复合（&& / ||）+ 嵌套调用错位根治
+
+- **if / while 条件支持 && / || 复合**（第二十轮）：
+  - eval_cond 分层：复合切分（" && "/" || " 边界切 NUL）+ 短路求值（acc 全局
+    化规避局部标量嵌套破坏），单段 ec_one（r18 语义不变）
+  - if 仅在条件含 &&/|| 时走新路径（EC_CMPX 门控，零副作用探测——单比较
+    完全回落 r18 命令语义）；while 恒走 eval_cond，单比较回落 ec_one
+  - 实测矩阵全绿：&& 短路 else、|| 全假 else、|| 第 2 段真、4 段 && 链、
+    while &&/|| 链、嵌套块内复合（while 体内 if &&）、函数体内复合、
+    x86 全套件 + a64 qemu 交叉冒烟
+- **嵌套调用实参错位（坑㉓）大面积根治**（本轮主因，症状为跨块内容串台）：
+  - dispatch_text 行拷贝、join_segs 段拷贝、exec_compound CMDB 追加、
+    scat2、DLJ 拼接 scopy/scat2 实参——所有 `store8(dst+i, load8(src+j))`
+    / `f(x, load64(arr[i]))` / `f(x, strlen(buf))` 形态全部两步化
+  - **DLJ 复用残留 + scat2 从 strlen(dst) 追加** → 残留使 strlen 漂移吞新
+    拼接——"; " 分隔改用已知基址 EC_LC 定位 + 显式 NUL 截断
+  - read_line 循环内 `let one: [1] byte` 提全局（r5 坑模式）
+- 已知限制（如实）：&&/|| 复合条件内不支持子条件回落命令语义（全算术
+  比较）；探测不含括号分组
+- 回归：s3-s27 24/25（s4 与 r18 基线逐字节一致）；$(( )) 算术展开完备性
+  复测确认（r18 已落地）：变量/括号嵌套/负号/除法全对
+
 ## 第十九轮：对象存储板块（mosd 服务端 + mos 客户端，纯墨实现）
 
 - **mosd**（HTTP REST 对象存储服务端，默认 ROOT=/var/lib/mosd PORT=7310）：
