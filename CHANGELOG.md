@@ -400,6 +400,11 @@ st_size 估算（非 st_blocks，稀疏文件偏大）；df 仅 statfs 单位换
   测试 DUP_OK 进文件），execve fd 继承由内核保证，真机/安卓不受影响，
   qemu-user 伪影标注为已知限制；④sh_fork 等价 clone(SIGCHLD)，手写
   syscall(57,17,..) 会把 17 误当栈指针导致子进程段错误（dtest2 教训）
+### r15 补充：Android 全面排查（2026-12-02）
+- qemu-aarch64 全链路实测 full rootfs：bash 5.2.37、uname、mpkg .mo 签名安装（signature OK + Upgrading 1.0.0→1.3.0）、**源链路 update→install（already installed 跳过）**——r15 mpkg a64 在 qemu 下全语义可用。
+- **发现并修复**：Release 的两个 Android 包（motoko-android.tar.gz / fullrootfs）停留在 r14 前内容——xbuild-aarch64.sh 重建 dist-aarch64（含 r15 mpkg）后重打，r15 Release 两 asset 已替换（DEL 204→re-upload，9/9）。
+- **实锤待开发缺口（下轮候选）**：① mosh 文件模式不语义化（直接跑 .mo 文件被逐行当命令）——需脚本执行模式；② mosh 缺 print 字符串输出内建（仅 print_i64）；③ rootfs-aarch64 Ubuntu deb 依赖跟齐不全（usr/bin/ls 缺 libselinux.so.1，busybox ls 兜底）；④ svcctl list 在 qemu 下挂起（daemon socket 等待，未定位）。
+
 ## v1.0-mo-r15 — 第十五轮：mpkg 软件源接入 2.0 + 工具链修复（2026-12-02）
 - **Packages 索引 5 字段格式**：`name\tversion\tsize\tsha256\tfilename`（兼容旧 4 段：按 tab 计数判定）——index_parse 填 F_VER。
 - **源安装接入版本策略**：`mpkg install NAME` 现在比较索引版本与已装版本——高→Upgrading（下载→sha256 校验→Ed25519 验签→安装）、同→"already installed" 跳过、低→拒绝（--force 可降级）。

@@ -154,7 +154,7 @@ return ((long long)(n));
 static long long mo_main() {
 unsigned char buf[64];
 long long uid = ((long long)mo_syscall((long)174,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
-long long gid = ((long long)mo_syscall((long)177,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
+long long gid = ((long long)mo_syscall((long)175,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
 fmt3((long long)((unsigned char*)"uid="),(long long)(uid),(long long)((unsigned char*)" gid="),(long long)(gid),(long long)(buf));
 emit((long long)(buf));
 emit((long long)((unsigned char*)"\n"));
