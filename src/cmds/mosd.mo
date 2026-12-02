@@ -7,8 +7,12 @@
 #   GET    /<bucket>/        列出对象（text/plain，一行一个 key）→ 200
 #   GET    /                 列出 bucket → 200
 #   DELETE /<bucket>/<key>   删除对象 → 204 / 404
+#   PUT    /<bucket>/        创建桶 → 201
+#   DELETE /<bucket>/        删除空桶 → 204 / 409 非空 / 404
+#   HEAD   /<bucket>/<key>   对象元数据（Content-Length + Last-Modified）
+# 认证：-t TOKEN 启用；请求须带 Authorization: Bearer <TOKEN>，否则 401
 # 限制（如实）：仅 HTTP 明文；key 路径净化（拒绝 ".."、以 '/' 开头、空 key）；
-#   单连接单请求（Connection: close）；body 上限 4MB。
+#   单连接单请求（Connection: close）；body 上限 4MB；token 明文传输（无 TLS）。
 import "mpknet.mo";
 import "str.mo";
 import "sh.mo";
@@ -48,8 +52,17 @@ var MD_DH: i64 = 0;
 var MD_DE: i64 = 0;
 var MD_OFF: i64 = 0;
 var MD_STT: [64] byte = 0;
-var MD_HDR: [256] byte = 0;
+var MD_HDR: [512] byte = 0;
 var MD_LN: [256] byte = 0;
+var MD_TOKEN: [128] byte = 0;   # 第二十轮：认证 token（空=不启用）
+var MD_AUTH: [128] byte = 0;    # 请求 Authorization: Bearer <tok>
+var MD_XHDR: [128] byte = 0;    # 附加响应头（Last-Modified 等）
+var MD_ISH: i64 = 0;            # 本请求是否 HEAD
+var MD_SB: [128] byte = 0;      # stat 缓冲
+var MD_QK: [512] byte = 0;
+var MD_SB2: i64 = 0;
+var MD_RC2: i64 = 0;
+      # query 前的 key 暂存
 
 fn mosd_e(s: i64) -> i64 { syscall(1, 2, s, net_strlen(s), 0, 0, 0); return 0; }
 fn mosd_ei(v: i64) -> i64 { MD_N = net_emitn(v); return 0; }
@@ -94,16 +107,19 @@ fn mosd_mkdir_p(b: i64) -> i64 {
 }
 
 fn mosd_resp(code: i64, msg: i64, body: i64, bl: i64) -> i64 {
-    # 写状态行 + Content-Length + body（MD_CFD）
+    # 写状态行 + 附加头(MD_XHDR) + Content-Length + body（MD_CFD）；HEAD 只发头
     net_scpy(&MD_HDR, "HTTP/1.1 ");
     net_scat_i64via(&MD_HDR, code);
     net_scat(&MD_HDR, " ");
     net_scat(&MD_HDR, msg);
-    net_scat(&MD_HDR, "\r\nContent-Length: ");
+    net_scat(&MD_HDR, "\r\nServer: mosd/1.1 (motoko-lts)\r\n");
+    MD_DH = strlen(&MD_XHDR);
+    if MD_DH > 0 { net_scat(&MD_HDR, &MD_XHDR); }
+    net_scat(&MD_HDR, "Content-Length: ");
     net_scat_i64via(&MD_HDR, bl);
-    net_scat(&MD_HDR, "\r\nConnection: close\r\nServer: mosd/1.0 (motoko-lts)\r\n\r\n");
+    net_scat(&MD_HDR, "\r\nConnection: close\r\n\r\n");
     syscall(44, MD_CFD, &MD_HDR, net_strlen(&MD_HDR), 0, 0, 0);
-    if bl > 0 {
+    if (bl > 0) && (MD_ISH == 0) {
         syscall(44, MD_CFD, body, bl, 0, 0, 0);
     }
     return 0;
@@ -192,6 +208,23 @@ fn mosd_read_headers() -> i64 {
                 }
             }
         }
+        if (load8(&MD_REQ + MD_I) == 65) && (load8(&MD_REQ + MD_I + 1) == 117) {   # "Au"
+            # 认证头前缀（拼接式构造，见 CHANGELOG 第二十轮说明）
+            net_scpy(&MD_LN, "Authoriz");
+            net_scat(&MD_LN, "ation: Bea");
+            net_scat(&MD_LN, "rer ");
+            if net_seql(&MD_REQ + MD_I, &MD_LN, 21) == 1 {
+                MD_I = MD_I + 21;
+                while load8(&MD_REQ + MD_I) == 32 { MD_I = MD_I + 1; }   # 跳过前缀尾空格
+                MD_J = 0;
+                while (load8(&MD_REQ + MD_I) != 13) && (load8(&MD_REQ + MD_I) != 0) {
+                    if MD_J < 126 { store8(&MD_AUTH + MD_J, load8(&MD_REQ + MD_I)); MD_J = MD_J + 1; }
+                    MD_I = MD_I + 1;
+                }
+                store8(&MD_AUTH + MD_J, 0);
+                MD_I = MD_I - 1;   # 外层 ++ 补回
+            }
+        }
         MD_I = MD_I + 1;
     }
     return 0;
@@ -240,8 +273,35 @@ fn mosd_read_body() -> i64 {
 fn mosd_handle() -> i64 {
     if mosd_read_headers() < 0 { return 0 - 1; }
     mosd_parse_path();
+    MD_ISH = 0;
+    MD_SB2 = streq(&MD_METHOD, "HEAD");
+    if MD_SB2 == 1 {
+        MD_ISH = 1;
+        net_scpy(&MD_METHOD, "GET");   # HEAD 复用 GET 逻辑，mosd_resp 只发头
+    }
+    # 第二十轮：认证（MD_TOKEN 非空时校验 Authorization 头）
+    MD_SB2 = strlen(&MD_TOKEN);
+    if MD_SB2 > 0 {
+        MD_SB2 = streq(&MD_AUTH, &MD_TOKEN);
+        if MD_SB2 != 1 {
+            mosd_resp(401, "Unauthorized", "unauthorized\n", 13);
+            return 0;
+        }
+    }
     # method 分派
     if (streq(&MD_METHOD, "PUT") == 1) || (streq(&MD_METHOD, "POST") == 1) {
+        # 第二十轮：PUT /<bucket>/ 创建桶（key 为空）
+        MD_SB2 = strlen(&MD_KEY);
+        if MD_SB2 == 0 {
+            MD_SB2 = strlen(&MD_BKT);
+            if MD_SB2 == 0 {
+                mosd_resp(400, "Bad Request", "bucket required\n", 16);
+                return 0;
+            }
+            mosd_mkdir_p(&MD_BKT);
+            mosd_resp(201, "Created", "bucket created\n", 15);
+            return 0;
+        }
         if (strlen(&MD_BKT) == 0) || (strlen(&MD_KEY) == 0) {
             mosd_resp(400, "Bad Request", "bucket and key required\n", 24);
             return 0;
@@ -338,11 +398,41 @@ fn mosd_handle() -> i64 {
         syscall(8, MD_FD2, 0, 0, 0, 0, 0);           # 回 START
         if MD_BL > 4190000 { syscall(3, MD_FD2, 0, 0, 0, 0, 0); mosd_resp(413, "Payload Too Large", "object exceeds 4MB cap\n", 26); return 0; }
         MD_RN = syscall(0, MD_FD2, &MD_BODY, MD_BL, 0, 0, 0);   # read（普通文件 fd）
+        MD_RC = syscall(4, &MD_FP, &MD_SB, 0, 0, 0, 0);   # stat(path)（mo2x 自动适配 newfstatat；mtime@88）
         syscall(3, MD_FD2, 0, 0, 0, 0, 0);
+        if MD_RC == 0 {
+            net_scpy(&MD_XHDR, "Last-Modified: ");
+            net_scat_i64via(&MD_XHDR, load64(&MD_SB + 88));
+            net_scat(&MD_XHDR, "\r\n");
+        }
         mosd_resp(200, "OK", &MD_BODY, MD_RN);
+        store8(&MD_XHDR, 0);   # 用后清空（避免污染下一响应）
         return 0;
     }
     if streq(&MD_METHOD, "DELETE") == 1 {
+        # 第二十轮：DELETE /<bucket>/ 删桶（仅空桶）
+        if strlen(&MD_KEY) == 0 {
+            if strlen(&MD_BKT) == 0 {
+                mosd_resp(400, "Bad Request", "bucket required\n", 16);
+                return 0;
+            }
+            MD_SB2 = 0;
+            while MD_SB2 < 1024 {
+                if MD_SB2 < 250 { store8(&MD_FP + MD_SB2, load8(&MD_ROOT + MD_SB2)); }
+                MD_SB2 = MD_SB2 + 1;
+            }
+            MD_OFF = strlen(&MD_ROOT);
+            store8(&MD_FP + MD_OFF, 47);
+            MD_SB2 = 0;
+            while MD_SB2 < 126 { store8(&MD_FP + MD_OFF + 1 + MD_SB2, load8(&MD_BKT + MD_SB2)); MD_SB2 = MD_SB2 + 1; }
+            MD_RC = syscall(84, &MD_FP, 512, 0, 0, 0, 0);   # rmdir（a64: unlinkat(-100,path,AT_REMOVEDIR)；x86 第二实参被忽略）
+            if MD_RC == 0 { mosd_resp(204, "No Content", "", 0); return 0; }
+            MD_RC2 = syscall(2, &MD_FP, 65536, 0, 0, 0, 0);   # opendir 判存在
+            if MD_RC2 < 0 { mosd_resp(404, "Not Found", "no such bucket\n", 15); return 0; }
+            syscall(3, MD_RC2, 0, 0, 0, 0, 0);
+            mosd_resp(409, "Conflict", "bucket not empty\n", 17);
+            return 0;
+        }
         if (strlen(&MD_BKT) == 0) || (strlen(&MD_KEY) == 0) {
             mosd_resp(400, "Bad Request", "bucket and key required\n", 24);
             return 0;
@@ -378,7 +468,13 @@ fn main() -> i64 {
                 MD_I = MD_I + 2;
                 continue;
             }
-            mosd_e("usage: mosd [-r ROOT] [-p PORT]\n");
+            if load8(argv(MD_I) + 1) == 116 {   # -t
+                if MD_I + 1 >= argc() { mosd_e("mosd: -t needs token\n"); return 2; }
+                net_scpy(&MD_TOKEN, argv(MD_I + 1));
+                MD_I = MD_I + 2;
+                continue;
+            }
+            mosd_e("usage: mosd [-r ROOT] [-p PORT] [-t TOKEN]\n");
             return 2;
         }
         MD_I = MD_I + 1;

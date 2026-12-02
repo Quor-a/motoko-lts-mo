@@ -1,5 +1,29 @@
 # 变更记录
 
+## 第二十一轮：mos 对象存储深化（认证 / HEAD / 桶管理 / Last-Modified）
+
+- **认证**：mosd `-t TOKEN` 启用；请求须带 `Authorization: Bearer <TOKEN>`，
+  否则 401；mos 客户端 `-t TOKEN` 自动附加认证头
+- **桶管理**：`PUT /<bucket>/` 创建桶 → 201；`DELETE /<bucket>/` 删空桶
+  → 204（非空 409 / 不存在 404）；mos `mkdir` / `rmdir` 命令
+- **HEAD 方法**：对象元数据（Content-Length + Last-Modified）无 body；
+  mos `head` 命令打印响应头
+- **Last-Modified**：GET/HEAD 响应带 Unix 秒时间戳（stat(path)，mo2x 自动
+  适配 newfstatat）
+- 实测：x86 全矩阵（401/404/201/204/409/HEAD/GET/ls/del/带认证与无认证
+  双模式）+ a64 qemu 全命令冒烟 + curl 兼容性
+- 坑（本轮新录）：
+  ① **main 内大函数 load8(p+2) 偏移读错位**（+1/+3/+4 正常、+2 读 +4，
+     独立探针程序复现不了）——分派改 streq 全串比较规避
+  ② **`f() != 0` 比较形态失效**（f 为函数调用，`< 0` 正常）——函数返回
+     值先落全局再比较
+  ③ mo2x a64 rmdir 约定：syscall(84, path, **512**, ...) 第二实参须写
+     AT_REMOVEDIR(512)（x86 忽略、a64 落 flags）
+  ④ mo2x 拒绝 syscall(5 fstat)/301——用 stat(4)/84 等已适配号
+  ⑤ a64 产物必须 aarch64-linux-gnu-gcc（host gcc 报 x8/x0 寄存器名错）
+- 回归：mosh s3-s27 24/25 不受影响（本轮仅 mos/mosd）；t25/t36 全绿
+- 限制（如实）：token 明文传输（无 TLS）；认证为单全局 token 非按桶 ACL
+
 ## 第二十轮：mosh 条件复合（&& / ||）+ 嵌套调用错位根治
 
 - **if / while 条件支持 && / || 复合**（第二十轮）：

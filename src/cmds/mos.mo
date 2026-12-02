@@ -3,7 +3,11 @@
 #   mos get <url> [-o OUT]                            下载
 #   mos ls  <http://host[:port]/bucket>               列对象（无 key/bucket 列 bucket）
 #   mos del <http://host[:port]/bucket/key>           删除
-# 限制（如实）：仅 HTTP 明文；body 上限 8MB。
+#   mos head <url>                                    对象元数据（HEAD）
+#   mos mkdir <http://host[:port]/bucket>             创建桶
+#   mos rmdir <http://host[:port]/bucket>             删除空桶
+# 认证：-t TOKEN（服务端 -t TOKEN 启用时必须）
+# 限制（如实）：仅 HTTP 明文；body 上限 4MB。
 import "mpknet.mo";
 import "str.mo";
 import "sh.mo";
@@ -32,6 +36,13 @@ var MC_HL: i64 = 0;    # 响应头长（body = MC_BL - MC_HL）
 var MC_CL: i64 = 0;
 var MC_TMP: [4096] byte = 0;
 var MC_FFD: i64 = 0;
+var MC_TOKEN: [128] byte = 0;   # 第二十轮：Bearer token
+var MC_ISH: i64 = 0;            # head 命令：只打印响应头
+var load_cmd2: i64 = 0;
+var MC_ARGP: i64 = 0;
+var MC_ARGP2: i64 = 0;
+var MC_CONN: i64 = 0;         # 命令分派逐字符比较暂存（规避长 && 链）
+
 
 fn mos_parse_url(u: i64) -> i64 {
     # http://host[:port]/path
@@ -82,7 +93,12 @@ fn mos_send_req(body: i64, bl: i64) -> i64 {
     net_scat(&MC_REQ, &MC_PATH);
     net_scat(&MC_REQ, " HTTP/1.1\r\nHost: ");
     net_scat(&MC_REQ, &MC_HOST);
-    net_scat(&MC_REQ, "\r\nUser-Agent: mos/1.0 (motoko-lts)\r\nConnection: close\r\n");
+    net_scat(&MC_REQ, "\r\nUser-Agent: mos/1.1 (motoko-lts)\r\nConnection: close\r\n");
+    if strlen(&MC_TOKEN) > 0 {
+        net_scat(&MC_REQ, "Authorization: Bearer ");
+        net_scat(&MC_REQ, &MC_TOKEN);
+        net_scat(&MC_REQ, "\r\n");
+    }
     if bl >= 0 {
         net_scat(&MC_REQ, "Content-Length: ");
         MC_I = 0;
@@ -210,6 +226,60 @@ fn mos_cmd_ls() -> i64 {
     return 0;
 }
 
+fn mos_cmd_head() -> i64 {
+    # HEAD <url>：打印响应头（含 Content-Length / Last-Modified）
+    net_scpy(&MC_METHOD, "HEAD");
+    MC_CONN = mos_connect();
+    if MC_CONN < 0 { return 1; }
+    if mos_send_req(&MC_BODY, 0 - 1) != 0 { return 1; }
+    if mos_read_resp() != 0 { return 1; }
+    syscall(3, MC_FD, 0, 0, 0, 0, 0);
+    MC_I = 0;
+    while MC_I < MC_HL {
+        MC_J = 0;
+        while (MC_I + MC_J < MC_HL) && (load8(&MC_BODY + MC_I + MC_J) != 13) {
+            MC_J = MC_J + 1;
+        }
+        syscall(1, 1, &MC_BODY + MC_I, MC_J, 0, 0, 0);
+        syscall(1, 1, "\n", 1, 0, 0, 0);
+        MC_I = MC_I + MC_J + 2;
+    }
+    return 0;
+}
+
+fn mos_cmd_mkdir() -> i64 {
+    # PUT <url>（url 形如 http://host[:port]/bucket）→ PUT /bucket/
+    net_scpy(&MC_METHOD, "PUT");
+    MC_N = strlen(&MC_PATH);
+    MC_ST = load8(&MC_PATH + MC_N - 1);
+    if MC_ST != 47 { net_scat(&MC_PATH, "/"); }
+    MC_CONN = mos_connect();
+    if MC_CONN < 0 { return 1; }
+    if mos_send_req(&MC_BODY, 0 - 1) != 0 { return 1; }
+    if mos_read_resp() != 0 { return 1; }
+    syscall(3, MC_FD, 0, 0, 0, 0, 0);
+    net_emitn(MC_CODE);
+    syscall(1, 1, "\n", 1, 0, 0, 0);
+    if MC_CODE == 201 { return 0; }
+    return 1;
+}
+
+fn mos_cmd_rmdir() -> i64 {
+    # DELETE <url>（url 形如 http://host[:port]/bucket）→ DELETE /bucket/
+    net_scpy(&MC_METHOD, "DELETE");
+    MC_N = strlen(&MC_PATH);
+    MC_ST = load8(&MC_PATH + MC_N - 1);
+    if MC_ST != 47 { net_scat(&MC_PATH, "/"); }
+    MC_CONN = mos_connect();
+    if MC_CONN < 0 { return 1; }
+    if mos_send_req(&MC_BODY, 0 - 1) != 0 { return 1; }
+    if mos_read_resp() != 0 { return 1; }
+    syscall(3, MC_FD, 0, 0, 0, 0, 0);
+    if MC_CODE == 204 { return 0; }
+    net_emiterr("mos: rmdir failed rc="); net_emitn(MC_CODE); net_emiterr("\n");
+    return 1;
+}
+
 fn mos_cmd_del() -> i64 {
     if mos_connect() < 0 { return 1; }
     net_scpy(&MC_METHOD, "DELETE");
@@ -231,7 +301,8 @@ fn main() -> i64 {
         return 2;
     }
     MC_ST = load8(argv(1));
-    let cmdp: i64 = argv(1);
+    MC_ARGP = argv(1);   # argv 落全局（局部指针算术偏移坑：load8(cmdp+2) 读到 +4）
+    let cmdp: i64 = MC_ARGP;
     let urlp: i64 = 0;
     MC_I = 2;
     while MC_I < argc() {
@@ -239,6 +310,12 @@ fn main() -> i64 {
         if (load8(a) == 45) && (load8(a + 1) == 111) {   # -o
             if MC_I + 1 >= argc() { net_emiterr("mos: -o needs file\n"); return 2; }
             net_scpy(&MC_OUT, argv(MC_I + 1));
+            MC_I = MC_I + 2;
+            continue;
+        }
+        if (load8(a) == 45) && (load8(a + 1) == 116) {   # -t token
+            if MC_I + 1 >= argc() { net_emiterr("mos: -t needs token\n"); return 2; }
+            net_scpy(&MC_TOKEN, argv(MC_I + 1));
             MC_I = MC_I + 2;
             continue;
         }
@@ -276,6 +353,10 @@ fn main() -> i64 {
     }
     if (load8(cmdp) == 108) && (load8(cmdp + 1) == 115) { return mos_cmd_ls(); }   # ls
     if (load8(cmdp) == 100) && (load8(cmdp + 1) == 101) && (load8(cmdp + 2) == 108) { return mos_cmd_del(); }   # del
+    MC_ARGP = argv(1);
+    if streq(MC_ARGP, "head") == 1 { return mos_cmd_head(); }
+    if streq(MC_ARGP, "mkdir") == 1 { return mos_cmd_mkdir(); }
+    if streq(MC_ARGP, "rmdir") == 1 { return mos_cmd_rmdir(); }
     net_emiterr("mos: unknown command\n");
     return 2;
 }
