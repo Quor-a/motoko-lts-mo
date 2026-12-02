@@ -229,6 +229,23 @@ unsigned char EC_V2[256] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 long long EC_L = ((long long)0);
 long long EC_R = ((long long)0);
 long long EC_LC = ((long long)0);
+long long UDUMP = ((long long)0);
+long long RK_T2P = ((long long)0);
+long long RK_T2P2 = ((long long)0);
+long long RK_RI = ((long long)0);
+long long RK_RJ = ((long long)0);
+long long RK_RK = ((long long)0);
+long long RK_AV = ((long long)0);
+long long RK_NP = ((long long)0);
+long long RK_VP = ((long long)0);
+long long RK_SEMI = ((long long)0);
+unsigned char CS_V[256] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+unsigned char CS_P[256] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+unsigned char CS_B[1024] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long CS_K = ((long long)0);
+long long CS_FW = ((long long)0);
+long long CS_L = ((long long)0);
+long long CS_VP = ((long long)0);
 unsigned char EN_B[24] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 long long EC_T2P = ((long long)0);
 unsigned char EC_C2[2048] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
@@ -584,6 +601,9 @@ if (word_is((long long)(t),(long long)((unsigned char*)"if")) == 1) {
 return ((long long)(1));
 }
 if (word_is((long long)(t),(long long)((unsigned char*)"until")) == 1) {
+return ((long long)(1));
+}
+if (word_is((long long)(t),(long long)((unsigned char*)"case")) == 1) {
 return ((long long)(1));
 }
 return ((long long)(0));
@@ -1575,7 +1595,7 @@ static long long exec_body(long long a, long long b) {
 EB_A = a;
 EB_B = b;
 join_segs((long long)(EB_A),(long long)(EB_B));
-if ((first_is((long long)((unsigned char*)&DLJ),(long long)((unsigned char*)"if")) == 1) || (first_is((long long)((unsigned char*)&DLJ),(long long)((unsigned char*)"for")) == 1) || (first_is((long long)((unsigned char*)&DLJ),(long long)((unsigned char*)"while")) == 1)) {
+if ((first_is((long long)((unsigned char*)&DLJ),(long long)((unsigned char*)"if")) == 1) || (first_is((long long)((unsigned char*)&DLJ),(long long)((unsigned char*)"for")) == 1) || (first_is((long long)((unsigned char*)&DLJ),(long long)((unsigned char*)"while")) == 1) || (first_is((long long)((unsigned char*)&DLJ),(long long)((unsigned char*)"until")) == 1)) {
 XC_SD = XC_SD + 1;
 exec_compound((long long)((unsigned char*)&DLJ));
 } else {
@@ -1667,11 +1687,19 @@ store8(w0 + 0,102);
 store8(w0 + 1,105);
 store8(w0 + 2,0);
 } else {
+if (streq((unsigned char*)w0,(unsigned char*)(unsigned char*)"case") == 1) {
+store8(w0 + 0,101);
+store8(w0 + 1,115);
+store8(w0 + 2,97);
+store8(w0 + 3,99);
+store8(w0 + 4,0);
+} else {
 store8(w0 + 0,100);
 store8(w0 + 1,111);
 store8(w0 + 2,110);
 store8(w0 + 3,101);
 store8(w0 + 4,0);
+}
 }
 long long pos = ((long long)0);
 long long XB = ((long long)(long long)(unsigned char*)&CMDB + XC_SD * 8192 - 8192);
@@ -1721,6 +1749,12 @@ sw = 3;
 }
 if (first_is((long long)(p0),(long long)((unsigned char*)"while")) == 1) {
 sw = 5;
+}
+if (first_is((long long)(p0),(long long)((unsigned char*)"until")) == 1) {
+sw = 6;
+}
+if (first_is((long long)(p0),(long long)((unsigned char*)"case")) == 1) {
+sw = 4;
 }
 if (sw > 0) {
 SEGT[mo_oob(XC_SD * 128 - 128 + 0,1024)] = skipsp((long long)(p0 + sw));
@@ -1869,6 +1903,137 @@ continue;
 }
 guard = guard + 1;
 }
+}
+LAST = 0;
+XC_SD = load64((unsigned char*)&CMT + CSP * 8 - 8);
+CSP = CSP - 1;
+return ((long long)(LAST));
+}
+if (first_is((long long)(XB),(long long)((unsigned char*)"until")) == 1) {
+store64((unsigned char*)&G4S + XC_SD * 8 - 8,find_seg((long long)(0),(long long)(ns),(long long)((unsigned char*)"do")));
+store64((unsigned char*)&G5S + XC_SD * 8 - 8,find_seg_last((long long)(0),(long long)(ns),(long long)((unsigned char*)"done")));
+if ((load64((unsigned char*)&G4S + XC_SD * 8 - 8) > 0) && (load64((unsigned char*)&G5S + XC_SD * 8 - 8) > load64((unsigned char*)&G4S + XC_SD * 8 - 8))) {
+long long guard = ((long long)0);
+while (guard < 100000) {
+XC_SD = load64((unsigned char*)&CMT + CSP * 8 - 8) + 1;
+long long ures = ((long long)eval_cond((long long)(SEGT[mo_oob(XC_SD * 128 - 128 + 0,1024)])));
+if (ures != 2) {
+if (ures == 0) {
+LAST = 0;
+break;
+}
+} else {
+run_segs((long long)(0),(long long)(load64((unsigned char*)&G4S + XC_SD * 8 - 8)));
+if (LAST == 0) {
+break;
+}
+}
+XC_SD = load64((unsigned char*)&CMT + CSP * 8 - 8) + 1;
+exec_body((long long)(load64((unsigned char*)&G4S + XC_SD * 8 - 8)),(long long)(load64((unsigned char*)&G5S + XC_SD * 8 - 8)));
+if (BRKF > 0) {
+BRKF = BRKF - 1;
+break;
+}
+if (CTNF > 0) {
+CTNF = CTNF - 1;
+guard = guard + 1;
+continue;
+}
+guard = guard + 1;
+}
+}
+LAST = 0;
+XC_SD = load64((unsigned char*)&CMT + CSP * 8 - 8);
+CSP = CSP - 1;
+return ((long long)(LAST));
+}
+if (first_is((long long)(XB),(long long)((unsigned char*)"case")) == 1) {
+long long vp = ((long long)SEGT[mo_oob(XC_SD * 128 - 128 + 0,1024)]);
+long long ci = ((long long)0);
+long long cprev = ((long long)32);
+while (1 == 1) {
+long long ch = ((long long)load8(vp + ci));
+if ((cprev == 32) && (ch == 105) && (load8(vp + ci + 1) == 110) && ((load8(vp + ci + 2) == 0) || (load8(vp + ci + 2) == 32))) {
+store8(vp + ci,0);
+break;
+}
+if (ch == 0) {
+break;
+}
+cprev = ch;
+ci = ci + 1;
+}
+CS_VP = expand_tok((long long)(vp));
+CS_K = 0;
+while (load8(CS_VP + CS_K) != 0) {
+store8((unsigned char*)&CS_V + CS_K,load8(CS_VP + CS_K));
+CS_K = CS_K + 1;
+}
+while ((CS_K > 0) && (load8((unsigned char*)&CS_V + CS_K - 1) == 32)) {
+CS_K = CS_K - 1;
+}
+store8((unsigned char*)&CS_V + CS_K,0);
+long long hit = ((long long)0);
+long long ck = ((long long)1);
+while ((ck < ns) && (hit == 0)) {
+long long sp = ((long long)SEGT[mo_oob(XC_SD * 128 - 128 + ck,1024)]);
+if (load8(sp) != 0) {
+CS_FW = seg_word((long long)(sp));
+CS_L = 0;
+while ((load8(CS_FW + CS_L) != 0) && (load8(CS_FW + CS_L) != 32)) {
+CS_L = CS_L + 1;
+}
+if ((CS_L > 1) && (load8(CS_FW + CS_L - 1) == 41)) {
+store8((unsigned char*)&CS_P + 0,0);
+long long pj = ((long long)0);
+while (pj < CS_L - 1) {
+store8((unsigned char*)&CS_P + pj,load8(CS_FW + pj));
+pj = pj + 1;
+}
+store8((unsigned char*)&CS_P + pj,0);
+long long m = ((long long)0);
+if (streq((unsigned char*)(unsigned char*)&CS_P,(unsigned char*)(unsigned char*)"*") == 1) {
+m = 1;
+}
+if (streq((unsigned char*)(unsigned char*)&CS_P,(unsigned char*)(unsigned char*)&CS_V) == 1) {
+m = 1;
+}
+if (m == 1) {
+hit = 1;
+long long bp = ((long long)skipsp((long long)(CS_FW + CS_L)));
+if (load8(bp) != 0) {
+dispatch_line((long long)(bp));
+}
+long long bk = ((long long)ck + 1);
+while (bk < ns) {
+long long bsp = ((long long)SEGT[mo_oob(XC_SD * 128 - 128 + bk,1024)]);
+if (load8(bsp) != 0) {
+long long bw = ((long long)seg_word((long long)(bsp)));
+if ((load8(bw) == 101) && (load8(bw + 1) == 115) && (load8(bw + 2) == 97) && (load8(bw + 3) == 99) && (load8(bw + 4) == 0)) {
+bk = ns;
+break;
+}
+long long bl = ((long long)0);
+while ((load8(bw + bl) != 0) && (load8(bw + bl) != 32)) {
+bl = bl + 1;
+}
+if ((bl > 1) && (load8(bw + bl - 1) == 41)) {
+bk = ns;
+break;
+}
+dispatch_line((long long)(bsp));
+}
+bk = bk + 1;
+}
+}
+} else {
+if ((load8(CS_FW) == 101) && (load8(CS_FW + 1) == 115) && (load8(CS_FW + 2) == 97) && (load8(CS_FW + 3) == 99) && (load8(CS_FW + 4) == 0)) {
+ck = ns;
+break;
+}
+}
+}
+ck = ck + 1;
 }
 LAST = 0;
 XC_SD = load64((unsigned char*)&CMT + CSP * 8 - 8);
@@ -2220,6 +2385,64 @@ store64((unsigned char*)&TOKS + m * 8,load64((unsigned char*)&TOKS + (m + 1) * 8
 m = m + 1;
 }
 n = n - 1;
+} else {
+if (n >= 3) {
+RK_T2P = TOKS[1];
+long long e1 = ((long long)load8(RK_T2P));
+if ((e1 == 61) && (load8(RK_T2P + 1) == 0) && (isname((long long)(load8(t0))) == 1)) {
+store8((unsigned char*)&CBUF + 2048 + ei,0);
+long long q = ((long long)0);
+while (q < ei) {
+store8((unsigned char*)&CBUF + 2048 + q,load8(t0 + q));
+q = q + 1;
+}
+RK_RJ = 0;
+RK_SEMI = 0 - 1;
+RK_RI = 2;
+while (RK_RI < n) {
+RK_T2P2 = TOKS[mo_oob(RK_RI,64)];
+RK_RK = 0;
+while (load8(RK_T2P2 + RK_RK) != 0) {
+if (load8(RK_T2P2 + RK_RK) == 59) {
+RK_SEMI = RK_RI;
+break;
+}
+store8((unsigned char*)&AE_S + RK_RJ,load8(RK_T2P2 + RK_RK));
+RK_RJ = RK_RJ + 1;
+RK_RK = RK_RK + 1;
+}
+if (RK_SEMI >= 0) {
+break;
+}
+store8((unsigned char*)&AE_S + RK_RJ,32);
+RK_RJ = RK_RJ + 1;
+RK_RI = RK_RI + 1;
+}
+store8((unsigned char*)&AE_S + RK_RJ,0);
+AE_P = 0;
+RK_AV = ae_expr();
+RK_NP = (unsigned char*)&CBUF + 2048;
+RK_VP = (unsigned char*)&CBUF + 2100;
+RK_RJ = num2s((long long)(RK_AV),(long long)(RK_VP));
+store8(RK_VP + RK_RJ,0);
+vset((long long)(RK_NP),(long long)(RK_VP));
+if (RK_SEMI >= 0) {
+RK_RI = RK_SEMI + 1;
+while (RK_RI < n) {
+store64((unsigned char*)&TOKS + (RK_RI - RK_SEMI - 1) * 8,load64((unsigned char*)&TOKS + RK_RI * 8));
+RK_RI = RK_RI + 1;
+}
+n = n - RK_SEMI - 1;
+if (n == 0) {
+LAST = 0;
+return ((long long)(0));
+}
+} else {
+LAST = 0;
+return ((long long)(0));
+}
+}
+}
 }
 }
 i = 0;
@@ -2672,7 +2895,7 @@ DG_E = 0 - 1;
 DG_K = sn - 1;
 while (DG_K > gi) {
 DG_W = seg_word((long long)(sg[mo_oob(DG_K,32)]));
-if ((streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"done") == 1) || (streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"fi") == 1)) {
+if ((streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"done") == 1) || (streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"fi") == 1) || (streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"esac") == 1)) {
 DG_E = DG_K;
 DG_K = 0 - 1;
 break;
@@ -2681,7 +2904,7 @@ DG_K = DG_K - 1;
 }
 while (gj <= DG_E) {
 long long w2 = ((long long)seg_word((long long)(sg[mo_oob(gj,32)])));
-if ((streq((unsigned char*)w2,(unsigned char*)(unsigned char*)"for") == 1) || (streq((unsigned char*)w2,(unsigned char*)(unsigned char*)"while") == 1) || (streq((unsigned char*)w2,(unsigned char*)(unsigned char*)"if") == 1)) {
+if ((streq((unsigned char*)w2,(unsigned char*)(unsigned char*)"for") == 1) || (streq((unsigned char*)w2,(unsigned char*)(unsigned char*)"while") == 1) || (streq((unsigned char*)w2,(unsigned char*)(unsigned char*)"if") == 1) || (streq((unsigned char*)w2,(unsigned char*)(unsigned char*)"until") == 1)) {
 DG_DP = DG_DP + 1;
 }
 if (joined == 0) {
@@ -2716,7 +2939,7 @@ DG_E = 0 - 1;
 DG_K = sn - 1;
 while (DG_K > gi) {
 DG_W = seg_word((long long)(sg[mo_oob(DG_K,32)]));
-if ((streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"done") == 1) || (streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"fi") == 1)) {
+if ((streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"done") == 1) || (streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"fi") == 1) || (streq((unsigned char*)DG_W,(unsigned char*)(unsigned char*)"esac") == 1)) {
 DG_E = DG_K;
 DG_K = 0 - 1;
 break;
@@ -2725,7 +2948,7 @@ DG_K = DG_K - 1;
 }
 while (gj2 <= DG_E) {
 long long w3 = ((long long)seg_word((long long)(sg[mo_oob(gj2,32)])));
-if ((streq((unsigned char*)w3,(unsigned char*)(unsigned char*)"for") == 1) || (streq((unsigned char*)w3,(unsigned char*)(unsigned char*)"while") == 1) || (streq((unsigned char*)w3,(unsigned char*)(unsigned char*)"if") == 1)) {
+if ((streq((unsigned char*)w3,(unsigned char*)(unsigned char*)"for") == 1) || (streq((unsigned char*)w3,(unsigned char*)(unsigned char*)"while") == 1) || (streq((unsigned char*)w3,(unsigned char*)(unsigned char*)"if") == 1) || (streq((unsigned char*)w3,(unsigned char*)(unsigned char*)"until") == 1)) {
 DG_DP = DG_DP + 1;
 }
 EC_T2P = strlen((unsigned char*)&DLJ);
@@ -2864,6 +3087,9 @@ BK_ISDO = 1;
 if (first_is((long long)((unsigned char*)&LINE),(long long)((unsigned char*)"until")) == 1) {
 BK_ISDO = 1;
 }
+if (first_is((long long)((unsigned char*)&LINE),(long long)((unsigned char*)"case")) == 1) {
+BK_ISDO = 1;
+}
 if (first_is((long long)((unsigned char*)&LINE),(long long)((unsigned char*)"fn")) == 1) {
 BK_ISDO = 1;
 }
@@ -2916,6 +3142,12 @@ BLK_D = BLK_D + 1;
 }
 if ((BK_C == 117) && (first_is((long long)((unsigned char*)&LINE + BK_J),(long long)((unsigned char*)"until")) == 1)) {
 BLK_D = BLK_D + 1;
+}
+if ((BK_C == 99) && (first_is((long long)((unsigned char*)&LINE + BK_J),(long long)((unsigned char*)"case")) == 1)) {
+BLK_D = BLK_D + 1;
+}
+if ((BK_C == 101) && (first_is((long long)((unsigned char*)&LINE + BK_J),(long long)((unsigned char*)"esac")) == 1)) {
+BLK_D = BLK_D - 1;
 }
 if (BK_C == 100) {
 if (first_is((long long)((unsigned char*)&LINE + BK_J),(long long)((unsigned char*)"done")) == 1) {

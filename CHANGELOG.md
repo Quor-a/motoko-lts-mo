@@ -519,6 +519,21 @@ st_size 估算（非 st_blocks，稀疏文件偏大）；df 仅 statfs 单位换
   ③ moc 大文件字面量池缺陷实锤（builtin 内 "BI[" 读出 NUL）——"return" 内建改字符级比较绕过；
   ④ moc 局部数组 [64] 上 scopy 255 会越界毁相邻全局（FN_PN2 扩至 [256] 修复）——同类代码需自查。
 
+## v1.0-mo-r24 — 第二十四轮：mosh 语法补全 case/esac、until + 赋值算术（2026-12-02）
+- **case/esac 多分支**：`case $x in ... a) cmd;; b) cmd;; *) cmd;; esac`——单行复合与脚本多行块双形态；
+  模式精确匹配 + `*` 通配兜底；值先做变量展开（`$x`/数字字面量）；块收集/切段全程 esac 感知
+  （compound_kw、段合并终止词、seg_split、run_script 净计数四处门控）；嵌套 case 暂不支持（限制如实）。
+- **until 循环**：反语义 while——条件假执行、真停；条件算术形态直接求值（r18 机制复用），
+  非算术回落命令语义（exit 0=真停）；`i=0; until i == 3; do echo u-$i; i = i + 1; done` 闭环 u-0/1/2。
+- **`NAME = expr` 算术赋值（存量缺陷根治）**：`i = i + 1` 此前报 "command not found: i"（等号独立 token
+  形态不识别）——新增赋值分支：isname 校验 → RHS 逐 token 拼接 → ae_expr 求值 → num2s → vset；
+  分号 token 定界（RK_SEMI），同行剩余 token 左移继续分派（`x = 2 + 3 * 4; echo X-$x` → X-14）；
+  嵌入形态 `NAME=value` 不受影响。**根治 bug：vset 前名字缓冲被误置 NUL → 全部变量写进空名槽，
+  vget 永不命中（until 死循环直接根因）**。
+- **实测全绿**：case 两场景（变量值/字面量、命中与 * 兜底）、until 闭环、while 同形态、同行赋值+echo、
+  /tmp/tu1/tu2/ta1/ta2 四脚本；回归 s1-s27 全部与基线一致（s4 为已知历史限制）。
+- 已知限制（如实）：case 嵌套未支持；$(( )) 算术展开仍未做；模式仅精确匹配+*（无 [ ] / 多模式 |）。
+
 ## v1.0-mo-r17 — 第十七轮：mosh 多行块（脚本模式）+ 跨行 fn 定义（2026-12-02）
 - **多行 while/for/if/until 块在脚本模式可用**（上轮已知限制解决）：run_script 块头行（首词 while/for/if/until/fn）起累积，**逐行引号感知净计数**（'{'/词开口、'}'/词 done/fi 收），归 0 整块压缩成单行复合交 dispatch_text——与 -c 单行形态等价。
 - **跨行 fn 定义**：`fn f() -> i64 {` 体跨多行（含多行块），'}' 行收口。

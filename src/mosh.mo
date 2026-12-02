@@ -119,6 +119,7 @@ fn compound_kw(t: i64) -> i64 {
     if word_is(t, "for") == 1 { return 1; }
     if word_is(t, "if") == 1 { return 1; }
     if word_is(t, "until") == 1 { return 1; }
+    if word_is(t, "case") == 1 { return 1; }
     return 0;
 }
 
@@ -415,6 +416,23 @@ var EC_R: i64 = 0;
 # 第二十轮：eval_cond = && / || 复合切分 + 短路求值；单段走 ec_one
 
 var EC_LC: i64 = 0;
+var UDUMP: i64 = 0;
+var RK_T2P: i64 = 0;
+var RK_T2P2: i64 = 0;
+var RK_RI: i64 = 0;
+var RK_RJ: i64 = 0;
+var RK_RK: i64 = 0;
+var RK_AV: i64 = 0;
+var RK_NP: i64 = 0;
+var RK_VP: i64 = 0;
+var RK_SEMI: i64 = 0;
+var CS_V: [256] byte = 0;
+var CS_P: [256] byte = 0;
+var CS_B: [1024] byte = 0;
+var CS_K: i64 = 0;
+var CS_FW: i64 = 0;
+var CS_L: i64 = 0;
+var CS_VP: i64 = 0;
 var EN_B: [24] byte = 0;   # 通用 load8/store8 两步化暂存
 var EC_T2P: i64 = 0;   # 段指针暂存
 var EC_C2: [2048] byte = 0;
@@ -960,7 +978,7 @@ fn exec_body(a: i64, b: i64) -> i64 {
     EB_A = a;
     EB_B = b;
     join_segs(EB_A, EB_B);
-    if (first_is(&DLJ, "if") == 1) || (first_is(&DLJ, "for") == 1) || (first_is(&DLJ, "while") == 1) {
+    if (first_is(&DLJ, "if") == 1) || (first_is(&DLJ, "for") == 1) || (first_is(&DLJ, "while") == 1) || (first_is(&DLJ, "until") == 1) {
         XC_SD = XC_SD + 1;
         exec_compound(&DLJ);
     } else {
@@ -1047,11 +1065,19 @@ fn exec_compound(buf: i64) -> i64 {
         store8(w0 + 1, 105);
         store8(w0 + 2, 0);
     } else {
-        store8(w0 + 0, 100);
-        store8(w0 + 1, 111);
-        store8(w0 + 2, 110);
-        store8(w0 + 3, 101);
-        store8(w0 + 4, 0);
+        if streq(w0, "case") == 1 {
+            store8(w0 + 0, 101);
+            store8(w0 + 1, 115);
+            store8(w0 + 2, 97);
+            store8(w0 + 3, 99);
+            store8(w0 + 4, 0);
+        } else {
+            store8(w0 + 0, 100);
+            store8(w0 + 1, 111);
+            store8(w0 + 2, 110);
+            store8(w0 + 3, 101);
+            store8(w0 + 4, 0);
+        }
     }
     # 累积到终止行；若首行已内联闭合则不读
     let pos: i64 = 0;
@@ -1085,6 +1111,8 @@ fn exec_compound(buf: i64) -> i64 {
     if first_is(p0, "if") == 1 { sw = 2; }
     if first_is(p0, "for") == 1 { sw = 3; }
     if first_is(p0, "while") == 1 { sw = 5; }
+    if first_is(p0, "until") == 1 { sw = 6; }
+    if first_is(p0, "case") == 1 { sw = 4; }
     if sw > 0 { SEGT[XC_SD * 128 - 128 + 0] = skipsp(p0 + sw); }
     if first_is(XB, "if") == 1 {
         store64(&G1S + XC_SD * 8 - 8, find_seg(0, ns, "then"));
@@ -1188,6 +1216,100 @@ fn exec_compound(buf: i64) -> i64 {
                 if CTNF > 0 { CTNF = CTNF - 1; guard = guard + 1; continue; }
                 guard = guard + 1;
             }
+        }
+        LAST = 0;
+        XC_SD = load64(&CMT + CSP * 8 - 8);
+        CSP = CSP - 1;
+        return LAST;
+    }
+    if first_is(XB, "until") == 1 {
+        # 第二十四轮：until = 反语义 while（条件假执行、真停）
+                store64(&G4S + XC_SD * 8 - 8, find_seg(0, ns, "do"));
+        store64(&G5S + XC_SD * 8 - 8, find_seg_last(0, ns, "done"));
+        if (load64(&G4S + XC_SD * 8 - 8) > 0) && (load64(&G5S + XC_SD * 8 - 8) > load64(&G4S + XC_SD * 8 - 8)) {
+            let guard: i64 = 0;
+            while guard < 100000 {
+                XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
+                let ures: i64 = eval_cond(SEGT[XC_SD * 128 - 128 + 0]);
+                if ures != 2 {
+                    if ures == 0 { LAST = 0; break; }   # 0=真 → until 条件成立即停
+                } else {
+                    # 命令语义回落：执行条件段命令；exit 0（真）→ until 停
+                    run_segs(0, load64(&G4S + XC_SD * 8 - 8));
+                    if LAST == 0 { break; }
+                }
+
+                XC_SD = load64(&CMT + CSP * 8 - 8) + 1;
+                exec_body(load64(&G4S + XC_SD * 8 - 8), load64(&G5S + XC_SD * 8 - 8));
+                if BRKF > 0 { BRKF = BRKF - 1; break; }
+                if CTNF > 0 { CTNF = CTNF - 1; guard = guard + 1; continue; }
+                guard = guard + 1;
+            }
+        }
+        LAST = 0;
+        XC_SD = load64(&CMT + CSP * 8 - 8);
+        CSP = CSP - 1;
+        return LAST;
+    }
+    if first_is(XB, "case") == 1 {
+        # 第二十四轮：case/esac——段0 = "值 in"（剥尾 in）→ 展开；模式段 = "PAT) body"
+        let vp: i64 = SEGT[XC_SD * 128 - 128 + 0];
+        let ci: i64 = 0;
+        let cprev: i64 = 32;
+        while 1 == 1 {
+            let ch: i64 = load8(vp + ci);
+            if (cprev == 32) && (ch == 105) && (load8(vp + ci + 1) == 110) && ((load8(vp + ci + 2) == 0) || (load8(vp + ci + 2) == 32)) {
+                store8(vp + ci, 0);
+                break;
+            }
+            if ch == 0 { break; }
+            cprev = ch;
+            ci = ci + 1;
+        }
+        CS_VP = expand_tok(vp);
+        CS_K = 0;
+        while load8(CS_VP + CS_K) != 0 { store8(&CS_V + CS_K, load8(CS_VP + CS_K)); CS_K = CS_K + 1; }
+        while (CS_K > 0) && (load8(&CS_V + CS_K - 1) == 32) { CS_K = CS_K - 1; }
+        store8(&CS_V + CS_K, 0);
+        let hit: i64 = 0;
+        let ck: i64 = 1;
+        while (ck < ns) && (hit == 0) {
+            let sp: i64 = SEGT[XC_SD * 128 - 128 + ck];
+            if load8(sp) != 0 {
+                CS_FW = seg_word(sp);
+                CS_L = 0;
+                while (load8(CS_FW + CS_L) != 0) && (load8(CS_FW + CS_L) != 32) { CS_L = CS_L + 1; }
+                if (CS_L > 1) && (load8(CS_FW + CS_L - 1) == 41) {
+                    store8(&CS_P + 0, 0);
+                    let pj: i64 = 0;
+                    while pj < CS_L - 1 { store8(&CS_P + pj, load8(CS_FW + pj)); pj = pj + 1; }
+                    store8(&CS_P + pj, 0);
+                    let m: i64 = 0;
+                    if streq(&CS_P, "*") == 1 { m = 1; }
+                    if streq(&CS_P, &CS_V) == 1 { m = 1; }
+                    if m == 1 {
+                        hit = 1;
+                        let bp: i64 = skipsp(CS_FW + CS_L);
+                        if load8(bp) != 0 { dispatch_line(bp); }
+                        let bk: i64 = ck + 1;
+                        while bk < ns {
+                            let bsp: i64 = SEGT[XC_SD * 128 - 128 + bk];
+                            if load8(bsp) != 0 {
+                                let bw: i64 = seg_word(bsp);
+                                if (load8(bw) == 101) && (load8(bw + 1) == 115) && (load8(bw + 2) == 97) && (load8(bw + 3) == 99) && (load8(bw + 4) == 0) { bk = ns; break; }
+                                let bl: i64 = 0;
+                                while (load8(bw + bl) != 0) && (load8(bw + bl) != 32) { bl = bl + 1; }
+                                if (bl > 1) && (load8(bw + bl - 1) == 41) { bk = ns; break; }
+                                dispatch_line(bsp);
+                            }
+                            bk = bk + 1;
+                        }
+                    }
+                } else {
+                    if (load8(CS_FW) == 101) && (load8(CS_FW + 1) == 115) && (load8(CS_FW + 2) == 97) && (load8(CS_FW + 3) == 99) && (load8(CS_FW + 4) == 0) { ck = ns; break; }
+                }
+            }
+            ck = ck + 1;
         }
         LAST = 0;
         XC_SD = load64(&CMT + CSP * 8 - 8);
@@ -1443,6 +1565,53 @@ fn run_line(seg: i64) -> i64 {
             let m: i64 = 0;
             while m < n - 1 { store64(&TOKS + m * 8, load64(&TOKS + (m + 1) * 8)); m = m + 1; }
             n = n - 1;
+        }
+        else {
+            # 第二十四轮：NAME = expr（等号独立 token）→ 算术求值
+            if n >= 3 {
+                RK_T2P = TOKS[1];
+                let e1: i64 = load8(RK_T2P);
+                if (e1 == 61) && (load8(RK_T2P + 1) == 0) && (isname(load8(t0)) == 1) {
+                    store8(&CBUF + 2048 + ei, 0);
+                    let q: i64 = 0;
+                    while q < ei { store8(&CBUF + 2048 + q, load8(t0 + q)); q = q + 1; }
+                    RK_RJ = 0;
+                    RK_SEMI = 0 - 1;
+                    RK_RI = 2;
+                    while RK_RI < n {
+                        RK_T2P2 = TOKS[RK_RI];
+                        RK_RK = 0;
+                        while load8(RK_T2P2 + RK_RK) != 0 {
+                            if load8(RK_T2P2 + RK_RK) == 59 { RK_SEMI = RK_RI; break; }
+                            store8(&AE_S + RK_RJ, load8(RK_T2P2 + RK_RK));
+                            RK_RJ = RK_RJ + 1;
+                            RK_RK = RK_RK + 1;
+                        }
+                        if RK_SEMI >= 0 { break; }
+                        store8(&AE_S + RK_RJ, 32);
+                        RK_RJ = RK_RJ + 1;
+                        RK_RI = RK_RI + 1;
+                    }
+                    store8(&AE_S + RK_RJ, 0);
+                    AE_P = 0;
+                    RK_AV = ae_expr();
+                    RK_NP = &CBUF + 2048;
+                    RK_VP = &CBUF + 2100;
+                    RK_RJ = num2s(RK_AV, RK_VP);
+                    store8(RK_VP + RK_RJ, 0);
+                    vset(RK_NP, RK_VP);
+                    if RK_SEMI >= 0 {
+                        # 分号 token 后还有命令：删掉已消费的 tokens[0..RK_SEMI]
+                        RK_RI = RK_SEMI + 1;
+                        while RK_RI < n {
+                            store64(&TOKS + (RK_RI - RK_SEMI - 1) * 8, load64(&TOKS + RK_RI * 8));
+                            RK_RI = RK_RI + 1;
+                        }
+                        n = n - RK_SEMI - 1;
+                        if n == 0 { LAST = 0; return 0; }
+                    } else { LAST = 0; return 0; }
+                }
+            }
         }
     }
     # 参数展开：$VAR ${VAR} $?
@@ -1803,12 +1972,12 @@ fn dispatch_line(lp: i64) -> i64 {
             DG_K = sn - 1;
             while DG_K > gi {
                 DG_W = seg_word(sg[DG_K]);
-                if (streq(DG_W, "done") == 1) || (streq(DG_W, "fi") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
+                if (streq(DG_W, "done") == 1) || (streq(DG_W, "fi") == 1) || (streq(DG_W, "esac") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
                 DG_K = DG_K - 1;
             }
             while gj <= DG_E {
                 let w2: i64 = seg_word(sg[gj]);
-                if (streq(w2, "for") == 1) || (streq(w2, "while") == 1) || (streq(w2, "if") == 1) { DG_DP = DG_DP + 1; }
+                if (streq(w2, "for") == 1) || (streq(w2, "while") == 1) || (streq(w2, "if") == 1) || (streq(w2, "until") == 1) { DG_DP = DG_DP + 1; }
                 # 用 DLJ 拼接：段间补 "; "
                 if joined == 0 {
                     EC_T2P = sg[gi]; EC_LC = strlen(EC_T2P); scopy(&DLJ, EC_T2P, EC_LC); store8(&DLJ + EC_LC, 0); joined = 1;
@@ -1840,12 +2009,12 @@ fn dispatch_line(lp: i64) -> i64 {
                     DG_K = sn - 1;
                     while DG_K > gi {
                         DG_W = seg_word(sg[DG_K]);
-                        if (streq(DG_W, "done") == 1) || (streq(DG_W, "fi") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
+                        if (streq(DG_W, "done") == 1) || (streq(DG_W, "fi") == 1) || (streq(DG_W, "esac") == 1) { DG_E = DG_K; DG_K = 0 - 1; break; }
                         DG_K = DG_K - 1;
                     }
                     while gj2 <= DG_E {
                         let w3: i64 = seg_word(sg[gj2]);
-                        if (streq(w3, "for") == 1) || (streq(w3, "while") == 1) || (streq(w3, "if") == 1) { DG_DP = DG_DP + 1; }
+                        if (streq(w3, "for") == 1) || (streq(w3, "while") == 1) || (streq(w3, "if") == 1) || (streq(w3, "until") == 1) { DG_DP = DG_DP + 1; }
                         EC_T2P = strlen(&DLJ);
                         store8(&DLJ + EC_T2P, 59);
                         store8(&DLJ + EC_T2P + 1, 32);
@@ -1965,6 +2134,7 @@ fn run_script(path: i64) -> i64 {
                 if first_is(&LINE, "for") == 1 { BK_ISDO = 1; }
                 if first_is(&LINE, "if") == 1 { BK_ISDO = 1; }
                 if first_is(&LINE, "until") == 1 { BK_ISDO = 1; }
+                if first_is(&LINE, "case") == 1 { BK_ISDO = 1; }
                 if first_is(&LINE, "fn") == 1 { BK_ISDO = 1; }
                 if BK_ISDO == 0 { dispatch_line(&LINE); }
             }
@@ -1995,6 +2165,8 @@ fn run_script(path: i64) -> i64 {
                         }
                         if (BK_C == 105) && (first_is(&LINE + BK_J, "if") == 1) { BLK_D = BLK_D + 1; }
                         if (BK_C == 117) && (first_is(&LINE + BK_J, "until") == 1) { BLK_D = BLK_D + 1; }
+                        if (BK_C == 99) && (first_is(&LINE + BK_J, "case") == 1) { BLK_D = BLK_D + 1; }
+                        if (BK_C == 101) && (first_is(&LINE + BK_J, "esac") == 1) { BLK_D = BLK_D - 1; }
                         if BK_C == 100 {
                             if first_is(&LINE + BK_J, "done") == 1 {
                                 BLK_D = BLK_D - 1;

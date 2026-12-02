@@ -662,7 +662,9 @@ mo_syscall((long)57,(long)MC_FD,(long)0,(long)0,(long)0,(long)0,(long)0);
 if (MC_CODE == 204) {
 return ((long long)(0));
 }
-net_emiterr((long long)((unsigned char*)"mos: rmdir failed\n"));
+net_emiterr((long long)((unsigned char*)"mos: rmdir failed rc="));
+net_emitn((long long)(MC_CODE));
+net_emiterr((long long)((unsigned char*)"\n"));
 return ((long long)(1));
 }
 static long long mos_cmd_del() {

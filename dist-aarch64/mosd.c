@@ -133,6 +133,17 @@ unsigned char MD_SB[128] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 unsigned char MD_QK[512] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 long long MD_SB2 = ((long long)0);
 long long MD_RC2 = ((long long)0);
+long long MD_TKS[16] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long MD_TPM[16] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long MD_TKB[16] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long MD_TKN = ((long long)0);
+unsigned char MD_TFB[4096] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+unsigned char MD_TFL[128] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long MD_I2 = ((long long)0);
+long long MD_J2 = ((long long)0);
+long long MD_TK0 = ((long long)0);
+long long MD_TK1 = ((long long)0);
+long long MD_TK2 = ((long long)0);
 long long NET_HEAP = ((long long)0);
 unsigned char NET_SA[16];
 long long NET_CODE = ((long long)0);
@@ -216,6 +227,7 @@ static long long mosd_read_headers();
 static long long mosd_parse_path();
 static long long mosd_read_body();
 static long long mosd_handle();
+static long long mosd_load_tokens(long long fp);
 static long long mo_main();
 static long long net_heapinit();
 static long long net_strlen(long long p);
@@ -642,6 +654,49 @@ if (MD_SB2 == 1) {
 MD_ISH = 1;
 net_scpy((long long)((unsigned char*)&MD_METHOD),(long long)((unsigned char*)"GET"));
 }
+if (MD_TKN > 0) {
+MD_I2 = 0;
+MD_J2 = 0 - 1;
+while (MD_I2 < MD_TKN) {
+MD_TK0 = MD_TKS[mo_oob(MD_I2,16)];
+MD_SB2 = streq((unsigned char*)(unsigned char*)&MD_AUTH,(unsigned char*)MD_TK0);
+if (MD_SB2 == 1) {
+MD_J2 = MD_I2;
+MD_I2 = MD_TKN;
+continue;
+}
+MD_I2 = MD_I2 + 1;
+}
+if (MD_J2 < 0) {
+mosd_resp((long long)(401),(long long)((unsigned char*)"Unauthorized"),(long long)((unsigned char*)"unauthorized\n"),(long long)(13));
+return ((long long)(0));
+}
+MD_SB2 = streq((unsigned char*)(unsigned char*)&MD_METHOD,(unsigned char*)(unsigned char*)"PUT");
+if (MD_SB2 != 1) {
+MD_SB2 = streq((unsigned char*)(unsigned char*)&MD_METHOD,(unsigned char*)(unsigned char*)"POST");
+}
+if (MD_SB2 != 1) {
+MD_SB2 = streq((unsigned char*)(unsigned char*)&MD_METHOD,(unsigned char*)(unsigned char*)"DELETE");
+}
+if (MD_SB2 == 1) {
+MD_TK1 = MD_TPM[mo_oob(MD_J2,16)];
+if (MD_TK1 == 1) {
+mosd_resp((long long)(403),(long long)((unsigned char*)"Forbidden"),(long long)((unsigned char*)"read-only token\n"),(long long)(16));
+return ((long long)(0));
+}
+}
+MD_TK2 = MD_TKB[mo_oob(MD_J2,16)];
+if (MD_TK2 > 0) {
+MD_SB2 = strlen(MD_TK2);
+if (MD_SB2 > 0) {
+MD_SB2 = streq((unsigned char*)(unsigned char*)&MD_BKT,(unsigned char*)MD_TK2);
+if (MD_SB2 != 1) {
+mosd_resp((long long)(403),(long long)((unsigned char*)"Forbidden"),(long long)((unsigned char*)"bucket not allowed\n"),(long long)(19));
+return ((long long)(0));
+}
+}
+}
+}
 MD_SB2 = strlen((unsigned char*)&MD_TOKEN);
 if (MD_SB2 > 0) {
 MD_SB2 = streq((unsigned char*)(unsigned char*)&MD_AUTH,(unsigned char*)(unsigned char*)&MD_TOKEN);
@@ -774,4 +829,2554 @@ mosd_resp((long long)(413),(long long)((unsigned char*)"Payload Too Large"),(lon
 return ((long long)(0));
 }
 MD_RN = mo_syscall((long)63,(long)MD_FD2,(long)(unsigned char*)&MD_BODY,(long)MD_BL,(long)0,(long)0,(long)0);
-MD_RC = mo_syscall(
+MD_RC = mo_syscall((long)79,(long)-100,(long)(unsigned char*)&MD_FP,(long)(unsigned char*)&MD_SB,(long)0,(long)0,(long)0);
+mo_syscall((long)57,(long)MD_FD2,(long)0,(long)0,(long)0,(long)0,(long)0);
+if (MD_RC == 0) {
+net_scpy((long long)((unsigned char*)&MD_XHDR),(long long)((unsigned char*)"Last-Modified: "));
+net_scat_i64via((long long)((unsigned char*)&MD_XHDR),(long long)(load64((unsigned char*)&MD_SB + 88)));
+net_scat((long long)((unsigned char*)&MD_XHDR),(long long)((unsigned char*)"\r\n"));
+}
+mosd_resp((long long)(200),(long long)((unsigned char*)"OK"),(long long)((unsigned char*)&MD_BODY),(long long)(MD_RN));
+store8((unsigned char*)&MD_XHDR,0);
+return ((long long)(0));
+}
+if (streq((unsigned char*)(unsigned char*)&MD_METHOD,(unsigned char*)(unsigned char*)"DELETE") == 1) {
+if (strlen((unsigned char*)&MD_KEY) == 0) {
+if (strlen((unsigned char*)&MD_BKT) == 0) {
+mosd_resp((long long)(400),(long long)((unsigned char*)"Bad Request"),(long long)((unsigned char*)"bucket required\n"),(long long)(16));
+return ((long long)(0));
+}
+MD_SB2 = 0;
+while (MD_SB2 < 1024) {
+if (MD_SB2 < 250) {
+store8((unsigned char*)&MD_FP + MD_SB2,load8((unsigned char*)&MD_ROOT + MD_SB2));
+}
+MD_SB2 = MD_SB2 + 1;
+}
+MD_OFF = strlen((unsigned char*)&MD_ROOT);
+store8((unsigned char*)&MD_FP + MD_OFF,47);
+MD_SB2 = 0;
+while (MD_SB2 < 126) {
+store8((unsigned char*)&MD_FP + MD_OFF + 1 + MD_SB2,load8((unsigned char*)&MD_BKT + MD_SB2));
+MD_SB2 = MD_SB2 + 1;
+}
+MD_RC = mo_syscall((long)35,(long)-100,(long)(unsigned char*)&MD_FP,(long)512,(long)0,(long)0,(long)0);
+if (MD_RC == 0) {
+mosd_resp((long long)(204),(long long)((unsigned char*)"No Content"),(long long)((unsigned char*)""),(long long)(0));
+return ((long long)(0));
+}
+MD_RC2 = mo_syscall((long)56,(long)-100,(long)(unsigned char*)&MD_FP,(long)16384,(long)0,(long)0,(long)0);
+if (MD_RC2 < 0) {
+mosd_resp((long long)(404),(long long)((unsigned char*)"Not Found"),(long long)((unsigned char*)"no such bucket\n"),(long long)(15));
+return ((long long)(0));
+}
+mo_syscall((long)57,(long)MD_RC2,(long)0,(long)0,(long)0,(long)0,(long)0);
+mosd_resp((long long)(409),(long long)((unsigned char*)"Conflict"),(long long)((unsigned char*)"bucket not empty\n"),(long long)(17));
+return ((long long)(0));
+}
+if ((strlen((unsigned char*)&MD_BKT) == 0) || (strlen((unsigned char*)&MD_KEY) == 0)) {
+mosd_resp((long long)(400),(long long)((unsigned char*)"Bad Request"),(long long)((unsigned char*)"bucket and key required\n"),(long long)(24));
+return ((long long)(0));
+}
+if (mosd_build_path((long long)((unsigned char*)&MD_BKT),(long long)((unsigned char*)&MD_KEY)) < 0) {
+mosd_resp((long long)(400),(long long)((unsigned char*)"Bad Request"),(long long)((unsigned char*)"invalid key\n"),(long long)(12));
+return ((long long)(0));
+}
+MD_RC = mo_syscall((long)35,(long)-100,(long)(unsigned char*)&MD_FP,(long)0,(long)0,(long)0,(long)0);
+if (MD_RC != 0) {
+mosd_resp((long long)(404),(long long)((unsigned char*)"Not Found"),(long long)((unsigned char*)"no such object\n"),(long long)(15));
+return ((long long)(0));
+}
+mosd_resp((long long)(204),(long long)((unsigned char*)"No Content"),(long long)((unsigned char*)""),(long long)(0));
+return ((long long)(0));
+}
+mosd_resp((long long)(405),(long long)((unsigned char*)"Method Not Allowed"),(long long)((unsigned char*)"unsupported method\n"),(long long)(20));
+return ((long long)(0));
+}
+static long long mosd_load_tokens(long long fp) {
+mosd_e((long long)((unsigned char*)"LT-0\n"));
+MD_FD2 = mo_syscall((long)56,(long)-100,(long)fp,(long)0,(long)0,(long)0,(long)0);
+mosd_e((long long)((unsigned char*)"LT-1\n"));
+if (MD_FD2 < 0) {
+mosd_e((long long)((unsigned char*)"mosd: cannot open token file\n"));
+return ((long long)(0 - 1));
+}
+MD_BL = mo_syscall((long)63,(long)MD_FD2,(long)(unsigned char*)&MD_TFB,(long)4000,(long)0,(long)0,(long)0);
+mo_syscall((long)57,(long)MD_FD2,(long)0,(long)0,(long)0,(long)0,(long)0);
+if (MD_BL < 0) {
+return ((long long)(0 - 1));
+}
+store8((unsigned char*)&MD_TFB + MD_BL,0);
+MD_OFF = 0;
+while (MD_OFF < MD_BL) {
+if (MD_TKN >= 16) {
+break;
+}
+if (load8((unsigned char*)&MD_TFB + MD_OFF) == 35) {
+while ((MD_OFF < MD_BL) && (load8((unsigned char*)&MD_TFB + MD_OFF) != 10)) {
+MD_OFF = MD_OFF + 1;
+}
+MD_OFF = MD_OFF + 1;
+continue;
+}
+if (load8((unsigned char*)&MD_TFB + MD_OFF) == 10) {
+MD_OFF = MD_OFF + 1;
+continue;
+}
+MD_J2 = 0;
+while ((MD_OFF < MD_BL) && (load8((unsigned char*)&MD_TFB + MD_OFF) != 32) && (load8((unsigned char*)&MD_TFB + MD_OFF) != 10)) {
+if (MD_J2 < 126) {
+store8((unsigned char*)&MD_TFL + MD_J2,load8((unsigned char*)&MD_TFB + MD_OFF));
+MD_J2 = MD_J2 + 1;
+}
+MD_OFF = MD_OFF + 1;
+}
+store8((unsigned char*)&MD_TFL + MD_J2,0);
+MD_TK0 = str_dup((unsigned char*)(unsigned char*)&MD_TFL);
+mosd_e((long long)((unsigned char*)"LT-2\n"));
+MD_TKS[mo_oob(MD_TKN,16)] = MD_TK0;
+MD_TPM[mo_oob(MD_TKN,16)] = 0;
+MD_TKB[mo_oob(MD_TKN,16)] = 0;
+while ((MD_OFF < MD_BL) && (load8((unsigned char*)&MD_TFB + MD_OFF) == 32)) {
+MD_OFF = MD_OFF + 1;
+}
+MD_J2 = 0;
+while ((MD_OFF < MD_BL) && (load8((unsigned char*)&MD_TFB + MD_OFF) != 32) && (load8((unsigned char*)&MD_TFB + MD_OFF) != 10)) {
+if (MD_J2 < 6) {
+store8((unsigned char*)&MD_TFL + MD_J2,load8((unsigned char*)&MD_TFB + MD_OFF));
+MD_J2 = MD_J2 + 1;
+}
+MD_OFF = MD_OFF + 1;
+}
+store8((unsigned char*)&MD_TFL + MD_J2,0);
+MD_SB2 = streq((unsigned char*)(unsigned char*)&MD_TFL,(unsigned char*)(unsigned char*)"ro");
+if (MD_SB2 == 1) {
+MD_TPM[mo_oob(MD_TKN,16)] = 1;
+}
+while ((MD_OFF < MD_BL) && (load8((unsigned char*)&MD_TFB + MD_OFF) == 32)) {
+MD_OFF = MD_OFF + 1;
+}
+MD_J2 = 0;
+while ((MD_OFF < MD_BL) && (load8((unsigned char*)&MD_TFB + MD_OFF) != 32) && (load8((unsigned char*)&MD_TFB + MD_OFF) != 10)) {
+if (MD_J2 < 126) {
+store8((unsigned char*)&MD_TFL + MD_J2,load8((unsigned char*)&MD_TFB + MD_OFF));
+MD_J2 = MD_J2 + 1;
+}
+MD_OFF = MD_OFF + 1;
+}
+store8((unsigned char*)&MD_TFL + MD_J2,0);
+MD_SB2 = strlen((unsigned char*)&MD_TFL);
+if (MD_SB2 > 0) {
+MD_TKB[mo_oob(MD_TKN,16)] = str_dup((unsigned char*)(unsigned char*)&MD_TFL);
+}
+MD_TKN = MD_TKN + 1;
+while ((MD_OFF < MD_BL) && (load8((unsigned char*)&MD_TFB + MD_OFF) != 10)) {
+MD_OFF = MD_OFF + 1;
+}
+MD_OFF = MD_OFF + 1;
+}
+return ((long long)(MD_TKN));
+}
+static long long mo_main() {
+net_heapinit();
+heap_init();
+net_scpy((long long)((unsigned char*)&MD_ROOT),(long long)((unsigned char*)"/var/lib/mosd"));
+MD_PORT = 7310;
+MD_I = 1;
+while (MD_I < argc()) {
+MD_ST = load8(argv(MD_I));
+if (MD_ST == 45) {
+if (load8(argv(MD_I) + 1) == 114) {
+net_scpy((long long)((unsigned char*)&MD_ROOT),(long long)(argv(MD_I + 1)));
+MD_I = MD_I + 2;
+continue;
+}
+if (load8(argv(MD_I) + 1) == 112) {
+MD_PORT = atoi(argv(MD_I + 1));
+MD_I = MD_I + 2;
+continue;
+}
+if (load8(argv(MD_I) + 1) == 116) {
+if (MD_I + 1 >= argc()) {
+mosd_e((long long)((unsigned char*)"mosd: -t needs token\n"));
+return ((long long)(2));
+}
+net_scpy((long long)((unsigned char*)&MD_TOKEN),(long long)(argv(MD_I + 1)));
+MD_I = MD_I + 2;
+continue;
+}
+MD_DH = load8(argv(MD_I) + 1);
+if (MD_DH == 84) {
+MD_DH = argc() - MD_I;
+if (MD_DH < 2) {
+mosd_e((long long)((unsigned char*)"mosd: -T needs file\n"));
+return ((long long)(2));
+}
+MD_DH = argv(MD_I + 1);
+if (mosd_load_tokens((long long)(MD_DH)) < 0) {
+return ((long long)(2));
+}
+MD_I = MD_I + 2;
+continue;
+}
+mosd_e((long long)((unsigned char*)"usage: mosd [-r ROOT] [-p PORT] [-t TOKEN] [-T TOKENFILE]\n"));
+return ((long long)(2));
+}
+MD_I = MD_I + 1;
+}
+mo_syscall((long)34,(long)-100,(long)(unsigned char*)&MD_ROOT,(long)493,(long)0,(long)0,(long)0);
+MD_LFD = mo_syscall((long)198,(long)2,(long)1,(long)0,(long)0,(long)0,(long)0);
+if (MD_LFD < 0) {
+mosd_e((long long)((unsigned char*)"mosd: socket failed\n"));
+return ((long long)(1));
+}
+store64((unsigned char*)&MD_SA2 + 112,1);
+mo_syscall((long)208,(long)MD_LFD,(long)1,(long)2,(long)(unsigned char*)&MD_SA2 + 112,(long)4,(long)0);
+store8((unsigned char*)&MD_SA,2);
+store8((unsigned char*)&MD_SA + 1,0);
+store8((unsigned char*)&MD_SA + 2,MD_PORT / 256);
+store8((unsigned char*)&MD_SA + 3,MD_PORT % 256);
+MD_I = 4;
+while (MD_I < 16) {
+store8((unsigned char*)&MD_SA + MD_I,0);
+MD_I = MD_I + 1;
+}
+if (mo_syscall((long)200,(long)MD_LFD,(long)(unsigned char*)&MD_SA,(long)16,(long)0,(long)0,(long)0) != 0) {
+mosd_e((long long)((unsigned char*)"mosd: bind failed\n"));
+return ((long long)(2));
+}
+if (mo_syscall((long)201,(long)MD_LFD,(long)64,(long)0,(long)0,(long)0,(long)0) != 0) {
+mosd_e((long long)((unsigned char*)"mosd: listen failed\n"));
+return ((long long)(3));
+}
+mosd_e((long long)((unsigned char*)"mosd: listening on port "));
+MD_N = net_emitn((long long)(MD_PORT));
+mosd_e((long long)((unsigned char*)" root="));
+mosd_e((long long)((unsigned char*)&MD_ROOT));
+mosd_e((long long)((unsigned char*)"\n"));
+MD_PID = sh_fork();
+if (MD_PID != 0) {
+return ((long long)(0));
+}
+MD_RUN = 1;
+while (MD_RUN == 1) {
+store64((unsigned char*)&MD_SA2 + 120,128);
+MD_CFD = mo_syscall((long)242,(long)MD_LFD,(long)(unsigned char*)&MD_SA2,(long)(unsigned char*)&MD_SA2 + 120,(long)0,(long)0,(long)0);
+if (MD_CFD < 0) {
+mo_syscall((long)101,(long)(unsigned char*)&MD_STT,(long)0,(long)0,(long)0,(long)0,(long)0);
+continue;
+}
+MD_PID = sh_fork();
+if (MD_PID == 0) {
+mo_syscall((long)57,(long)MD_LFD,(long)0,(long)0,(long)0,(long)0,(long)0);
+mosd_handle();
+mo_syscall((long)57,(long)MD_CFD,(long)0,(long)0,(long)0,(long)0,(long)0);
+sh_exit((long long)(0));
+}
+mo_syscall((long)57,(long)MD_CFD,(long)0,(long)0,(long)0,(long)0,(long)0);
+}
+return ((long long)(0));
+}
+
+/* ---- lib/mpknet.mo ---- */
+static long long net_heapinit() {
+long long cur = ((long long)mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0));
+mo_syscall((long)214,(long)cur + 67108864,(long)0,(long)0,(long)0,(long)0,(long)0);
+NET_HEAP = cur;
+return ((long long)(0));
+}
+static long long net_strlen(long long p) {
+long long n = ((long long)0);
+while (load8(p + n) != 0) {
+n = n + 1;
+}
+return ((long long)(n));
+}
+static long long net_scpy(long long d, long long s) {
+long long n = ((long long)net_strlen((long long)(s)));
+long long i = ((long long)0);
+while (i < n) {
+store8(d + i,load8(s + i));
+i = i + 1;
+}
+store8(d + n,0);
+return ((long long)(0));
+}
+static long long net_scat(long long d, long long s) {
+net_scpy((long long)(d + net_strlen((long long)(d))),(long long)(s));
+return ((long long)(0));
+}
+static long long net_scpy_n(long long d, long long s, long long n) {
+long long i = ((long long)0);
+while (i < n) {
+store8(d + i,load8(s + i));
+i = i + 1;
+}
+store8(d + n,0);
+return ((long long)(0));
+}
+static long long net_seql(long long s, long long k, long long n) {
+long long i = ((long long)0);
+while (i < n) {
+if (load8(s + i) != load8(k + i)) {
+return ((long long)(0));
+}
+i = i + 1;
+}
+return ((long long)(1));
+}
+static long long net_emit(long long s) {
+mo_syscall((long)64,(long)1,(long)s,(long)net_strlen((long long)(s)),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long net_emiterr(long long s) {
+mo_syscall((long)64,(long)2,(long)s,(long)net_strlen((long long)(s)),(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long net_emitn(long long v) {
+if (v < 0) {
+mo_syscall((long)64,(long)2,(long)(unsigned char*)"-",(long)1,(long)0,(long)0,(long)0);
+}
+unsigned char d[24];
+long long i = ((long long)24);
+long long n = ((long long)v);
+if (n < 0) {
+n = 0 - n;
+}
+if (n == 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48);
+}
+while (n > 0) {
+i = i - 1;
+store8((unsigned char*)&d + i,48 + n - (n / 10) * 10);
+n = n / 10;
+}
+mo_syscall((long)64,(long)1,(long)(unsigned char*)&d + i,(long)24 - i,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long net_mk_sa(long long ip_be, long long port) {
+store8((unsigned char*)&NET_SA,2);
+store8((unsigned char*)&NET_SA + 1,0);
+store8((unsigned char*)&NET_SA + 2,port / 256);
+store8((unsigned char*)&NET_SA + 3,port - (port / 256) * 256);
+store8((unsigned char*)&NET_SA + 4,ip_be / 16777216);
+store8((unsigned char*)&NET_SA + 5,(ip_be / 65536) - (ip_be / 16777216) * 256);
+store8((unsigned char*)&NET_SA + 6,(ip_be / 256) - (ip_be / 65536) * 256);
+store8((unsigned char*)&NET_SA + 7,ip_be - (ip_be / 256) * 256);
+long long q = ((long long)8);
+while (q < 16) {
+store8((unsigned char*)&NET_SA + q,0);
+q = q + 1;
+}
+return ((long long)(0));
+}
+static long long net_ip_from_str(long long s) {
+long long o[4];
+long long num = ((long long)0);
+long long cnt = ((long long)0);
+long long i = ((long long)0);
+while (i <= net_strlen((long long)(s))) {
+long long c = ((long long)load8(s + i));
+if (c == 46 || c == 0) {
+if (num > 255) {
+return ((long long)(0 - 1));
+}
+if (cnt > 3) {
+return ((long long)(0 - 1));
+}
+store64((unsigned char*)&o + cnt * 8,num);
+cnt = cnt + 1;
+num = 0;
+if (c == 0) {
+break;
+}
+} else {
+if (c < 48 || c > 57) {
+return ((long long)(0 - 1));
+}
+num = num * 10 + (c - 48);
+}
+i = i + 1;
+}
+if (cnt != 4) {
+return ((long long)(0 - 1));
+}
+return ((long long)(load64((unsigned char*)&o) * 16777216 + load64((unsigned char*)&o + 8) * 65536 + load64((unsigned char*)&o + 16) * 256 + load64((unsigned char*)&o + 24)));
+}
+static long long net_read_resolv(long long out_ip) {
+long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)(unsigned char*)"/etc/resolv.conf",(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
+return ((long long)(0 - 1));
+}
+long long buf = ((long long)NET_HEAP + 33554432);
+long long n = ((long long)mo_syscall((long)63,(long)fd,(long)buf,(long)1024,(long)0,(long)0,(long)0));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+if (n <= 0) {
+return ((long long)(0 - 1));
+}
+store8(buf + n,0);
+long long i = ((long long)0);
+while (i + 11 < n) {
+if (load8(buf + i) == 110) {
+if (i == 0 || load8(buf + i - 1) == 10) {
+if (load8(buf + i + 1) == 97) {
+if (load8(buf + i + 2) == 109) {
+if (load8(buf + i + 9) == 114) {
+if (load8(buf + i + 10) == 32) {
+long long s2 = ((long long)i + 11);
+long long e = ((long long)s2);
+while (e < n) {
+long long c = ((long long)load8(buf + e));
+if (c == 10 || c == 32) {
+break;
+}
+e = e + 1;
+}
+net_scpy_n((long long)(out_ip),(long long)(buf + s2),(long long)(e - s2));
+return ((long long)(0));
+}
+}
+}
+}
+}
+}
+i = i + 1;
+}
+return ((long long)(0 - 1));
+}
+static long long net_dns_resolve(long long name, long long server_ip) {
+long long pkt = ((long long)NET_HEAP);
+long long rsp = ((long long)NET_HEAP + 512);
+store8(pkt,18);
+store8(pkt + 1,52);
+store8(pkt + 2,1);
+store8(pkt + 3,0);
+store8(pkt + 4,0);
+store8(pkt + 5,1);
+long long p = ((long long)12);
+long long i = ((long long)0);
+long long lab = ((long long)0);
+while (i <= net_strlen((long long)(name))) {
+long long c = ((long long)load8(name + i));
+if (c == 46 || c == 0) {
+store8(pkt + p,lab);
+p = p + 1;
+long long q = ((long long)0);
+while (q < lab) {
+store8(pkt + p + q,load8(name + i - lab + q));
+q = q + 1;
+}
+p = p + lab;
+lab = 0;
+if (c == 0) {
+break;
+}
+} else {
+lab = lab + 1;
+}
+i = i + 1;
+}
+store8(pkt + p,0);
+p = p + 1;
+store8(pkt + p,0);
+store8(pkt + p + 1,1);
+p = p + 2;
+store8(pkt + p,0);
+store8(pkt + p + 1,1);
+p = p + 2;
+long long fd = ((long long)mo_syscall((long)198,(long)2,(long)2,(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
+return ((long long)(0 - 1));
+}
+net_mk_sa((long long)(server_ip),(long long)(53));
+if (mo_syscall((long)206,(long)fd,(long)pkt,(long)p,(long)0,(long)(unsigned char*)&NET_SA,(long)16) < 0) {
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(0 - 1));
+}
+long long rn = ((long long)mo_syscall((long)207,(long)fd,(long)rsp,(long)1024,(long)0,(long)0,(long)0));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+if (rn < 12) {
+return ((long long)(0 - 1));
+}
+long long rc = ((long long)load8(rsp + 3));
+if (rc < 0) {
+rc = rc + 256;
+}
+long long rcn = ((long long)rc - (rc / 16) * 16);
+if (rcn != 0) {
+return ((long long)(0 - 1));
+}
+long long an = ((long long)load8(rsp + 6) * 256 + load8(rsp + 7));
+if (an == 0) {
+return ((long long)(0 - 1));
+}
+long long q = ((long long)12);
+while (load8(rsp + q) != 0) {
+if (load8(rsp + q) < 0) {
+q = q + 1;
+break;
+}
+q = q + load8(rsp + q) + 1;
+}
+q = q + 5;
+long long k = ((long long)0);
+while (k < an) {
+long long nb = ((long long)load8(rsp + q));
+if (nb < 0) {
+nb = nb + 256;
+}
+if (nb >= 64) {
+q = q + 2;
+} else {
+while (load8(rsp + q) != 0) {
+q = q + load8(rsp + q) + 1;
+}
+q = q + 1;
+}
+long long t1 = ((long long)load8(rsp + q));
+if (t1 < 0) {
+t1 = t1 + 256;
+}
+long long t2 = ((long long)load8(rsp + q + 1));
+if (t2 < 0) {
+t2 = t2 + 256;
+}
+long long typ = ((long long)t1 * 256 + t2);
+long long r1 = ((long long)load8(rsp + q + 8));
+if (r1 < 0) {
+r1 = r1 + 256;
+}
+long long r2 = ((long long)load8(rsp + q + 9));
+if (r2 < 0) {
+r2 = r2 + 256;
+}
+long long rdlen = ((long long)r1 * 256 + r2);
+if (typ == 1 && rdlen == 4) {
+long long a1 = ((long long)load8(rsp + q + 10));
+if (a1 < 0) {
+a1 = a1 + 256;
+}
+long long a2 = ((long long)load8(rsp + q + 11));
+if (a2 < 0) {
+a2 = a2 + 256;
+}
+long long a3 = ((long long)load8(rsp + q + 12));
+if (a3 < 0) {
+a3 = a3 + 256;
+}
+long long a4 = ((long long)load8(rsp + q + 13));
+if (a4 < 0) {
+a4 = a4 + 256;
+}
+return ((long long)(a1 * 16777216 + a2 * 65536 + a3 * 256 + a4));
+}
+q = q + 10 + rdlen;
+k = k + 1;
+}
+return ((long long)(0 - 1));
+}
+static long long net_http_get(long long host, long long port, long long path, long long hosthdr, long long out) {
+long long ip = ((long long)net_ip_from_str((long long)(host)));
+if (ip < 0) {
+long long srv = ((long long)NET_HEAP + 33556480);
+if (net_read_resolv((long long)(srv)) != 0) {
+net_scpy((long long)(srv),(long long)((unsigned char*)"8.8.8.8"));
+}
+ip = net_dns_resolve((long long)(host),(long long)(net_ip_from_str((long long)(srv))));
+if (ip < 0) {
+net_emiterr((long long)((unsigned char*)"net: dns resolve failed\n"));
+return ((long long)(0 - 1));
+}
+}
+long long fd = ((long long)mo_syscall((long)198,(long)2,(long)1,(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
+net_emiterr((long long)((unsigned char*)"net: socket failed\n"));
+return ((long long)(0 - 1));
+}
+net_mk_sa((long long)(ip),(long long)(port));
+if (mo_syscall((long)203,(long)fd,(long)(unsigned char*)&NET_SA,(long)16,(long)0,(long)0,(long)0) < 0) {
+net_emiterr((long long)((unsigned char*)"net: connect failed\n"));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(0 - 1));
+}
+long long req = ((long long)NET_HEAP + 1536);
+net_scpy((long long)(req),(long long)((unsigned char*)"GET "));
+net_scat((long long)(req),(long long)(path));
+net_scat((long long)(req),(long long)((unsigned char*)" HTTP/1.1\r\nHost: "));
+net_scat((long long)(req),(long long)(hosthdr));
+net_scat((long long)(req),(long long)((unsigned char*)"\r\nUser-Agent: mpkg/1.0 (motoko-lts)\r\nAccept: */*\r\nConnection: close\r\n\r\n"));
+long long rl = ((long long)net_strlen((long long)(req)));
+if (mo_syscall((long)206,(long)fd,(long)req,(long)rl,(long)0,(long)0,(long)0) < 0) {
+net_emiterr((long long)((unsigned char*)"net: send failed\n"));
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(0 - 1));
+}
+long long buf = ((long long)NET_HEAP + 8192);
+long long got = ((long long)0);
+while (1 == 1) {
+long long k = ((long long)mo_syscall((long)207,(long)fd,(long)buf + got,(long)65536,(long)0,(long)0,(long)0));
+if (k <= 0) {
+break;
+}
+got = got + k;
+if (got > 33554432 - 131072) {
+break;
+}
+}
+mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+if (got == 0) {
+net_emiterr((long long)((unsigned char*)"net: empty response\n"));
+return ((long long)(0 - 1));
+}
+long long hdr_end = ((long long)0 - 1);
+long long i = ((long long)0);
+while (i + 3 < got) {
+if (load8(buf + i) == 13) {
+if (load8(buf + i + 1) == 10) {
+if (load8(buf + i + 2) == 13) {
+if (load8(buf + i + 3) == 10) {
+hdr_end = i + 4;
+break;
+}
+}
+}
+}
+i = i + 1;
+}
+if (hdr_end < 0) {
+net_emiterr((long long)((unsigned char*)"net: bad response header\n"));
+return ((long long)(0 - 1));
+}
+long long code = ((long long)0);
+long long p = ((long long)9);
+while (p < 13) {
+long long c = ((long long)load8(buf + p));
+if (c < 48 || c > 57) {
+break;
+}
+code = code * 10 + (c - 48);
+p = p + 1;
+}
+NET_CODE = code;
+long long clen = ((long long)0 - 1);
+p = 0;
+while (p < hdr_end) {
+long long c0 = ((long long)load8(buf + p));
+if (c0 == 67 || c0 == 99) {
+if (load8(buf + p + 1) == 111) {
+if (net_seql((long long)(buf + p),(long long)((unsigned char*)"Content-Length: "),(long long)(16)) == 1) {
+clen = 0;
+long long q = ((long long)p + 16);
+while (q < hdr_end) {
+long long c = ((long long)load8(buf + q));
+if (c < 48 || c > 57) {
+break;
+}
+clen = clen * 10 + (c - 48);
+q = q + 1;
+}
+break;
+}
+}
+}
+p = p + 1;
+}
+long long body = ((long long)got - hdr_end);
+if (clen >= 0) {
+if (body > clen) {
+body = clen;
+}
+}
+if (code != 200) {
+net_emiterr((long long)((unsigned char*)"net: HTTP "));
+net_emitn((long long)(code));
+net_emiterr((long long)((unsigned char*)" (not 200)\n"));
+return ((long long)(0 - 1));
+}
+long long ofd = ((long long)mo_syscall((long)56,(long)-100,(long)out,(long)577,(long)420,(long)0,(long)0));
+if (ofd < 0) {
+net_emiterr((long long)((unsigned char*)"net: cannot write output\n"));
+return ((long long)(0 - 1));
+}
+mo_syscall((long)64,(long)ofd,(long)buf + hdr_end,(long)body,(long)0,(long)0,(long)0);
+mo_syscall((long)57,(long)ofd,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(body));
+}
+static long long net_parse_url(long long u) {
+if (load8(u) != 104) {
+return ((long long)(0 - 1));
+}
+if (net_seql((long long)(u),(long long)((unsigned char*)"http://"),(long long)(7)) != 1) {
+return ((long long)(0 - 1));
+}
+long long rest = ((long long)u + 7);
+long long i = ((long long)0);
+long long colon = ((long long)0 - 1);
+long long slash = ((long long)0 - 1);
+while (i < net_strlen((long long)(rest))) {
+long long c = ((long long)load8(rest + i));
+if (c == 58 && colon < 0) {
+colon = i;
+}
+if (c == 47 && slash < 0) {
+slash = i;
+break;
+}
+i = i + 1;
+}
+if (slash < 0) {
+return ((long long)(0 - 1));
+}
+if (colon < 0 || colon > slash) {
+net_scpy_n((long long)((unsigned char*)&NET_HOST),(long long)(rest),(long long)(slash));
+NET_PORT = 80;
+} else {
+net_scpy_n((long long)((unsigned char*)&NET_HOST),(long long)(rest),(long long)(colon));
+NET_PORT = 0;
+long long q = ((long long)colon + 1);
+while (q < slash) {
+long long c = ((long long)load8(rest + q));
+if (c < 48 || c > 57) {
+return ((long long)(0 - 1));
+}
+NET_PORT = NET_PORT * 10 + (c - 48);
+q = q + 1;
+}
+}
+net_scpy((long long)((unsigned char*)&NET_PATH),(long long)(rest + slash));
+net_scpy((long long)((unsigned char*)&NET_HOSTHDR),(long long)((unsigned char*)&NET_HOST));
+if (NET_PORT != 80) {
+net_scat((long long)((unsigned char*)&NET_HOSTHDR),(long long)((unsigned char*)":"));
+unsigned char d[8];
+long long n = ((long long)NET_PORT);
+long long k = ((long long)8);
+while (n > 0) {
+k = k - 1;
+store8((unsigned char*)&d + k,48 + n - (n / 10) * 10);
+n = n / 10;
+}
+while (k < 8) {
+store8((unsigned char*)&NET_HOSTHDR + net_strlen((long long)((unsigned char*)&NET_HOSTHDR)),load8((unsigned char*)&d + k));
+k = k + 1;
+}
+}
+return ((long long)(0));
+}
+static long long net_fetch(long long u, long long out) {
+if (net_parse_url((long long)(u)) < 0) {
+net_emiterr((long long)((unsigned char*)"net: bad URL (need http://host[:port]/path)\n"));
+return ((long long)(0 - 1));
+}
+return ((long long)(net_http_get((long long)((unsigned char*)&NET_HOST),(long long)(NET_PORT),(long long)((unsigned char*)&NET_PATH),(long long)((unsigned char*)&NET_HOSTHDR),(long long)(out))));
+}
+
+/* ---- lib/str.mo ---- */
+static long long streq(unsigned char* a, unsigned char* b) {
+long long i = ((long long)0);
+while (a[i] != 0) {
+if (a[i] != b[i]) {
+return ((long long)(0));
+}
+i = i + 1;
+}
+if (b[i] != 0) {
+return ((long long)(0));
+}
+return ((long long)(1));
+}
+static long long mo_strcmp(unsigned char* a, unsigned char* b) {
+long long i = ((long long)0);
+while (1) {
+if (a[i] != b[i]) {
+return ((long long)(a[i] - (long long)b[i]));
+}
+if (a[i] == 0) {
+return ((long long)(0));
+}
+i = i + 1;
+}
+return ((long long)(0));
+}
+static long long mo_strcpy(unsigned char* dst, unsigned char* src) {
+long long i = ((long long)0);
+while (src[i] != 0) {
+dst[i] = src[i];
+i = i + 1;
+}
+dst[i] = 0;
+return ((long long)(dst));
+}
+static long long mo_strcat(unsigned char* dst, unsigned char* src) {
+long long i = ((long long)strlen(dst));
+long long j = ((long long)0);
+while (src[j] != 0) {
+dst[i] = src[j];
+i = i + 1;
+j = j + 1;
+}
+dst[i] = 0;
+return ((long long)(dst));
+}
+static long long strcat_i64(unsigned char* dst, long long v) {
+unsigned char buf[24] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long neg = ((long long)0);
+long long x = ((long long)v);
+if (x < 0) {
+neg = 1;
+x = 0 - x;
+}
+long long i = ((long long)22);
+if (x == 0) {
+store8((unsigned char*)&buf + i,48);
+i = i - 1;
+} else {
+while (x > 0) {
+store8((unsigned char*)&buf + i,48 + (x - (x / 10) * 10));
+i = i - 1;
+x = x / 10;
+}
+}
+if (neg == 1) {
+store8((unsigned char*)&buf + i,45);
+i = i - 1;
+}
+strcat((unsigned char*)dst,(unsigned char*)(unsigned char*)&buf + i + 1);
+return ((long long)(0));
+}
+static long long mo_strchr(unsigned char* s, long long c) {
+long long i = ((long long)0);
+while (s[i] != 0) {
+if (s[i] == c) {
+return ((long long)(i));
+}
+i = i + 1;
+}
+return ((long long)(-1));
+}
+static long long is_digit(long long c) {
+if (c >= 48) {
+if (c <= 57) {
+return ((long long)(1));
+}
+}
+return ((long long)(0));
+}
+static long long mo_memcmp(long long a, long long b, long long n) {
+long long i = ((long long)0);
+while (i < n) {
+if (load8(a + i) != load8(b + i)) {
+return ((long long)(load8(a + i) - load8(b + i)));
+}
+i = i + 1;
+}
+return ((long long)(0));
+}
+static long long mo_strstr(unsigned char* hay, unsigned char* needle) {
+long long i = ((long long)0);
+long long hn = ((long long)strlen(hay));
+long long nn = ((long long)strlen(needle));
+if (nn == 0) {
+return ((long long)(0));
+}
+while (i + nn <= hn) {
+long long j = ((long long)0);
+while (hay[i + j] == needle[j]) {
+j = j + 1;
+if (j == nn) {
+return ((long long)(i));
+}
+}
+i = i + 1;
+}
+return ((long long)(0 - 1));
+}
+static long long str_find(unsigned char* hay, unsigned char* needle) {
+return ((long long)(mo_strstr((unsigned char*)hay,(unsigned char*)needle)));
+}
+static long long str_dup(unsigned char* s) {
+long long n = ((long long)strlen(s));
+long long p = ((long long)alloc((long long)(n + 1)));
+if (p == 0) {
+return ((long long)(0));
+}
+memcpy(p,s,n + 1);
+return ((long long)(p));
+}
+static long long is_space(long long c) {
+if (c == 32) {
+return ((long long)(1));
+}
+if (c == 9) {
+return ((long long)(1));
+}
+if (c == 10) {
+return ((long long)(1));
+}
+if (c == 13) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long str_trim(unsigned char* s) {
+long long i = ((long long)0);
+while (is_space((long long)(load8(s + i))) == 1) {
+i = i + 1;
+}
+long long p = ((long long)s + i);
+long long n = ((long long)strlen(p));
+while (n > 0) {
+if (is_space((long long)(load8(p + n - 1))) == 0) {
+break;
+}
+n = n - 1;
+}
+store8(p + n,0);
+return ((long long)(p));
+}
+static long long str_starts_with(unsigned char* s, unsigned char* pre) {
+long long n = ((long long)strlen(pre));
+if (strlen(s) < n) {
+return ((long long)(0));
+}
+if (mo_memcmp((long long)(s),(long long)(pre),(long long)(n)) == 0) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long str_ends_with(unsigned char* s, unsigned char* suf) {
+long long n = ((long long)strlen(s));
+long long m = ((long long)strlen(suf));
+if (n < m) {
+return ((long long)(0));
+}
+if (mo_memcmp((long long)(s + n - m),(long long)(suf),(long long)(m)) == 0) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long str_split(unsigned char* s, unsigned char* sep) {
+long long v = ((long long)vec_new());
+long long sl = ((long long)strlen(sep));
+long long i = ((long long)0);
+long long start = ((long long)0);
+unsigned char part[512] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+while (load8(s + i) != 0) {
+if (sl == 1) {
+if (load8(s + i) == load8(sep)) {
+memcpy((unsigned char*)&part,s + start,i - start);
+store8((unsigned char*)&part + (i - start),0);
+vec_push((long long)(v),(long long)(str_dup((unsigned char*)(unsigned char*)&part)));
+start = i + 1;
+}
+} else {
+if (mo_memcmp((long long)(s + i),(long long)(sep),(long long)(sl)) == 0) {
+memcpy((unsigned char*)&part,s + start,i - start);
+store8((unsigned char*)&part + (i - start),0);
+vec_push((long long)(v),(long long)(str_dup((unsigned char*)(unsigned char*)&part)));
+i = i + sl;
+start = i;
+}
+}
+i = i + 1;
+}
+memcpy((unsigned char*)&part,s + start,i - start);
+store8((unsigned char*)&part + (i - start),0);
+vec_push((long long)(v),(long long)(str_dup((unsigned char*)(unsigned char*)&part)));
+return ((long long)(v));
+}
+static long long str_itoa_base(unsigned char* dst, long long v, long long base) {
+if (base < 2) {
+base = 2;
+}
+if (base > 16) {
+base = 16;
+}
+long long neg = ((long long)0);
+if (v < 0) {
+neg = 1;
+v = 0 - v;
+}
+long long i = ((long long)0);
+if (v == 0) {
+store8((unsigned char*)&TBUF16,48);
+i = 1;
+}
+while (v > 0) {
+long long d = ((long long)v % base);
+if (d < 10) {
+store8((unsigned char*)&TBUF16 + i,48 + d);
+} else {
+store8((unsigned char*)&TBUF16 + i,87 + d);
+}
+i = i + 1;
+v = v / base;
+}
+long long o = ((long long)0);
+if (neg == 1) {
+store8(dst,45);
+o = 1;
+}
+while (i > 0) {
+i = i - 1;
+store8(dst + o,load8((unsigned char*)&TBUF16 + i));
+o = o + 1;
+}
+store8(dst + o,0);
+return ((long long)(dst));
+}
+static long long str_toupper(unsigned char* dst) {
+long long i = ((long long)0);
+while (load8(dst + i) != 0) {
+long long c = ((long long)load8(dst + i));
+if (c >= 97 && c <= 122) {
+store8(dst + i,c - 32);
+}
+i = i + 1;
+}
+return ((long long)(dst));
+}
+static long long str_tolower(unsigned char* dst) {
+long long i = ((long long)0);
+while (load8(dst + i) != 0) {
+long long c = ((long long)load8(dst + i));
+if (c >= 65 && c <= 90) {
+store8(dst + i,c + 32);
+}
+i = i + 1;
+}
+return ((long long)(dst));
+}
+static long long str_replace(unsigned char* dst, unsigned char* src, unsigned char* from, unsigned char* to) {
+long long fl = ((long long)strlen(from));
+if (fl == 0) {
+strcpy((unsigned char*)dst,(unsigned char*)src);
+return ((long long)(dst));
+}
+long long i = ((long long)0);
+long long o = ((long long)0);
+while (load8(src + i) != 0) {
+if (str_starts_with((unsigned char*)src + i,(unsigned char*)from) == 1) {
+long long j = ((long long)0);
+while (j < strlen(to)) {
+store8(dst + o,load8(to + j));
+o = o + 1;
+j = j + 1;
+}
+i = i + fl;
+} else {
+store8(dst + o,load8(src + i));
+o = o + 1;
+i = i + 1;
+}
+}
+store8(dst + o,0);
+return ((long long)(dst));
+}
+static long long f2sq16(unsigned char* dst, long long q) {
+long long neg = ((long long)0);
+long long v = ((long long)q);
+if (v < 0) {
+neg = 1;
+v = 0 - v;
+}
+long long ip = ((long long)v >> 16);
+long long frac = ((long long)v & 65535);
+long long d4 = ((long long)(frac * 10000 + 32768) / 65536);
+if (d4 >= 10000) {
+ip = ip + 1;
+d4 = d4 - 10000;
+}
+long long o = ((long long)0);
+if (neg == 1) {
+store8(dst,45);
+o = 1;
+}
+if (ip == 0) {
+store8(dst + o,48);
+o = o + 1;
+} else {
+long long nd = ((long long)0);
+while (ip > 0) {
+F2S_D[mo_oob(nd,20)] = ip % 10;
+nd = nd + 1;
+ip = ip / 10;
+}
+while (nd > 0) {
+nd = nd - 1;
+store8(dst + o,48 + F2S_D[mo_oob(nd,20)]);
+o = o + 1;
+}
+}
+store8(dst + o,46);
+o = o + 1;
+store8(dst + o,48 + (d4 / 1000) % 10);
+store8(dst + o + 1,48 + (d4 / 100) % 10);
+store8(dst + o + 2,48 + (d4 / 10) % 10);
+store8(dst + o + 3,48 + d4 % 10);
+store8(dst + o + 4,0);
+return ((long long)(dst));
+}
+static long long q16f2s(unsigned char* s) {
+long long neg = ((long long)0);
+long long ip = ((long long)0);
+long long fp = ((long long)0);
+long long fv = ((long long)0);
+long long i = ((long long)0);
+long long st = ((long long)0);
+long long n = ((long long)strlen(s));
+if (n == 0) {
+return ((long long)(0));
+}
+if (load8(s) == 45) {
+neg = 1;
+i = 1;
+}
+while (i < n) {
+long long c = ((long long)load8(s + i));
+if (c == 46) {
+st = 1;
+} else {
+if (c < 48) {
+if (c > 57) {
+i = n;
+}
+}
+if (c >= 48) {
+if (c <= 57) {
+long long d = ((long long)c - 48);
+if (st == 0) {
+ip = ip * 10 + d;
+} else {
+if (fp < 4) {
+fv = fv * 10 + d;
+fp = fp + 1;
+}
+}
+}
+}
+}
+i = i + 1;
+}
+while (fp < 4) {
+fv = fv * 10;
+fp = fp + 1;
+}
+long long q = ((long long)ip * 65536 + (fv * 65536 + 5000) / 10000);
+if (neg == 1) {
+q = 0 - q;
+}
+return ((long long)(q));
+}
+static long long path_join(unsigned char* dst, unsigned char* a, unsigned char* b) {
+strcpy((unsigned char*)dst,(unsigned char*)a);
+long long n = ((long long)strlen(dst));
+if (n > 0) {
+if (load8(dst + n - 1) != 47) {
+strcat((unsigned char*)dst,(unsigned char*)(unsigned char*)"/");
+}
+}
+strcat((unsigned char*)dst,(unsigned char*)b);
+return ((long long)(dst));
+}
+static long long parse_base(unsigned char* s, long long base) {
+PB_V = 0;
+PB_I = 0;
+PB_NEG = 0;
+if (load8(s) == 45) {
+PB_NEG = 1;
+PB_I = 1;
+}
+if (load8(s + PB_I) == 48) {
+long long n2 = ((long long)load8(s + PB_I + 1));
+if (n2 == 120 || n2 == 88) {
+PB_I = PB_I + 2;
+if (base == 10) {
+PB_V = -9999;
+return ((long long)(PB_V));
+}
+}
+if (n2 == 98 || n2 == 66) {
+PB_I = PB_I + 2;
+if (base != 2) {
+PB_V = -9999;
+return ((long long)(PB_V));
+}
+}
+}
+while (1) {
+PB_C = load8(s + PB_I);
+if (PB_C == 0) {
+break;
+}
+if (PB_C >= 48 && PB_C <= 57) {
+PB_D = PB_C - 48;
+} else if (PB_C >= 97 && PB_C <= 122) {
+PB_D = PB_C - 87;
+} else if (PB_C >= 65 && PB_C <= 90) {
+PB_D = PB_C - 55;
+} else {
+break;
+}
+if (PB_D >= base) {
+break;
+}
+PB_V = PB_V * base + PB_D;
+PB_I = PB_I + 1;
+}
+if (PB_NEG == 1) {
+PB_V = 0 - PB_V;
+}
+return ((long long)(PB_V));
+}
+static long long parse_hex(unsigned char* s) {
+return ((long long)(parse_base((unsigned char*)s,(long long)(16))));
+}
+static long long parse_bin(unsigned char* s) {
+return ((long long)(parse_base((unsigned char*)s,(long long)(2))));
+}
+static long long parse_oct(unsigned char* s) {
+return ((long long)(parse_base((unsigned char*)s,(long long)(8))));
+}
+static long long hex_encode(unsigned char* dst, long long src, long long n) {
+HEX_I = 0;
+while (HEX_I < n) {
+HEX_B = load8(src + HEX_I);
+store8(dst + HEX_I * 2,load8((unsigned char*)&HEXD + ((HEX_B >> 4) & 15)));
+store8(dst + HEX_I * 2 + 1,load8((unsigned char*)&HEXD + (HEX_B & 15)));
+HEX_I = HEX_I + 1;
+}
+store8(dst + n * 2,0);
+return ((long long)(n * 2));
+}
+static long long hex_decode(unsigned char* dst, unsigned char* hex) {
+long long sl = ((long long)strlen(hex));
+if (sl < 2) {
+return ((long long)(-1));
+}
+HEXD2_J = 0;
+HEXD2 = 0;
+while (HEXD2 < sl) {
+HEXD2_HI = parse_nib((long long)(load8(hex + HEXD2)));
+HEXD2_LO = parse_nib((long long)(load8(hex + HEXD2 + 1)));
+if (HEXD2_HI < 0 || HEXD2_LO < 0) {
+return ((long long)(-1));
+}
+store8(dst + HEXD2_J,HEXD2_HI * 16 + HEXD2_LO);
+HEXD2_J = HEXD2_J + 1;
+HEXD2 = HEXD2 + 2;
+}
+return ((long long)(HEXD2_J));
+}
+static long long parse_nib(long long c) {
+if (c >= 48 && c <= 57) {
+return ((long long)(c - 48));
+}
+if (c >= 97 && c <= 102) {
+return ((long long)(c - 87));
+}
+if (c >= 65 && c <= 70) {
+return ((long long)(c - 55));
+}
+return ((long long)(0 - 1));
+}
+static long long url_encode(unsigned char* dst, unsigned char* s) {
+UE_I = 0;
+UE_O = 0;
+while (1) {
+UE_C = load8(s + UE_I);
+if (UE_C == 0) {
+break;
+}
+if ((UE_C >= 48 && UE_C <= 57) || (UE_C >= 65 && UE_C <= 90) || (UE_C >= 97 && UE_C <= 122) || UE_C == 46 || UE_C == 95 || UE_C == 126 || UE_C == 45) {
+store8(dst + UE_O,UE_C);
+UE_O = UE_O + 1;
+} else {
+store8(dst + UE_O,37);
+store8(dst + UE_O + 1,load8((unsigned char*)&HEXD + ((UE_C >> 4) & 15)));
+store8(dst + UE_O + 2,load8((unsigned char*)&HEXD + (UE_C & 15)));
+UE_O = UE_O + 3;
+}
+UE_I = UE_I + 1;
+}
+store8(dst + UE_O,0);
+return ((long long)(UE_O));
+}
+static long long url_decode(unsigned char* dst, unsigned char* s) {
+UD_I = 0;
+UD_O = 0;
+while (1) {
+UD_C = load8(s + UD_I);
+if (UD_C == 0) {
+break;
+}
+if (UD_C == 43) {
+store8(dst + UD_O,32);
+UD_O = UD_O + 1;
+} else if (UD_C == 37) {
+long long h = ((long long)parse_nib((long long)(load8(s + UD_I + 1))));
+long long l = ((long long)parse_nib((long long)(load8(s + UD_I + 2))));
+if (h >= 0 && l >= 0) {
+store8(dst + UD_O,h * 16 + l);
+UD_I = UD_I + 2;
+UD_O = UD_O + 1;
+} else {
+store8(dst + UD_O,UD_C);
+UD_O = UD_O + 1;
+}
+} else {
+store8(dst + UD_O,UD_C);
+UD_O = UD_O + 1;
+}
+UD_I = UD_I + 1;
+}
+store8(dst + UD_O,0);
+return ((long long)(UD_O));
+}
+static long long http_build_query(unsigned char* dst, long long keys, long long vals, long long n) {
+AQQ_I = 0;
+AQQ_O = 0;
+while (AQQ_I < n) {
+if (AQQ_I == 0) {
+store8(dst + AQQ_O,63);
+AQQ_O = AQQ_O + 1;
+} else {
+store8(dst + AQQ_O,38);
+AQQ_O = AQQ_O + 1;
+}
+AQQ_K = load64(keys + AQQ_I * 8);
+strcpy((unsigned char*)dst + AQQ_O,(unsigned char*)AQQ_K);
+AQQ_O = AQQ_O + strlen(AQQ_K);
+store8(dst + AQQ_O,61);
+AQQ_O = AQQ_O + 1;
+AQQ_O = AQQ_O + url_encode((unsigned char*)dst + AQQ_O,(unsigned char*)load64(vals + AQQ_I * 8));
+AQQ_I = AQQ_I + 1;
+}
+store8(dst + AQQ_O,0);
+return ((long long)(AQQ_O));
+}
+static long long str_ncmp(unsigned char* a, unsigned char* b, long long n) {
+SCMP_I = 0;
+while (SCMP_I < n) {
+if (load8(a + SCMP_I) != load8(b + SCMP_I)) {
+return ((long long)(0));
+}
+if (load8(a + SCMP_I) == 0) {
+return ((long long)(1));
+}
+SCMP_I = SCMP_I + 1;
+}
+return ((long long)(1));
+}
+static unsigned char* substr(unsigned char* s, long long start, long long ln) {
+if (heap_ready() == 0) {
+heap_init();
+}
+unsigned char* buf = ((unsigned char*)alloc((long long)(ln + 1)));
+if (buf == 0) {
+return (0);
+}
+long long i = ((long long)0);
+while (i < ln) {
+buf[mo_oob(i,24)] = s[start + i];
+i = i + 1;
+}
+buf[mo_oob(ln,24)] = 0;
+return (buf);
+}
+static unsigned char* trim(unsigned char* s) {
+long long b = ((long long)0);
+long long e = ((long long)strlen(s));
+while (b < e) {
+long long c = ((long long)s[b]);
+if (c != 32 && c != 9 && c != 10 && c != 13) {
+break;
+}
+b = b + 1;
+}
+e = e - 1;
+while (e >= b) {
+long long c2 = ((long long)s[e]);
+if (c2 != 32 && c2 != 9 && c2 != 10 && c2 != 13) {
+break;
+}
+e = e - 1;
+}
+return (substr((unsigned char*)s,(long long)(b),(long long)(e - (long long)b + 1)));
+}
+
+/* ---- lib/sh.mo ---- */
+static long long sh_fork() {
+return ((long long)(mo_syscall((long)220,(long)17,(long)0,(long)0,(long)0,(long)0,(long)0)));
+}
+static long long sh_execve(long long path, long long argv, long long envp) {
+return ((long long)(mo_syscall((long)221,(long)path,(long)argv,(long)envp,(long)0,(long)0,(long)0)));
+}
+static long long sh_wait(long long pid) {
+long long r = ((long long)mo_syscall((long)260,(long)pid,(long)(unsigned char*)&SH_ST,(long)0,(long)0,(long)0,(long)0));
+if (r < 0) {
+return ((long long)(0 - 1));
+}
+if ((SH_ST & 127) == 0) {
+return ((long long)((SH_ST >> 8) & 255));
+}
+return ((long long)(128 + (SH_ST & 127)));
+}
+static long long sh_exit(long long code) {
+mo_syscall((long)93,(long)code,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(0));
+}
+static long long sh_pipe(long long out) {
+unsigned char raw[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+long long r = ((long long)mo_syscall((long)59,(long)(unsigned char*)&raw,(long)0,(long)0,(long)0,(long)0,(long)0));
+if (r < 0) {
+return ((long long)(0 - 1));
+}
+long long v = ((long long)load64((unsigned char*)&raw));
+store64(out,v & 4294967295);
+store64(out + 8,(v / 4294967296) & 4294967295);
+return ((long long)(0));
+}
+static long long sh_dup2(long long old, long long new) {
+return ((long long)(mo_syscall((long)24,(long)old,(long)new,(long)0,(long)0,(long)0,(long)0)));
+}
+static long long sh_close(long long fd) {
+return ((long long)(mo_syscall((long)57,(long)fd,(long)0,(long)0,(long)0,(long)0,(long)0)));
+}
+static long long sh_chdir(long long p) {
+return ((long long)(mo_syscall((long)49,(long)p,(long)0,(long)0,(long)0,(long)0,(long)0)));
+}
+static long long sh_getcwd() {
+long long n = ((long long)mo_syscall((long)17,(long)(unsigned char*)&SH_CWD,(long)4096,(long)0,(long)0,(long)0,(long)0));
+return ((long long)((unsigned char*)&SH_CWD));
+}
+static long long sh_envp() {
+return ((long long)((unsigned char*)&SH_ENV));
+}
+static long long sh_setenv(long long kv) {
+long long i = ((long long)0);
+while (i < SH_NENV) {
+if (streq((unsigned char*)SH_ENV[mo_oob(i,64)],(unsigned char*)kv) == 1) {
+return ((long long)(0));
+}
+i = i + 1;
+}
+if (SH_NENV < 63) {
+long long d = ((long long)str_dup((unsigned char*)kv));
+store64((unsigned char*)&SH_ENV + SH_NENV * 8,d);
+SH_NENV = SH_NENV + 1;
+}
+return ((long long)(0));
+}
+static long long sh_quot(long long i) {
+if (i < 0 || i >= 64) {
+return ((long long)(0));
+}
+return ((long long)(SH_QUOT[mo_oob(i,64)]));
+}
+static long long sh_getenv(long long name) {
+long long nl = ((long long)strlen(name));
+long long i = ((long long)0);
+while (i < SH_NENV) {
+long long kv = ((long long)SH_ENV[mo_oob(i,64)]);
+long long same = ((long long)1);
+long long k = ((long long)0);
+while (k < nl) {
+if (load8(kv + k) != load8(name + k)) {
+same = 0;
+}
+k = k + 1;
+}
+if (same == 1) {
+if (load8(kv + nl) == 61) {
+return ((long long)(kv + nl + 1));
+}
+}
+i = i + 1;
+}
+return ((long long)(0));
+}
+static long long sh_which(long long name) {
+if (heap_ready() == 0) {
+heap_init();
+}
+if (load8(name) == 47) {
+if (load8(SH_BIN) == 0) {
+return ((long long)(str_dup((unsigned char*)name)));
+}
+return ((long long)(str_dup((unsigned char*)name)));
+}
+if (load8((unsigned char*)&SH_PATH) == 0) {
+strcpy((unsigned char*)(unsigned char*)&SH_PATH,(unsigned char*)(unsigned char*)"/opt/motoko/bin:/usr/local/bin:/usr/bin:/bin");
+}
+long long p = ((long long)(long long)(unsigned char*)&SH_PATH);
+long long i = ((long long)0);
+long long start = ((long long)0);
+while (1) {
+long long c = ((long long)load8(p + i));
+if (c == 0) {
+break;
+}
+if (c == 58) {
+long long k = ((long long)0);
+while (start + k < i) {
+store8((unsigned char*)&SH_SEG + k,load8(p + start + k));
+k = k + 1;
+}
+store8((unsigned char*)&SH_SEG + k,0);
+strcat((unsigned char*)(unsigned char*)&SH_SEG,(unsigned char*)(unsigned char*)"/");
+strcat((unsigned char*)(unsigned char*)&SH_SEG,(unsigned char*)name);
+if (sh_is_exec((long long)((unsigned char*)&SH_SEG)) == 1) {
+return ((long long)(str_dup((unsigned char*)(unsigned char*)&SH_SEG)));
+}
+start = i + 1;
+}
+i = i + 1;
+}
+long long m = ((long long)0);
+while (load8(p + start + m) != 0) {
+store8((unsigned char*)&SH_SEG + m,load8(p + start + m));
+m = m + 1;
+}
+store8((unsigned char*)&SH_SEG + m,0);
+strcat((unsigned char*)(unsigned char*)&SH_SEG,(unsigned char*)(unsigned char*)"/");
+strcat((unsigned char*)(unsigned char*)&SH_SEG,(unsigned char*)name);
+if (sh_is_exec((long long)((unsigned char*)&SH_SEG)) == 1) {
+return ((long long)(str_dup((unsigned char*)(unsigned char*)&SH_SEG)));
+}
+return ((long long)(0));
+}
+static long long sh_is_exec(long long p) {
+long long r = ((long long)mo_syscall((long)48,(long)-100,(long)p,(long)1,(long)0,(long)0,(long)0));
+if (r == 0) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long sh_split(long long line, long long toks) {
+long long n = ((long long)0);
+long long i = ((long long)0);
+unsigned char buf[1024] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+SH_QFLAG = 0;
+long long k = ((long long)0);
+while (k < 64) {
+store64((unsigned char*)&SH_QUOT + k * 8,0);
+k = k + 1;
+}
+while (load8(line + i) != 0) {
+long long c = ((long long)load8(line + i));
+if (c == 32) {
+i = i + 1;
+} else {
+if (c == 9) {
+i = i + 1;
+} else {
+long long j = ((long long)0);
+while (load8(line + i) != 0) {
+long long d = ((long long)load8(line + i));
+if ((SH_PD > 0) && (d != 36)) {
+if (d == 40) {
+SH_PD = SH_PD + 1;
+}
+if (d == 41) {
+SH_PD = SH_PD - 1;
+}
+store8((unsigned char*)&buf + j,d);
+j = j + 1;
+i = i + 1;
+} else {
+if ((d == 36) && (load8(line + i + 1) == 40)) {
+SH_PD = 1;
+store8((unsigned char*)&buf + j,36);
+store8((unsigned char*)&buf + j + 1,40);
+j = j + 2;
+i = i + 2;
+} else {
+if (d == 32) {
+break;
+}
+if (d == 9) {
+break;
+}
+if (d == 34) {
+SH_QFLAG = 1;
+i = i + 1;
+while (load8(line + i) != 34) {
+if (load8(line + i) == 0) {
+break;
+}
+store8((unsigned char*)&buf + j,load8(line + i));
+j = j + 1;
+i = i + 1;
+}
+i = i + 1;
+} else {
+if (d == 39) {
+SH_QFLAG = 1;
+i = i + 1;
+while (load8(line + i) != 39) {
+if (load8(line + i) == 0) {
+break;
+}
+store8((unsigned char*)&buf + j,load8(line + i));
+j = j + 1;
+i = i + 1;
+}
+i = i + 1;
+} else {
+if (d == 92) {
+i = i + 1;
+store8((unsigned char*)&buf + j,load8(line + i));
+j = j + 1;
+i = i + 1;
+} else {
+store8((unsigned char*)&buf + j,d);
+j = j + 1;
+i = i + 1;
+}
+}
+}
+}
+}
+}
+store8((unsigned char*)&buf + j,0);
+if (n < 63) {
+long long d2 = ((long long)str_dup((unsigned char*)(unsigned char*)&buf));
+store64(toks + n * 8,d2);
+store64((unsigned char*)&SH_QUOT + n * 8,SH_QFLAG);
+SH_QFLAG = 0;
+n = n + 1;
+}
+}
+}
+}
+store64(toks + n * 8,0);
+return ((long long)(n));
+}
+static long long fnmatch(long long pat, long long s) {
+long long pi = ((long long)0);
+long long si = ((long long)0);
+long long star = ((long long)0 - 1);
+long long ss = ((long long)0);
+while (load8(s + si) != 0) {
+long long pc = ((long long)load8(pat + pi));
+if (pc == 42) {
+star = pi;
+ss = si;
+pi = pi + 1;
+} else {
+if (pc == load8(s + si)) {
+pi = pi + 1;
+si = si + 1;
+} else {
+if (pc == 63) {
+pi = pi + 1;
+si = si + 1;
+} else {
+if (star >= 0) {
+pi = star + 1;
+ss = ss + 1;
+si = ss;
+} else {
+return ((long long)(0));
+}
+}
+}
+}
+}
+while (load8(pat + pi) == 42) {
+pi = pi + 1;
+}
+if (load8(pat + pi) == 0) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long sh_execvp(long long argv) {
+long long name = ((long long)load64(argv));
+long long full = ((long long)sh_which((long long)(name)));
+if (full == 0) {
+print((unsigned char*)"mo: command not found: ");
+print(name);
+print_nl();
+sh_exit((long long)(127));
+}
+long long env = ((long long)sh_envp());
+long long r = ((long long)sh_execve((long long)(full),(long long)(argv),(long long)(env)));
+print((unsigned char*)"mo: cannot exec: ");
+print(name);
+print_nl();
+sh_exit((long long)(126));
+return ((long long)(0));
+}
+static long long sh_capture(long long argv) {
+long long fds[2] = {0, 0};
+if (sh_pipe((long long)((unsigned char*)&fds)) < 0) {
+err_set((long long)(E_IO),(long long)((unsigned char*)"pipe failed"),(long long)((unsigned char*)"sh_capture"));
+return ((long long)(0 - 1));
+}
+long long pid = ((long long)sh_fork());
+if (pid == 0) {
+sh_close((long long)(fds[0]));
+sh_dup2((long long)(fds[1]),(long long)(1));
+sh_close((long long)(fds[1]));
+sh_execvp((long long)(argv));
+sh_exit((long long)(127));
+}
+sh_close((long long)(fds[1]));
+SH_OUTN = 0;
+unsigned char buf[4096] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+while (1) {
+long long n = ((long long)mo_syscall((long)63,(long)fds[0],(long)(unsigned char*)&buf,(long)4096,(long)0,(long)0,(long)0));
+if (n <= 0) {
+break;
+}
+if (SH_OUTN + n < SH_CAPMAX) {
+memcpy(SH_OUT + SH_OUTN,(unsigned char*)&buf,n);
+SH_OUTN = SH_OUTN + n;
+}
+}
+store8(SH_OUT + SH_OUTN,0);
+sh_close((long long)(fds[0]));
+long long rc = ((long long)sh_wait((long long)(pid)));
+return ((long long)(rc));
+}
+static long long sh_pipe_exec(long long a, long long b) {
+long long fds[2] = {0, 0};
+if (sh_pipe((long long)((unsigned char*)&fds)) < 0) {
+err_set((long long)(E_IO),(long long)((unsigned char*)"pipe failed"),(long long)((unsigned char*)"sh_pipe_exec"));
+return ((long long)(0 - 1));
+}
+long long p1 = ((long long)sh_fork());
+if (p1 == 0) {
+sh_close((long long)(fds[0]));
+sh_dup2((long long)(fds[1]),(long long)(1));
+sh_close((long long)(fds[1]));
+sh_execvp((long long)(a));
+sh_exit((long long)(127));
+}
+long long fds2[2] = {0, 0};
+if (sh_pipe((long long)((unsigned char*)&fds2)) < 0) {
+return ((long long)(0 - 1));
+}
+long long p2 = ((long long)sh_fork());
+if (p2 == 0) {
+sh_close((long long)(fds[1]));
+sh_dup2((long long)(fds[0]),(long long)(0));
+sh_close((long long)(fds[0]));
+sh_close((long long)(fds2[0]));
+sh_dup2((long long)(fds2[1]),(long long)(1));
+sh_close((long long)(fds2[1]));
+sh_execvp((long long)(b));
+sh_exit((long long)(127));
+}
+sh_close((long long)(fds[0]));
+sh_close((long long)(fds[1]));
+sh_close((long long)(fds2[1]));
+SH_OUTN = 0;
+unsigned char buf[4096] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+while (1) {
+long long n = ((long long)mo_syscall((long)63,(long)fds2[0],(long)(unsigned char*)&buf,(long)4096,(long)0,(long)0,(long)0));
+if (n <= 0) {
+break;
+}
+if (SH_OUTN + n < SH_CAPMAX) {
+memcpy(SH_OUT + SH_OUTN,(unsigned char*)&buf,n);
+SH_OUTN = SH_OUTN + n;
+}
+}
+store8(SH_OUT + SH_OUTN,0);
+sh_close((long long)(fds2[0]));
+long long ra = ((long long)sh_wait((long long)(p1)));
+long long rb = ((long long)sh_wait((long long)(p2)));
+return ((long long)(rb));
+}
+static long long sh_run_fds(long long argv, long long infd, long long outfd) {
+long long bname = ((long long)load64(argv));
+if ((load8(bname) == 58) && (load8(bname + 1) == 0)) {
+return ((long long)(0));
+}
+if ((load8(bname) == 116) && (load8(bname + 1) == 114) && (load8(bname + 2) == 117) && (load8(bname + 3) == 101) && (load8(bname + 4) == 0)) {
+return ((long long)(0));
+}
+if ((load8(bname) == 102) && (load8(bname + 1) == 97) && (load8(bname + 2) == 108) && (load8(bname + 3) == 115) && (load8(bname + 4) == 101) && (load8(bname + 5) == 0)) {
+return ((long long)(1));
+}
+long long p = ((long long)sh_fork());
+if (p == 0) {
+if (infd >= 0) {
+sh_dup2((long long)(infd),(long long)(0));
+sh_close((long long)(infd));
+}
+if (outfd >= 0) {
+sh_dup2((long long)(outfd),(long long)(1));
+sh_close((long long)(outfd));
+}
+sh_execvp((long long)(argv));
+sh_exit((long long)(127));
+}
+return ((long long)(sh_wait((long long)(p))));
+}
+static long long sh_run(long long argv) {
+long long bname2 = ((long long)load64(argv));
+if ((load8(bname2) == 58) && (load8(bname2 + 1) == 0)) {
+return ((long long)(0));
+}
+if ((load8(bname2) == 116) && (load8(bname2 + 1) == 114) && (load8(bname2 + 2) == 117) && (load8(bname2 + 3) == 101) && (load8(bname2 + 4) == 0)) {
+return ((long long)(0));
+}
+if ((load8(bname2) == 102) && (load8(bname2 + 1) == 97) && (load8(bname2 + 2) == 108) && (load8(bname2 + 3) == 115) && (load8(bname2 + 4) == 101) && (load8(bname2 + 5) == 0)) {
+return ((long long)(1));
+}
+long long pid = ((long long)sh_fork());
+if (pid == 0) {
+sh_execvp((long long)(argv));
+sh_exit((long long)(127));
+}
+return ((long long)(sh_wait((long long)(pid))));
+}
+static long long sh_redirect_out(long long argv, long long path, long long append) {
+long long flags = ((long long)577);
+if (append == 1) {
+flags = 1089;
+}
+long long pid = ((long long)sh_fork());
+if (pid == 0) {
+long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)path,(long)flags,(long)420,(long)0,(long)0));
+if (fd < 0) {
+print((unsigned char*)"mo: cannot open for writing\n");
+sh_exit((long long)(1));
+}
+sh_dup2((long long)(fd),(long long)(1));
+sh_close((long long)(fd));
+sh_execvp((long long)(argv));
+sh_exit((long long)(127));
+}
+return ((long long)(sh_wait((long long)(pid))));
+}
+static long long sh_redirect2(long long argv, long long outp, long long outapp, long long errp, long long errapp) {
+long long of = ((long long)577);
+if (outapp == 1) {
+of = 1089;
+}
+long long ef = ((long long)577);
+if (errapp == 1) {
+ef = 1089;
+}
+long long pid = ((long long)sh_fork());
+if (pid == 0) {
+if (outp != 0) {
+long long fd1 = ((long long)mo_syscall((long)56,(long)-100,(long)outp,(long)of,(long)420,(long)0,(long)0));
+if (fd1 < 0) {
+print((unsigned char*)"mo: cannot open for writing\n");
+sh_exit((long long)(1));
+}
+sh_dup2((long long)(fd1),(long long)(1));
+sh_close((long long)(fd1));
+}
+if (errp != 0) {
+long long fd2 = ((long long)mo_syscall((long)56,(long)-100,(long)errp,(long)ef,(long)420,(long)0,(long)0));
+if (fd2 < 0) {
+print((unsigned char*)"mo: cannot open for writing\n");
+sh_exit((long long)(1));
+}
+sh_dup2((long long)(fd2),(long long)(2));
+sh_close((long long)(fd2));
+}
+sh_execvp((long long)(argv));
+sh_exit((long long)(127));
+}
+return ((long long)(sh_wait((long long)(pid))));
+}
+static long long sh_slurp(long long path) {
+long long fd = ((long long)mo_syscall((long)56,(long)-100,(long)path,(long)0,(long)0,(long)0,(long)0));
+if (fd < 0) {
+err_set((long long)(E_FOUND),(long long)((unsigned char*)"cannot open"),(long long)((unsigned char*)"sh_slurp"));
+return ((long long)(0 - 1));
+}
+SH_OUTN = 0;
+unsigned char buf[4096] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+while (1) {
+long long n = ((long long)mo_syscall((long)63,(long)fd,(long)(unsigned char*)&buf,(long)4096,(long)0,(long)0,(long)0));
+if (n <= 0) {
+break;
+}
+if (SH_OUTN + n < SH_CAPMAX) {
+memcpy(SH_OUT + SH_OUTN,(unsigned char*)&buf,n);
+SH_OUTN = SH_OUTN + n;
+}
+}
+store8(SH_OUT + SH_OUTN,0);
+sh_close((long long)(fd));
+return ((long long)(SH_OUTN));
+}
+
+/* ---- lib/mem.mo ---- */
+static long long heap_init() {
+hb = mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0);
+hp = hb;
+return ((long long)(hb));
+}
+static long long heap_ready() {
+if (hb == 0) {
+return ((long long)(0));
+}
+return ((long long)(1));
+}
+static long long alloc(long long n) {
+long long p = ((long long)hp);
+hp = hp + ((n + 15) & -16);
+mo_syscall((long)214,(long)hp + 4096,(long)0,(long)0,(long)0,(long)0,(long)0);
+return ((long long)(p));
+}
+static long long alloc8(long long n) {
+return ((long long)(alloc((long long)(n * 8))));
+}
+static long long heap_used() {
+return ((long long)(hp - hb));
+}
+static long long heap_reset() {
+hp = hb;
+return ((long long)(hp));
+}
+static long long heap_mark() {
+return ((long long)(hp));
+}
+static long long heap_reset_to(long long m) {
+if (m >= hb) {
+if (hp > m) {
+hp = m;
+}
+}
+return ((long long)(0));
+}
+
+/* ---- lib/vec.mo ---- */
+static long long vec_new() {
+long long h = ((long long)alloc((long long)(24)));
+long long d = ((long long)alloc8((long long)(8)));
+store64(h,d);
+store64(h + 8,0);
+store64(h + 16,8);
+return ((long long)(h));
+}
+static long long vec_len(long long v) {
+return ((long long)(load64(v + 8)));
+}
+static long long vec_cap(long long v) {
+return ((long long)(load64(v + 16)));
+}
+static long long vec_grow(long long v) {
+long long old = ((long long)load64(v));
+long long cap = ((long long)load64(v + 16));
+long long ncap = ((long long)cap * 2);
+long long nd = ((long long)alloc8((long long)(ncap)));
+memcpy(nd,old,cap * 8);
+store64(v,nd);
+store64(v + 16,ncap);
+return ((long long)(0));
+}
+static long long vec_push(long long v, long long x) {
+long long len = ((long long)load64(v + 8));
+long long cap = ((long long)load64(v + 16));
+if (len >= cap) {
+vec_grow((long long)(v));
+}
+long long d = ((long long)load64(v));
+store64(d + len * 8,x);
+store64(v + 8,len + 1);
+return ((long long)(0));
+}
+static long long vec_err() {
+return ((long long)(VEC_ERR));
+}
+static long long vec_clear_err() {
+VEC_ERR = 0;
+return ((long long)(0));
+}
+static long long vec_get(long long v, long long i) {
+long long len = ((long long)load64(v + 8));
+if (i < 0) {
+VEC_ERR = 1;
+return ((long long)(0));
+}
+if (i >= len) {
+VEC_ERR = 1;
+return ((long long)(0));
+}
+long long d = ((long long)load64(v));
+return ((long long)(load64(d + i * 8)));
+}
+static long long vec_set(long long v, long long i, long long x) {
+long long len = ((long long)load64(v + 8));
+if (i < 0) {
+VEC_ERR = 1;
+return ((long long)(0));
+}
+if (i >= len) {
+VEC_ERR = 1;
+return ((long long)(0));
+}
+long long d = ((long long)load64(v));
+store64(d + i * 8,x);
+return ((long long)(0));
+}
+static long long vec_getc(long long v, long long i) {
+long long r = ((long long)vec_get((long long)(v),(long long)(i)));
+if (VEC_ERR == 1) {
+mo_syscall((long)64,(long)2,(long)(unsigned char*)"vec: index out of bounds\n",(long)26,(long)0,(long)0,(long)0);
+mo_syscall((long)93,(long)1,(long)0,(long)0,(long)0,(long)0,(long)0);
+}
+return ((long long)(r));
+}
+static long long vec_pop(long long v) {
+long long len = ((long long)load64(v + 8));
+if (len <= 0) {
+VEC_ERR = 2;
+return ((long long)(0));
+}
+long long d = ((long long)load64(v));
+long long x = ((long long)load64(d + (len - 1) * 8));
+store64(v + 8,len - 1);
+return ((long long)(x));
+}
+static long long vec_clear(long long v) {
+store64(v + 8,0);
+return ((long long)(0));
+}
+
+/* ---- lib/io.mo ---- */
+static long long utoa(long long v, long long buf, long long base) {
+long long tmp[24] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long n = ((long long)0);
+long long neg = ((long long)0);
+if (v < 0) {
+neg = 1;
+store8(buf,45);
+v = 0 - v;
+}
+if (v == 0) {
+store8(buf + neg,48);
+store8(buf + neg + 1,0);
+return ((long long)(neg + 1));
+}
+while (v > 0) {
+long long d = ((long long)v % base);
+if (d < 10) {
+store8((unsigned char*)&tmp + n,48 + d);
+} else {
+store8((unsigned char*)&tmp + n,87 + d);
+}
+v = v / base;
+n = n + 1;
+}
+long long i = ((long long)0);
+while (i < n) {
+store8(buf + neg + i,load8((unsigned char*)&tmp + (n - 1 - i)));
+i = i + 1;
+}
+store8(buf + neg + n,0);
+return ((long long)(neg + n));
+}
+static long long print_f64(double v) {
+if (v < 0.0) {
+print((unsigned char*)"-");
+v = 0.0 - v;
+}
+v = v + 0.0000005;
+long long ip = ((long long)fint(v));
+print_i64(ip);
+print((unsigned char*)".");
+double fr = (v - f64(ip));
+long long i = ((long long)0);
+while (i < 6) {
+fr = fr * 10.0;
+long long d = ((long long)fint(fr));
+print_i64(d);
+fr = fr - f64(d);
+i = i + 1;
+}
+return ((long long)(0));
+}
+
+/* ---- lib/err.mo ---- */
+static long long err_clear() {
+E_CODE = E_NONE;
+E_MSG = 0;
+store8((unsigned char*)&E_WHERE,0);
+return ((long long)(0));
+}
+static long long err_isset() {
+if (E_CODE == E_NONE) {
+return ((long long)(0));
+}
+return ((long long)(1));
+}
+static long long err_ok() {
+if (E_CODE == E_NONE) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long err_set(long long code, long long msg, long long where) {
+E_CODE = code;
+E_MSG = msg;
+if (where != 0) {
+strcpy((unsigned char*)(unsigned char*)&E_WHERE,(unsigned char*)where);
+} else {
+store8((unsigned char*)&E_WHERE,0);
+}
+return ((long long)(0 - 1));
+}
+static long long err_wrap(long long code, long long msg, long long where) {
+err_set((long long)(code),(long long)(msg),(long long)(where));
+return ((long long)(0 - 1));
+}
+static long long err_code() {
+return ((long long)(E_CODE));
+}
+static long long err_msg() {
+if (E_MSG == 0) {
+return ((long long)((unsigned char*)"ok"));
+}
+return ((long long)(E_MSG));
+}
+static long long err_where() {
+if (load8((unsigned char*)&E_WHERE) == 0) {
+return ((long long)((unsigned char*)"-"));
+}
+return ((long long)((unsigned char*)&E_WHERE));
+}
+static long long err_setf(long long code, long long a, long long v, long long b, long long where) {
+strcpy((unsigned char*)(unsigned char*)&E_BUF,(unsigned char*)a);
+unsigned char nb[24] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+utoa((long long)(v),(long long)((unsigned char*)&nb),(long long)(10));
+strcat((unsigned char*)(unsigned char*)&E_BUF,(unsigned char*)(unsigned char*)&nb);
+strcat((unsigned char*)(unsigned char*)&E_BUF,(unsigned char*)b);
+E_CODE = code;
+E_MSG = (unsigned char*)&E_BUF;
+if (where != 0) {
+strcpy((unsigned char*)(unsigned char*)&E_WHERE,(unsigned char*)where);
+}
+return ((long long)(0 - 1));
+}
+static long long err_print() {
+print((unsigned char*)"error[");
+print_i64(E_CODE);
+print((unsigned char*)"] ");
+print(err_msg());
+print((unsigned char*)" @ ");
+print(err_where());
+print_nl();
+return ((long long)(E_CODE));
+}
+static long long err_from_errno(long long e) {
+if (e == 0) {
+return ((long long)(E_NONE));
+}
+if (e == -2) {
+return ((long long)(E_FOUND));
+}
+if (e == -13) {
+return ((long long)(E_ARG));
+}
+if (e == -12) {
+return ((long long)(E_NOMEM));
+}
+if (e == -21) {
+return ((long long)(E_ARG));
+}
+return ((long long)(E_IO));
+}
+
+/* ---- lib/heap.mo ---- */
+static long long heap2_init() {
+HEAP_HB = mo_syscall((long)214,(long)0,(long)0,(long)0,(long)0,(long)0,(long)0);
+HEAP_HP = HEAP_HB;
+heap2_grow((long long)(HEAP_GROW));
+store64(HEAP_HB,HEAP_GROW - 16);
+store64(HEAP_HB + 8,0);
+HEAP_HN = 0;
+MALLOC_ERR = 0;
+return ((long long)(HEAP_HB));
+}
+static long long heap2_grow(long long n) {
+long long r = ((long long)mo_syscall((long)214,(long)HEAP_HP + n,(long)0,(long)0,(long)0,(long)0,(long)0));
+if (r < 0) {
+return ((long long)(-1));
+}
+HEAP_HP = HEAP_HP + n;
+return ((long long)(0));
+}
+static long long HEAP_blk_size(long long p) {
+return ((long long)(load64(p)));
+}
+static long long blk_used(long long p) {
+return ((long long)(load64(p + 8)));
+}
+static long long HEAP_blk_next(long long p) {
+return ((long long)(p + 16 + HEAP_blk_size((long long)(p))));
+}
+static long long HEAP_blk_data(long long p) {
+return ((long long)(p + 16));
+}
+static long long HEAP_find_free(long long n) {
+long long p = ((long long)HEAP_HB);
+while (p < HEAP_HP) {
+if (blk_used((long long)(p)) == 0) {
+if (HEAP_blk_size((long long)(p)) >= n) {
+return ((long long)(p));
+}
+}
+p = HEAP_blk_next((long long)(p));
+}
+return ((long long)(0));
+}
+static long long split_blk(long long p, long long n) {
+long long sz = ((long long)HEAP_blk_size((long long)(p)));
+if (sz >= n + 32) {
+store64(p,n);
+store64(p + 8,1);
+long long np = ((long long)p + 16 + n);
+store64(np,sz - n - 16);
+store64(np + 8,0);
+} else {
+store64(p + 8,1);
+}
+return ((long long)(p));
+}
+static long long mo_malloc(long long n) {
+MALLOC_ERR = 0;
+if (n <= 0) {
+return ((long long)(0));
+}
+long long need = ((long long)(n + 15) & -16);
+long long p = ((long long)HEAP_find_free((long long)(need)));
+if (p == 0) {
+long long last = ((long long)HEAP_HB);
+long long q = ((long long)HEAP_HB);
+while (HEAP_blk_next((long long)(q)) < HEAP_HP) {
+q = HEAP_blk_next((long long)(q));
+}
+last = q;
+long long wasfree = ((long long)0);
+if (blk_used((long long)(last)) == 0) {
+wasfree = 1;
+}
+long long add = ((long long)need + 16 + HEAP_GROW);
+if (heap2_grow((long long)(add)) < 0) {
+MALLOC_ERR = 1;
+return ((long long)(0));
+}
+if (wasfree == 1) {
+store64(last,HEAP_blk_size((long long)(last)) + add);
+} else {
+long long np = ((long long)HEAP_blk_next((long long)(last)));
+store64(np,add - 16);
+store64(np + 8,0);
+}
+p = HEAP_find_free((long long)(need));
+if (p == 0) {
+MALLOC_ERR = 1;
+return ((long long)(0));
+}
+}
+HEAP_HN = HEAP_HN + 1;
+return ((long long)(HEAP_blk_data((long long)(split_blk((long long)(p),(long long)(need))))));
+}
+static long long mo_calloc(long long n, long long sz) {
+long long p = ((long long)mo_malloc((long long)(n * sz)));
+if (p == 0) {
+return ((long long)(0));
+}
+memset(p,0,n * sz);
+return ((long long)(p));
+}
+static long long mo_free(long long p) {
+if (p == 0) {
+return ((long long)(0));
+}
+long long b = ((long long)p - 16);
+store64(b + 8,0);
+HEAP_HN = HEAP_HN - 1;
+long long n = ((long long)HEAP_blk_next((long long)(b)));
+if (n < HEAP_HP) {
+if (blk_used((long long)(n)) == 0) {
+store64(b,HEAP_blk_size((long long)(b)) + 16 + HEAP_blk_size((long long)(n)));
+}
+}
+return ((long long)(0));
+}
+static long long mo_realloc(long long p, long long n) {
+if (p == 0) {
+return ((long long)(mo_malloc((long long)(n))));
+}
+if (n <= 0) {
+mo_free((long long)(p));
+return ((long long)(0));
+}
+long long b = ((long long)p - 16);
+long long old = ((long long)HEAP_blk_size((long long)(b)));
+long long need = ((long long)(n + 15) & -16);
+if (need <= old) {
+split_blk((long long)(b),(long long)(need));
+return ((long long)(p));
+}
+long long nx = ((long long)HEAP_blk_next((long long)(b)));
+if (nx < HEAP_HP) {
+if (blk_used((long long)(nx)) == 0) {
+if (old + 16 + HEAP_blk_size((long long)(nx)) >= need) {
+store64(b,old + 16 + HEAP_blk_size((long long)(nx)));
+store64(b + 8,1);
+split_blk((long long)(b),(long long)(need));
+return ((long long)(p));
+}
+}
+}
+long long q = ((long long)mo_malloc((long long)(n)));
+if (q == 0) {
+return ((long long)(0));
+}
+memcpy(q,p,old);
+mo_free((long long)(p));
+return ((long long)(q));
+}
+static long long heap2_used() {
+long long p = ((long long)HEAP_HB);
+long long s = ((long long)0);
+while (p < HEAP_HP) {
+if (blk_used((long long)(p)) == 1) {
+s = s + 16 + HEAP_blk_size((long long)(p));
+}
+p = HEAP_blk_next((long long)(p));
+}
+return ((long long)(s));
+}
+static long long heap2_free() {
+long long p = ((long long)HEAP_HB);
+long long s = ((long long)0);
+while (p < HEAP_HP) {
+if (blk_used((long long)(p)) == 0) {
+s = s + 16 + HEAP_blk_size((long long)(p));
+}
+p = HEAP_blk_next((long long)(p));
+}
+return ((long long)(s));
+}
+
+/* ---- lib/dir.mo ---- */
+static long long dir_open(long long path) {
+d_fd = mo_syscall((long)56,(long)-100,(long)path,(long)16384,(long)0,(long)0,(long)0);
+if (d_fd < 0) {
+return ((long long)(-1));
+}
+d_len = 0;
+d_pos = 0;
+return ((long long)(0));
+}
+static long long dir_next(long long name, long long ty) {
+while (1) {
+if (d_pos >= d_len) {
+d_len = mo_syscall((long)61,(long)d_fd,(long)(unsigned char*)&d_buf,(long)65536,(long)0,(long)0,(long)0);
+d_pos = 0;
+if (d_len <= 0) {
+return ((long long)(0));
+}
+}
+long long base = ((long long)(long long)(unsigned char*)&d_buf + d_pos);
+long long reclen = ((long long)load8(base + 16) + load8(base + 17) * 256);
+if (reclen == 0) {
+return ((long long)(0));
+}
+long long t = ((long long)load8(base + 18));
+if (ty != 0) {
+store64(ty,t);
+}
+long long i = ((long long)0);
+while (load8(base + 19 + i) != 0) {
+store8(name + i,load8(base + 19 + i));
+i = i + 1;
+}
+store8(name + i,0);
+d_pos = d_pos + reclen;
+if (load8(name) == 46) {
+if (load8(name + 1) == 0) {
+continue;
+}
+if (load8(name + 1) == 46) {
+if (load8(name + 2) == 0) {
+continue;
+}
+}
+}
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long dir_close() {
+if (d_fd > 0) {
+mo_syscall((long)57,(long)d_fd,(long)0,(long)0,(long)0,(long)0,(long)0);
+d_fd = 0;
+}
+return ((long long)(0));
+}
+static long long stat_size(long long path) {
+long long r = ((long long)mo_syscall((long)79,(long)-100,(long)path,(long)(unsigned char*)&st_buf,(long)0,(long)0,(long)0));
+if (r < 0) {
+return ((long long)(-1));
+}
+long long v = ((long long)load8((unsigned char*)&st_buf + 48) + load8((unsigned char*)&st_buf + 49) * 256 + load8((unsigned char*)&st_buf + 50) * 65536 + load8((unsigned char*)&st_buf + 51) * 16777216);
+return ((long long)(v));
+}
+static long long stat_mode(long long path) {
+long long r = ((long long)mo_syscall((long)79,(long)-100,(long)path,(long)(unsigned char*)&st_buf,(long)0,(long)0,(long)0));
+if (r < 0) {
+return ((long long)(-1));
+}
+return ((long long)(load8((unsigned char*)&st_buf + 24) + load8((unsigned char*)&st_buf + 25) * 256));
+}
+static long long is_dir(long long path) {
+long long m = ((long long)stat_mode((long long)(path)));
+if (m < 0) {
+return ((long long)(0));
+}
+if (((m / 4096) & 15) == 4) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long is_file(long long path) {
+long long m = ((long long)stat_mode((long long)(path)));
+if (m < 0) {
+return ((long long)(0));
+}
+if (((m / 4096) & 15) == 8) {
+return ((long long)(1));
+}
+return ((long long)(0));
+}
+static long long exists(long long path) {
+if (stat_mode((long long)(path)) < 0) {
+return ((long long)(0));
+}
+return ((long long)(1));
+}
+static long long mo_chmod(long long path, long long mode) {
+return ((long long)(mo_syscall((long)53,(long)-100,(long)path,(long)mode,(long)0,(long)0,(long)0)));
+}
+static long long mo_mkdir(long long path, long long mode) {
+return ((long long)(mo_syscall((long)34,(long)-100,(long)path,(long)mode,(long)0,(long)0,(long)0)));
+}
+static long long mo_unlink(long long path) {
+return ((long long)(mo_syscall((long)35,(long)-100,(long)path,(long)0,(long)0,(long)0,(long)0)));
+}
+static long long mo_rename(long long old, long long new) {
+return ((long long)(mo_syscall((long)38,(long)-100,(long)old,(long)-100,(long)new,(long)0,(long)0)));
+}
+static long long uname_field(long long which, long long dst) {
+long long r = ((long long)mo_syscall((long)160,(long)(unsigned char*)&u_buf,(long)0,(long)0,(long)0,(long)0,(long)0));
+if (r < 0) {
+return ((long long)(-1));
+}
+long long p = ((long long)(long long)(unsigned char*)&u_buf + which * 65);
+strcpy((unsigned char*)dst,(unsigned char*)p);
+return ((long long)(0));
+}
+static long long uname_sysname(long long dst) {
+return ((long long)(uname_field((long long)(0),(long long)(dst))));
+}
+static long long uname_nodename(long long dst) {
+return ((long long)(uname_field((long long)(1),(long long)(dst))));
+}
+static long long uname_release(long long dst) {
+return ((long long)(uname_field((long long)(2),(long long)(dst))));
+}
+static long long uname_version(long long dst) {
+return ((long long)(uname_field((long long)(3),(long long)(dst))));
+}
+static long long uname_machine(long long dst) {
+return ((long long)(uname_field((long long)(4),(long long)(dst))));
+}
+static long long mem_total() {
+unsigned char s[112] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long r = ((long long)mo_syscall((long)179,(long)(unsigned char*)&s,(long)0,(long)0,(long)0,(long)0,(long)0));
+if (r < 0) {
+return ((long long)(-1));
+}
+long long v = ((long long)0);
+long long i = ((long long)7);
+while (i >= 0) {
+v = v * 256 + load8((unsigned char*)&s + 32 + i);
+i = i - 1;
+}
+return ((long long)(v));
+}
+static long long uptime_secs() {
+unsigned char s[112] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long r = ((long long)mo_syscall((long)179,(long)(unsigned char*)&s,(long)0,(long)0,(long)0,(long)0,(long)0));
+if (r < 0) {
+return ((long long)(-1));
+}
+long long v = ((long long)0);
+long long i = ((long long)7);
+while (i >= 0) {
+v = v * 256 + load8((unsigned char*)&s + i);
+i = i - 1;
+}
+return ((long long)(v));
+}
+static long long dir_list(long long path) {
+return ((long long)(dir_list_max((long long)(path),(long long)(0))));
+}
+static long long dir_list_max(long long path, long long max) {
+if (dir_open((long long)(path)) < 0) {
+return ((long long)(-1));
+}
+long long v = ((long long)vec_new());
+unsigned char name[256] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long ty = ((long long)0);
+while (dir_next((long long)((unsigned char*)&name),(long long)((unsigned char*)&ty)) == 1) {
+if (max > 0) {
+if (vec_len((long long)(v)) >= max) {
+break;
+}
+}
+vec_push((long long)(v),(long long)(str_dup((unsigned char*)(unsigned char*)&name)));
+}
+dir_close();
+return ((long long)(v));
+}
+static long long dir_list_type(long long path, long long want) {
+if (dir_open((long long)(path)) < 0) {
+return ((long long)(-1));
+}
+long long v = ((long long)vec_new());
+unsigned char name[256] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+long long ty = ((long long)0);
+while (dir_next((long long)((unsigned char*)&name),(long long)((unsigned char*)&ty)) == 1) {
+if (ty == want) {
+vec_push((long long)(v),(long long)(str_dup((unsigned char*)(unsigned char*)&name)));
+}
+}
+dir_close();
+return ((long long)(v));
+}
+
+static long long mo_main(void);
+long MO_ARGC = 0; unsigned char** MO_ARGV = 0;
+long argc(void){ return MO_ARGC; }
+unsigned char* argv(long i){ return MO_ARGV[i]; }
+__attribute__((noinline)) void mo_start(void){
+  long r = mo_main();
+  mo_syscall(MO_EXIT_, r, 0, 0, 0, 0, 0);
+  while(1){}
+}
+__attribute__((naked,noreturn)) void _start(void){
+  asm volatile("ldr x9, [sp]");
+  asm volatile("add x10, sp, 8");
+  asm volatile("adrp x11, MO_ARGC");
+  asm volatile("str x9, [x11, :lo12:MO_ARGC]");
+  asm volatile("adrp x12, MO_ARGV");
+  asm volatile("str x10, [x12, :lo12:MO_ARGV]");
+  asm volatile("b mo_start");
+}

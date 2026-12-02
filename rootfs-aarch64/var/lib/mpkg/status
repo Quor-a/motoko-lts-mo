@@ -1,7 +1,0 @@
-Package: busybox-static
-Version: 1.36.1-r21
-Architecture: aarch64
-Status: install ok installed
-Files:
-bin/busybox.static
-
