@@ -1,5 +1,28 @@
 # 变更记录
 
+## 第十九轮：对象存储板块（mosd 服务端 + mos 客户端，纯墨实现）
+
+- **mosd**（HTTP REST 对象存储服务端，默认 ROOT=/var/lib/mosd PORT=7310）：
+  - PUT /<bucket>/<key>→201、GET /<bucket>/<key>→200|404、
+    GET /<bucket>/→列对象（text/plain 一行一 key）、GET /→列 bucket、
+    DELETE /<bucket>/<key>→204|404、400 无效 key（拒 "../"、'/' 开头、空 key）、
+    405 未知方法、413 超 4MB 上限
+  - 存储 ROOT/<bucket>/<key> 平面文件（mkdir_p 建桶；mode 0644）；
+    单连接单请求（Connection: close）；fork 每连接子进程处理
+- **mos** 客户端：put <url> <file> / get <url> [-o OUT] / ls <url> / del <url>；
+  Content-Length 数字构建用基址快照（写入后 strlen 漂移坑）；
+  sendto 部分写累计；响应头长/总长分离（MC_HL/MC_BL）
+- **实测**：x86 e2e 十项全绿（75KB 二进制 put/get md5 一致、文本 round-trip、
+  ls bucket/root、del→404、净化拒 400、curl 交叉验证 PUT+GET）；
+  a64 交叉编译 + qemu-aarch64 双端 e2e round-trip md5 一致
+- 坑新增：①syscall(2,...)=open(x86)，577 是 flags 不是号——mpkg/svcctl 历史
+  577 当号的写法待审计；②mosd_mkdir_p 覆写 MD_FP——open 前必须重算 build_path；
+  ③服务端 Content-Length 解析 while (a>=48)&&(a<=57) 复合条件失效
+  （只解析 1 位致 7 字节截断）→ c*(c-9)<=0 单条件代数式；
+  ④moc 字面量池坑再现：mosd 字符串 DBG 探针整行 NUL——改数字 emitn 探针
+- 限制如实：仅 HTTP 明文无 TLS；单请求无 keep-alive；DNS 无重试；
+  key 列表用 getdents64 平铺（无分页）
+
 ## 第十四轮：mpkg 墨语言包（.mo）2.0 重开发（签名+版本策略+构建）
 
 - **Ed25519 签名体系**：mpkg keygen（urandom 私钥+ed_pubkey 公钥）、

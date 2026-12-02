@@ -1,0 +1,421 @@
+# motoko LTS coreutil: mosd —— 纯墨对象存储服务端（HTTP REST）
+#   mosd [-r ROOT] [-p PORT]
+#   默认 ROOT=/var/lib/mosd PORT=7310
+# API：
+#   PUT    /<bucket>/<key>   上传对象（body=内容）→ 201
+#   GET    /<bucket>/<key>   下载对象 → 200 / 404
+#   GET    /<bucket>/        列出对象（text/plain，一行一个 key）→ 200
+#   GET    /                 列出 bucket → 200
+#   DELETE /<bucket>/<key>   删除对象 → 204 / 404
+# 限制（如实）：仅 HTTP 明文；key 路径净化（拒绝 ".."、以 '/' 开头、空 key）；
+#   单连接单请求（Connection: close）；body 上限 4MB。
+import "mpknet.mo";
+import "str.mo";
+import "sh.mo";
+
+var MD_ROOT: [256] byte = 0;
+var MD_PORT: i64 = 7310;
+var MD_FD: [16] i64 = 0;      # fd 表：0..15
+var MD_LFD: i64 = 0;
+var MD_CFD: i64 = 0;
+var MD_SA: [16] byte = 0;
+var MD_SA2: [64] byte = 0;
+var MD_LEN: i64 = 0;
+var MD_N: i64 = 0;
+var MD_REQ: [8192] byte = 0;  # 请求头缓冲
+var MD_RL: i64 = 0;
+var MD_METHOD: [16] byte = 0;
+var MD_PATH: [1024] byte = 0;
+var MD_CL: i64 = 0;
+var MD_KEY: [512] byte = 0;
+var MD_BKT: [128] byte = 0;
+var MD_FP: [1024] byte = 0;   # 落盘全路径
+var MD_BODY: [4194304] byte = 0; # body 缓冲 4MB（读入+回发复用）
+var MD_DENT: [8192] byte = 0;    # getdents64 目录项缓冲
+var MD_BL: i64 = 0;
+var MD_FD2: i64 = 0;
+var MD_RC: i64 = 0;
+var MD_I: i64 = 0;
+var MD_J: i64 = 0;
+var MD_D1: i64 = 0;   # 复用扫描字节（规避 && 复合 while 条件）
+var MD_RUN: i64 = 0;
+var MD_ST: i64 = 0;
+var MD_PID: i64 = 0;
+var MD_TMP: [64] byte = 0;
+var MD_RN: i64 = 0;
+var MD_RK: i64 = 0;
+var MD_DH: i64 = 0;
+var MD_DE: i64 = 0;
+var MD_OFF: i64 = 0;
+var MD_STT: [64] byte = 0;
+var MD_HDR: [256] byte = 0;
+var MD_LN: [256] byte = 0;
+
+fn mosd_e(s: i64) -> i64 { syscall(1, 2, s, net_strlen(s), 0, 0, 0); return 0; }
+fn mosd_ei(v: i64) -> i64 { MD_N = net_emitn(v); return 0; }
+
+fn mosd_build_path(b: i64, k: i64) -> i64 {
+    # ROOT/bucket/key（净化：拒绝 ".." 段、前导 '/'）
+    MD_I = 0;
+    MD_J = 0;
+    while load8(k + MD_I) != 0 {
+        MD_ST = load8(k + MD_I);
+        if MD_ST == 46 {   # '.'
+            if load8(k + MD_I + 1) == 46 { return 0 - 1; }   # ".." 拒绝
+        }
+        MD_I = MD_I + 1;
+    }
+    if load8(k) == 47 { return 0 - 1; }   # 前导 '/' 拒绝
+    MD_I = 0;
+    MD_J = 0;
+    while load8(MD_ROOT + MD_I) != 0 { store8(&MD_FP + MD_J, load8(MD_ROOT + MD_I)); MD_J = MD_J + 1; MD_I = MD_I + 1; }
+    store8(&MD_FP + MD_J, 47); MD_J = MD_J + 1;
+    MD_I = 0;
+    while load8(b + MD_I) != 0 { store8(&MD_FP + MD_J, load8(b + MD_I)); MD_J = MD_J + 1; MD_I = MD_I + 1; }
+    store8(&MD_FP + MD_J, 47); MD_J = MD_J + 1;
+    MD_I = 0;
+    while load8(k + MD_I) != 0 { store8(&MD_FP + MD_J, load8(k + MD_I)); MD_J = MD_J + 1; MD_I = MD_I + 1; }
+    store8(&MD_FP + MD_J, 0);
+    return MD_J;
+}
+
+fn mosd_mkdir_p(b: i64) -> i64 {
+    # ROOT/bucket 目录：mkdir(ROOT) 忽略 EEXIST + mkdir(ROOT/b)
+    MD_RC = syscall(83, &MD_ROOT, 493, 0, 0, 0, 0);   # mkdir
+    MD_I = 0;
+    MD_J = 0;
+    while load8(MD_ROOT + MD_I) != 0 { store8(&MD_FP + MD_J, load8(MD_ROOT + MD_I)); MD_J = MD_J + 1; MD_I = MD_I + 1; }
+    store8(&MD_FP + MD_J, 47); MD_J = MD_J + 1;
+    MD_I = 0;
+    while load8(b + MD_I) != 0 { store8(&MD_FP + MD_J, load8(b + MD_I)); MD_J = MD_J + 1; MD_I = MD_I + 1; }
+    store8(&MD_FP + MD_J, 0);
+    MD_RC = syscall(83, &MD_FP, 493, 0, 0, 0, 0);
+    return 0;
+}
+
+fn mosd_resp(code: i64, msg: i64, body: i64, bl: i64) -> i64 {
+    # 写状态行 + Content-Length + body（MD_CFD）
+    net_scpy(&MD_HDR, "HTTP/1.1 ");
+    net_scat_i64via(&MD_HDR, code);
+    net_scat(&MD_HDR, " ");
+    net_scat(&MD_HDR, msg);
+    net_scat(&MD_HDR, "\r\nContent-Length: ");
+    net_scat_i64via(&MD_HDR, bl);
+    net_scat(&MD_HDR, "\r\nConnection: close\r\nServer: mosd/1.0 (motoko-lts)\r\n\r\n");
+    syscall(44, MD_CFD, &MD_HDR, net_strlen(&MD_HDR), 0, 0, 0);
+    if bl > 0 {
+        syscall(44, MD_CFD, body, bl, 0, 0, 0);
+    }
+    return 0;
+}
+
+fn net_scat_i64via(d: i64, v: i64) -> i64 {
+    # 附加十进制整数（经 MD_TMP 全局缓冲）
+    MD_OFF = 0;
+    if v == 0 { store8(&MD_TMP, 48); store8(&MD_TMP + 1, 0); MD_OFF = 1; }
+    else {
+        MD_RUN = v;
+        if v < 0 { MD_RUN = 0 - v; }
+        MD_OFF = 0;
+        while MD_RUN > 0 {
+            store8(&MD_TMP + MD_OFF, 48 + MD_RUN % 10);
+            MD_OFF = MD_OFF + 1;
+            MD_RUN = MD_RUN / 10;
+        }
+        if v < 0 { store8(&MD_TMP + MD_OFF, 45); MD_OFF = MD_OFF + 1; }
+        # 反转
+        MD_I = 0;
+        MD_J = MD_OFF - 1;
+        while MD_I < MD_J {
+            MD_ST = load8(&MD_TMP + MD_I);
+            store8(&MD_TMP + MD_I, load8(&MD_TMP + MD_J));
+            store8(&MD_TMP + MD_J, MD_ST);
+            MD_I = MD_I + 1;
+            MD_J = MD_J - 1;
+        }
+        store8(&MD_TMP + MD_OFF, 0);
+    }
+    net_scat(d, &MD_TMP);
+    return 0;
+}
+
+fn mosd_read_headers() -> i64 {
+    # 读请求直到 "\r\n\r\n"（最大 8192）；解析 METHOD/PATH/Content-Length
+    MD_RL = 0;
+    MD_RUN = 1;
+    while MD_RUN == 1 {
+        MD_RN = syscall(45, MD_CFD, &MD_REQ + MD_RL, 1, 0, 0, 0);   # recvfrom 逐字节（简单可靠）
+        if MD_RN <= 0 { return 0 - 1; }
+        MD_RL = MD_RL + 1;
+        if MD_RL >= 4 {
+            if load8(&MD_REQ + MD_RL - 4) == 13 {
+                if load8(&MD_REQ + MD_RL - 3) == 10 {
+                    if load8(&MD_REQ + MD_RL - 2) == 13 {
+                        if load8(&MD_REQ + MD_RL - 1) == 10 { MD_RUN = 0; }
+                    }
+                }
+            }
+        }
+        if MD_RL >= 8190 { return 0 - 1; }
+    }
+    store8(&MD_REQ + MD_RL, 0);
+    # 请求行：METHOD SP PATH SP VERSION
+    MD_I = 0;
+    MD_J = 0;
+    while load8(&MD_REQ + MD_I) != 32 {
+        if MD_J < 15 { store8(&MD_METHOD + MD_J, load8(&MD_REQ + MD_I)); MD_J = MD_J + 1; }
+        MD_I = MD_I + 1;
+    }
+    store8(&MD_METHOD + MD_J, 0);
+    MD_I = MD_I + 1;
+    MD_J = 0;
+    while load8(&MD_REQ + MD_I) != 32 {
+        if MD_J < 1020 { store8(&MD_PATH + MD_J, load8(&MD_REQ + MD_I)); MD_J = MD_J + 1; }
+        MD_I = MD_I + 1;
+    }
+    store8(&MD_PATH + MD_J, 0);
+    # 头扫描：Content-Length
+    MD_CL = 0;
+    MD_I = 0;
+    while load8(&MD_REQ + MD_I) != 0 {
+        if (load8(&MD_REQ + MD_I) == 67) && (load8(&MD_REQ + MD_I + 1) == 111) {   # "Co"
+            if (load8(&MD_REQ + MD_I + 2) == 110) && (load8(&MD_REQ + MD_I + 3) == 116) {   # "nt"
+                if load8(&MD_REQ + MD_I + 14) == 58 {   # "Content-Length:" 的 ':' 在 14
+                    MD_I = MD_I + 15;
+                    while load8(&MD_REQ + MD_I) == 32 { MD_I = MD_I + 1; }
+                    MD_D1 = load8(&MD_REQ + MD_I) - 48;
+                    while MD_D1 * (MD_D1 - 9) <= 0 {   # c∈[0,9] ⟺ c*(c-9)<=0（规避 && 复合条件坑）
+                        MD_CL = MD_CL * 10 + MD_D1;
+                        MD_I = MD_I + 1;
+                        MD_D1 = load8(&MD_REQ + MD_I) - 48;
+                    }
+                }
+            }
+        }
+        MD_I = MD_I + 1;
+    }
+    return 0;
+}
+
+fn mosd_parse_path() -> i64 {
+    # /<bucket>/<key> → MD_BKT / MD_KEY；key 带 query（?）截断；"/" → bucket 空
+    MD_I = 0;
+    MD_J = 0;
+    while load8(&MD_PATH + MD_I) != 0 {
+        if load8(&MD_PATH + MD_I) == 63 { store8(&MD_PATH + MD_I, 0); }
+        MD_I = MD_I + 1;
+    }
+    MD_I = 1;   # 跳过前导 '/'
+    MD_J = 0;
+    MD_D1 = load8(&MD_PATH + MD_I);
+    while MD_D1 != 0 {
+        if MD_D1 == 47 { break; }
+        if MD_J < 126 { store8(&MD_BKT + MD_J, MD_D1); MD_J = MD_J + 1; }
+        MD_I = MD_I + 1;
+        MD_D1 = load8(&MD_PATH + MD_I);
+    }
+    store8(&MD_BKT + MD_J, 0);
+    if load8(&MD_PATH + MD_I) == 47 { MD_I = MD_I + 1; }
+    MD_J = 0;
+    while load8(&MD_PATH + MD_I) != 0 {
+        if MD_J < 510 { store8(&MD_KEY + MD_J, load8(&MD_PATH + MD_I)); MD_J = MD_J + 1; }
+        MD_I = MD_I + 1;
+    }
+    store8(&MD_KEY + MD_J, 0);
+    return 0;
+}
+
+fn mosd_read_body() -> i64 {
+    # 读 MD_CL 字节到 MD_BODY（上限 4MB）
+    MD_BL = 0;
+    if MD_CL > 4190000 { return 0 - 1; }
+    while MD_BL < MD_CL {
+        MD_RN = syscall(45, MD_CFD, &MD_BODY + MD_BL, MD_CL - MD_BL, 0, 0, 0);
+        if MD_RN <= 0 { return 0 - 1; }
+        MD_BL = MD_BL + MD_RN;
+    }
+    return 0;
+}
+
+fn mosd_handle() -> i64 {
+    if mosd_read_headers() < 0 { return 0 - 1; }
+    mosd_parse_path();
+    # method 分派
+    if (streq(&MD_METHOD, "PUT") == 1) || (streq(&MD_METHOD, "POST") == 1) {
+        if (strlen(&MD_BKT) == 0) || (strlen(&MD_KEY) == 0) {
+            mosd_resp(400, "Bad Request", "bucket and key required\n", 24);
+            return 0;
+        }
+        if mosd_build_path(&MD_BKT, &MD_KEY) < 0 {
+            mosd_resp(400, "Bad Request", "invalid key\n", 12);
+            return 0;
+        }
+        if mosd_read_body() < 0 { return 0 - 1; }
+        mosd_mkdir_p(&MD_BKT);
+        mosd_build_path(&MD_BKT, &MD_KEY);   # mkdir_p 覆写 MD_FP——重算全路径
+        MD_FD2 = syscall(2, &MD_FP, 577, 420, 0, 0, 0);   # O_WRONLY|O_CREAT|O_TRUNC = 577
+        if MD_FD2 < 0 {
+            mosd_resp(500, "Internal Server Error", "open failed\n", 12);
+            return 0;
+        }
+        syscall(1, MD_FD2, &MD_BODY, MD_BL, 0, 0, 0);   # write
+        syscall(3, MD_FD2, 0, 0, 0, 0, 0);
+        mosd_resp(201, "Created", "created\n", 8);
+        return 0;
+    }
+    if streq(&MD_METHOD, "GET") == 1 {
+        if strlen(&MD_BKT) == 0 {
+            # 根：列 bucket
+            MD_FD2 = syscall(2, &MD_ROOT, 65536, 0, 0, 0, 0);
+            if MD_FD2 < 0 { mosd_resp(200, "OK", "\n", 1); return 0; }
+            MD_RN = syscall(217, MD_FD2, &MD_DENT, 8192, 0, 0, 0);
+            syscall(3, MD_FD2, 0, 0, 0, 0, 0);
+            net_scpy(&MD_BODY, "");
+            if MD_RN > 0 {
+                MD_OFF = 0;
+                while MD_OFF < MD_RN {
+                    MD_I = MD_OFF + 19;
+                    MD_J = 0;
+                    while load8(&MD_DENT + MD_I + MD_J) != 0 { MD_J = MD_J + 1; }
+                    if (MD_J != 1) || (load8(&MD_DENT + MD_I) != 46) {
+                        if MD_J != 2 {
+                            MD_RK = 0;
+                            while MD_RK < MD_J {
+                                store8(&MD_LN + MD_RK, load8(&MD_DENT + MD_I + MD_RK));
+                                MD_RK = MD_RK + 1;
+                            }
+                            store8(&MD_LN + MD_J, 10);
+                            store8(&MD_LN + MD_J + 1, 0);
+                            net_scat(&MD_BODY, &MD_LN);
+                        }
+                    }
+                    MD_OFF = MD_OFF + ((load8(&MD_DENT + MD_OFF + 17) * 256) + load8(&MD_DENT + MD_OFF + 16));
+                }
+            }
+            mosd_resp(200, "OK", &MD_BODY, strlen(&MD_BODY));
+            return 0;
+        }
+        if strlen(&MD_KEY) == 0 {
+            # 列 bucket 对象
+            mosd_build_path(&MD_BKT, "");
+            MD_FD2 = syscall(2, &MD_FP, 65536, 0, 0, 0, 0);
+            if MD_FD2 < 0 { mosd_resp(404, "Not Found", "no such bucket\n", 15); return 0; }
+            MD_RN = syscall(217, MD_FD2, &MD_DENT, 8192, 0, 0, 0);
+            syscall(3, MD_FD2, 0, 0, 0, 0, 0);
+            net_scpy(&MD_BODY, "");
+            if MD_RN > 0 {
+                MD_OFF = 0;
+                while MD_OFF < MD_RN {
+                    MD_I = MD_OFF + 19;
+                    MD_J = 0;
+                    while load8(&MD_DENT + MD_I + MD_J) != 0 { MD_J = MD_J + 1; }
+                    if (MD_J != 1) || (load8(&MD_DENT + MD_I) != 46) {
+                        if MD_J != 2 {
+                            MD_RK = 0;
+                            while MD_RK < MD_J {
+                                store8(&MD_LN + MD_RK, load8(&MD_DENT + MD_I + MD_RK));
+                                MD_RK = MD_RK + 1;
+                            }
+                            store8(&MD_LN + MD_J, 10);
+                            store8(&MD_LN + MD_J + 1, 0);
+                            net_scat(&MD_BODY, &MD_LN);
+                        }
+                    }
+                    MD_OFF = MD_OFF + ((load8(&MD_DENT + MD_OFF + 17) * 256) + load8(&MD_DENT + MD_OFF + 16));
+                }
+            }
+            mosd_resp(200, "OK", &MD_BODY, strlen(&MD_BODY));
+            return 0;
+        }
+        # GET 对象
+        if mosd_build_path(&MD_BKT, &MD_KEY) < 0 {
+            mosd_resp(400, "Bad Request", "invalid key\n", 12);
+            return 0;
+        }
+        MD_FD2 = syscall(2, &MD_FP, 0, 0, 0, 0, 0);
+        if MD_FD2 < 0 { mosd_resp(404, "Not Found", "no such object\n", 15); return 0; }
+        MD_BL = syscall(8, MD_FD2, 0, 2, 0, 0, 0);   # lseek END 求大小
+        syscall(8, MD_FD2, 0, 0, 0, 0, 0);           # 回 START
+        if MD_BL > 4190000 { syscall(3, MD_FD2, 0, 0, 0, 0, 0); mosd_resp(413, "Payload Too Large", "object exceeds 4MB cap\n", 26); return 0; }
+        MD_RN = syscall(0, MD_FD2, &MD_BODY, MD_BL, 0, 0, 0);   # read（普通文件 fd）
+        syscall(3, MD_FD2, 0, 0, 0, 0, 0);
+        mosd_resp(200, "OK", &MD_BODY, MD_RN);
+        return 0;
+    }
+    if streq(&MD_METHOD, "DELETE") == 1 {
+        if (strlen(&MD_BKT) == 0) || (strlen(&MD_KEY) == 0) {
+            mosd_resp(400, "Bad Request", "bucket and key required\n", 24);
+            return 0;
+        }
+        if mosd_build_path(&MD_BKT, &MD_KEY) < 0 {
+            mosd_resp(400, "Bad Request", "invalid key\n", 12);
+            return 0;
+        }
+        MD_RC = syscall(87, &MD_FP, 0, 0, 0, 0, 0);   # unlink
+        if MD_RC != 0 { mosd_resp(404, "Not Found", "no such object\n", 15); return 0; }
+        mosd_resp(204, "No Content", "", 0);
+        return 0;
+    }
+    mosd_resp(405, "Method Not Allowed", "unsupported method\n", 20);
+    return 0;
+}
+
+fn main() -> i64 {
+    net_heapinit();
+    net_scpy(&MD_ROOT, "/var/lib/mosd");
+    MD_PORT = 7310;
+    MD_I = 1;
+    while MD_I < argc() {
+        MD_ST = load8(argv(MD_I));
+        if MD_ST == 45 {
+            if load8(argv(MD_I) + 1) == 114 {   # -r
+                net_scpy(&MD_ROOT, argv(MD_I + 1));
+                MD_I = MD_I + 2;
+                continue;
+            }
+            if load8(argv(MD_I) + 1) == 112 {   # -p
+                MD_PORT = atoi(argv(MD_I + 1));
+                MD_I = MD_I + 2;
+                continue;
+            }
+            mosd_e("usage: mosd [-r ROOT] [-p PORT]\n");
+            return 2;
+        }
+        MD_I = MD_I + 1;
+    }
+    syscall(83, &MD_ROOT, 493, 0, 0, 0, 0);
+    # listen fd
+    MD_LFD = syscall(41, 2, 1, 0, 0, 0, 0);
+    if MD_LFD < 0 { mosd_e("mosd: socket failed\n"); return 1; }
+    store64(&MD_SA2 + 112, 1);
+    syscall(54, MD_LFD, 1, 2, &MD_SA2 + 112, 4, 0);   # SO_REUSEADDR
+    # sockaddr_in: family=2, port BE@2, 0.0.0.0@4
+    store8(&MD_SA, 2); store8(&MD_SA + 1, 0);
+    store8(&MD_SA + 2, MD_PORT / 256); store8(&MD_SA + 3, MD_PORT % 256);
+    MD_I = 4;
+    while MD_I < 16 { store8(&MD_SA + MD_I, 0); MD_I = MD_I + 1; }
+    if syscall(49, MD_LFD, &MD_SA, 16, 0, 0, 0) != 0 { mosd_e("mosd: bind failed\n"); return 2; }
+    if syscall(50, MD_LFD, 64, 0, 0, 0, 0) != 0 { mosd_e("mosd: listen failed\n"); return 3; }
+    mosd_e("mosd: listening on port ");
+    MD_N = net_emitn(MD_PORT);
+    mosd_e(" root=");
+    mosd_e(&MD_ROOT);
+    mosd_e("\n");
+    MD_PID = sh_fork();
+    if MD_PID != 0 { return 0; }   # 父退出 → daemon 由 init 收养
+    MD_RUN = 1;
+    while MD_RUN == 1 {
+        store64(&MD_SA2 + 120, 128);
+        MD_CFD = syscall(43, MD_LFD, &MD_SA2, &MD_SA2 + 120, 0, 0, 0);   # accept
+        if MD_CFD < 0 { syscall(35, &MD_STT, 0, 0, 0, 0, 0); continue; }
+        MD_PID = sh_fork();
+        if MD_PID == 0 {
+            syscall(3, MD_LFD, 0, 0, 0, 0, 0);
+            mosd_handle();
+            syscall(3, MD_CFD, 0, 0, 0, 0, 0);
+            sh_exit(0);
+        }
+        syscall(3, MD_CFD, 0, 0, 0, 0, 0);
+    }
+    return 0;
+}
